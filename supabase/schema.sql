@@ -203,12 +203,21 @@ CREATE TABLE IF NOT EXISTS activity_logs (
 
 -- Grant schema and table access to API roles (anon and authenticated)
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
-GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
-GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
-GRANT ALL ON ALL ROUTINES IN SCHEMA public TO anon, authenticated;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON ROUTINES TO anon, authenticated;
+
+GRANT ALL ON TABLE public.projects TO anon, authenticated;
+GRANT ALL ON TABLE public.work_packages TO anon, authenticated;
+GRANT ALL ON TABLE public.workers TO anon, authenticated;
+GRANT ALL ON TABLE public.attendance_sessions TO anon, authenticated;
+GRANT ALL ON TABLE public.materials TO anon, authenticated;
+GRANT ALL ON TABLE public.material_receipts TO anon, authenticated;
+GRANT ALL ON TABLE public.material_consumptions TO anon, authenticated;
+GRANT ALL ON TABLE public.stock_ledger TO anon, authenticated;
+GRANT ALL ON TABLE public.expenses TO anon, authenticated;
+GRANT ALL ON TABLE public.payments TO anon, authenticated;
+GRANT ALL ON TABLE public.worker_advances TO anon, authenticated;
+GRANT ALL ON TABLE public.activity_logs TO anon, authenticated;
+
+NOTIFY pgrst, 'reload schema';
 
 -- Enable Row Level Security (RLS) on all tables
 ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
