@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
 import { OfflineBanner } from '../shared/OfflineBanner';
-import { ToastContainer } from '../shared/Toast';
 
 interface AppShellProps {
   currentTab: string;
@@ -44,8 +43,6 @@ export const AppShell: React.FC<AppShellProps> = ({
     runExact84HourScenario,
     runExactCementStockTest,
     resetToDefaults,
-    toasts,
-    dismissToast,
   } = useOperations();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -447,9 +444,6 @@ export const AppShell: React.FC<AppShellProps> = ({
           {speedDialOpen ? <Plus className="w-6 h-6" /> : <Zap className="w-6 h-6 fill-white" />}
         </motion.button>
       </div>
-
-      {/* Toast Notifications */}
-      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };
