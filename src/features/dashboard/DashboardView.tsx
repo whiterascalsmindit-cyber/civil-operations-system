@@ -108,7 +108,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
             </div>
             <div className="text-left min-w-0 truncate">
               <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider truncate">Attendance</div>
-              <span className="truncate block">Mark Workers</span>
+              <span className="truncate block">Mark Haazri</span>
             </div>
           </button>
 
@@ -121,8 +121,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
               <ArrowDownLeft className="w-4 h-4" />
             </div>
             <div className="text-left min-w-0 truncate">
-              <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider truncate">Inventory</div>
-              <span className="truncate block">Receive GRN</span>
+              <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider truncate">Truck In</div>
+              <span className="truncate block">Receive Maal</span>
             </div>
           </button>
 
@@ -136,7 +136,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
             </div>
             <div className="text-left min-w-0 truncate">
               <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider truncate">Usage</div>
-              <span className="truncate block">Log Usage</span>
+              <span className="truncate block">Maal Laga</span>
             </div>
           </button>
 
@@ -150,7 +150,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
             </div>
             <div className="text-left min-w-0 truncate">
               <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider truncate">Kharcha</div>
-              <span className="truncate block">Site Cash</span>
+              <span className="truncate block">Site Cash (Hisaab)</span>
             </div>
           </button>
         </div>

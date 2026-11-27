@@ -86,7 +86,7 @@ export const ReportsView: React.FC = () => {
       .join('\n');
 
     return (
-`📋 *CIVIL SITE DAILY REPORT (DPR)*
+`📋 *SBB CONSTRUCTIONS — DAILY SITE REPORT (DPR)*
 ━━━━━━━━━━━━━━━━━━━━
 🏢 *Project:* ${currentProject?.name || 'Project'} (${currentProject?.code || 'PRJ'})
 📍 *Location:* ${currentProject?.location || 'Site'}
@@ -94,19 +94,19 @@ export const ReportsView: React.FC = () => {
 🌤️ *Weather:* ${weatherCondition}
 🛡️ *Safety:* ${safetyStatus}
 
-👷 *LABOUR & MANPOWER:*
+👷 *LABOUR & MANPOWER (HAAZRI):*
 • Total Workers Present: *${presentWorkers}*
 • Total Labour Hours: *${totalHours.toFixed(1)} hrs*
 • Daily Wage Cost: *₹${formattedWages}*
 
-📦 *KEY MATERIALS ON SITE:*
+📦 *KEY MATERIALS ON SITE (MAAL):*
 ${materialsLines}
 
-🔨 *TODAY'S WORK PROGRESS:*
+🔨 *TODAY'S WORK DONE (KAM):*
 ${workProgressNotes}
 
 ━━━━━━━━━━━━━━━━━━━━
-_Generated automatically via CivilOS Construction Operations_`
+_Generated via SBB Constructions Operations System_`
     );
   };
 
@@ -278,15 +278,22 @@ _Generated automatically via CivilOS Construction Operations_`
           <div className="bg-white p-6 sm:p-8 rounded-card border border-neutral-border shadow-rest space-y-6 print:border-none print:shadow-none print:p-0">
             {/* DPR Header */}
             <div className="border-b-2 border-neutral-dark pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <div className="text-2xs uppercase tracking-widest text-neutral-muted font-bold">
-                  Civil Project Operations System — Site Diary
-                </div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-neutral-dark">
-                  DAILY PROGRESS REPORT (DPR)
-                </h2>
-                <div className="text-xs text-neutral-muted font-semibold mt-0.5">
-                  Project: <span className="text-neutral-text font-bold">{currentProject?.name}</span> ({currentProject?.code})
+              <div className="flex items-center gap-3">
+                <img
+                  src="/sbb-logo.png"
+                  alt="SBB Constructions"
+                  className="w-12 h-12 object-contain rounded-xl p-0.5 bg-white border border-neutral-border shadow-sm flex-shrink-0"
+                />
+                <div>
+                  <div className="text-2xs uppercase tracking-widest text-neutral-muted font-bold">
+                    SBB Constructions — Site Operations
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-neutral-dark">
+                    DAILY PROGRESS REPORT (DPR)
+                  </h2>
+                  <div className="text-xs text-neutral-muted font-semibold mt-0.5">
+                    Project: <span className="text-neutral-text font-bold">{currentProject?.name}</span> ({currentProject?.code})
+                  </div>
                 </div>
               </div>
 

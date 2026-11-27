@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   LayoutDashboard,
   Users,
@@ -52,12 +53,12 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [scenarioBanner, setScenarioBanner] = useState<string | null>(null);
 
   const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'labour', label: 'Labour & Attendance', icon: Users },
-    { id: 'materials', label: 'Materials & Stock', icon: Package },
-    { id: 'expenses', label: 'Expenses & Payments', icon: Receipt },
-    { id: 'projects', label: 'Projects & Tasks', icon: Briefcase },
-    { id: 'reports', label: 'Reports & DPR', icon: FileSpreadsheet },
+    { id: 'dashboard', label: 'Overview', sub: 'Site Dashboard', icon: LayoutDashboard },
+    { id: 'labour', label: 'Attendance (Haazri)', sub: 'Workers & Shifts', icon: Users },
+    { id: 'materials', label: 'Materials (Maal)', sub: 'Stock In & Used', icon: Package },
+    { id: 'expenses', label: 'Kharcha & Cash', sub: 'Expenses & Advances', icon: Receipt },
+    { id: 'projects', label: 'Sites & Work', sub: 'Project Milestones', icon: Briefcase },
+    { id: 'reports', label: 'Daily Diary & DPR', sub: 'WhatsApp & Print', icon: FileSpreadsheet },
   ];
 
   const handleRun84HourTest = () => {
@@ -122,16 +123,23 @@ export const AppShell: React.FC<AppShellProps> = ({
             </button>
 
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-neutral-dark text-white flex items-center justify-center font-extrabold text-lg shadow-rest">
-                C
-              </div>
+              <img
+                src="/sbb-logo.png"
+                alt="SBB Constructions"
+                className="w-10 h-10 object-contain rounded-xl p-0.5 bg-white border border-neutral-border shadow-sm flex-shrink-0"
+              />
               <div>
-                <span className="font-extrabold text-base tracking-tight text-neutral-text">
-                  CivilOS
-                </span>
-                <span className="hidden sm:inline-block ml-2 text-2xs uppercase tracking-widest text-neutral-muted border border-neutral-border px-1.5 py-0.5 rounded-full">
-                  Site Edition
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-extrabold text-base tracking-tight text-neutral-text">
+                    SBB Constructions
+                  </span>
+                  <span className="hidden sm:inline-block text-2xs uppercase tracking-widest text-emerald-800 bg-emerald-50 border border-emerald-300 px-1.5 py-0.5 rounded-full font-bold">
+                    Site Ops
+                  </span>
+                </div>
+                <div className="text-2xs text-neutral-muted hidden sm:block font-medium">
+                  Civil Project Operations System
+                </div>
               </div>
             </div>
           </div>
@@ -212,14 +220,19 @@ export const AppShell: React.FC<AppShellProps> = ({
                 <button
                   key={item.id}
                   onClick={() => onTabChange(item.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-tile text-sm font-semibold transition-all min-h-[44px] ${
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-tile text-left transition-all min-h-[48px] ${
                     isActive
                       ? 'bg-neutral-text text-white shadow-rest'
                       : 'text-neutral-muted hover:text-neutral-text hover:bg-neutral-sunk'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-neutral-muted'}`} />
-                  <span>{item.label}</span>
+                  <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-neutral-muted'}`} />
+                  <div>
+                    <div className="text-xs font-bold leading-tight">{item.label}</div>
+                    <div className={`text-3xs font-medium ${isActive ? 'text-white/70' : 'text-neutral-muted'}`}>
+                      {item.sub}
+                    </div>
+                  </div>
                 </button>
               );
             })}
@@ -349,81 +362,90 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Floating Speed Dial Action Trigger (Supervisor Quick Mode) */}
       <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 flex flex-col items-end">
-        {speedDialOpen && (
-          <div className="mb-3 space-y-2 flex flex-col items-end animate-fadeIn">
-            <button
-              type="button"
-              onClick={() => {
-                onTabChange('labour');
-                setSpeedDialOpen(false);
-              }}
-              className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all"
+        <AnimatePresence>
+          {speedDialOpen && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 15 }}
+              transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+              className="mb-3 space-y-2 flex flex-col items-end"
             >
-              <span>1-Tap Attendance</span>
-              <Users className="w-4 h-4 text-emerald-400" />
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onTabChange('labour');
+                  setSpeedDialOpen(false);
+                }}
+                className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
+              >
+                <span>1-Tap Attendance (Haazri)</span>
+                <Users className="w-4 h-4 text-emerald-400" />
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                onTabChange('materials');
-                setSpeedDialOpen(false);
-              }}
-              className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all"
-            >
-              <span>Receive Material (GRN)</span>
-              <Truck className="w-4 h-4 text-blue-400" />
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onTabChange('materials');
+                  setSpeedDialOpen(false);
+                }}
+                className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
+              >
+                <span>Truck Arrived (Maal In)</span>
+                <Truck className="w-4 h-4 text-blue-400" />
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                onTabChange('materials');
-                setSpeedDialOpen(false);
-              }}
-              className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all"
-            >
-              <span>Log Usage / Consumption</span>
-              <Hammer className="w-4 h-4 text-amber-400" />
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onTabChange('materials');
+                  setSpeedDialOpen(false);
+                }}
+                className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
+              >
+                <span>Material Used (Maal Laga)</span>
+                <Hammer className="w-4 h-4 text-amber-400" />
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                onTabChange('expenses');
-                setSpeedDialOpen(false);
-              }}
-              className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all"
-            >
-              <span>Give Cash Kharcha</span>
-              <Banknote className="w-4 h-4 text-emerald-400" />
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onTabChange('expenses');
+                  setSpeedDialOpen(false);
+                }}
+                className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
+              >
+                <span>Give Kharcha (Cash Advance)</span>
+                <Banknote className="w-4 h-4 text-emerald-400" />
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                onTabChange('reports');
-                setSpeedDialOpen(false);
-              }}
-              className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all"
-            >
-              <span>Daily DPR & WhatsApp</span>
-              <FileSpreadsheet className="w-4 h-4 text-purple-400" />
-            </button>
-          </div>
-        )}
+              <button
+                type="button"
+                onClick={() => {
+                  onTabChange('reports');
+                  setSpeedDialOpen(false);
+                }}
+                className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
+              >
+                <span>WhatsApp DPR Report</span>
+                <FileSpreadsheet className="w-4 h-4 text-purple-400" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.92 }}
           onClick={() => setSpeedDialOpen(!speedDialOpen)}
-          className={`w-14 h-14 rounded-full flex items-center justify-center text-white shadow-lift transition-all transform active:scale-95 ${
+          className={`w-14 h-14 rounded-full flex items-center justify-center text-white shadow-lift transition-all ${
             speedDialOpen ? 'bg-neutral-dark rotate-45' : 'bg-blue-600 hover:bg-blue-700'
           }`}
           aria-label="Quick Actions"
           title="Supervisor 1-Tap Speed Dial"
         >
           {speedDialOpen ? <Plus className="w-6 h-6" /> : <Zap className="w-6 h-6 fill-white" />}
-        </button>
+        </motion.button>
       </div>
 
       {/* Toast Notifications */}

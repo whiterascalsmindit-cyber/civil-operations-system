@@ -5,6 +5,7 @@
  * asynchronous IndexedDB persistence & outbox sync.
  */
 
+import { toast as sonnerToast } from 'sonner';
 import {
   Project,
   Worker,
@@ -96,6 +97,24 @@ class OperationsStore {
         ? { id, type, title: toast }
         : { ...toast, id };
     this.toasts = [...this.toasts, toastObj];
+
+    // Trigger Sonner for Emil Kowalski micro-interaction physics
+    if (typeof window !== 'undefined') {
+      try {
+        if (toastObj.type === 'success') {
+          sonnerToast.success(toastObj.title, { description: toastObj.message });
+        } else if (toastObj.type === 'error') {
+          sonnerToast.error(toastObj.title, { description: toastObj.message });
+        } else if (toastObj.type === 'warning') {
+          sonnerToast.warning(toastObj.title, { description: toastObj.message });
+        } else {
+          sonnerToast.info(toastObj.title, { description: toastObj.message });
+        }
+      } catch {
+        // Fallback gracefully in testing environments
+      }
+    }
+
     this.notify();
   }
 
