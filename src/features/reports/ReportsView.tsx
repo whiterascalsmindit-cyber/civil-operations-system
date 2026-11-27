@@ -219,14 +219,14 @@ _Generated via SBB Constructions Operations System_`
       {activeReport === 'dpr' ? (
         /* Consolidated Daily Progress Report Document */
         <div className="space-y-6">
-          {/* Site Diary Input Controls (Supervisor Tools) */}
-          <div className="bg-neutral-surface p-4 sm:p-5 rounded-card border border-neutral-border shadow-rest space-y-4 print:hidden">
-            <div className="flex items-center justify-between border-b border-neutral-border pb-3">
-              <span className="font-extrabold text-xs uppercase tracking-wider text-neutral-text flex items-center gap-2">
-                <Building className="w-4 h-4 text-blue-600" />
-                <span>Site Diary Parameters (Today's Conditions)</span>
+          {/* Site Diary Input Controls - Clear Frosted Glass */}
+          <div className="card spot p-4 sm:p-6 space-y-4 print:hidden">
+            <div className="flex items-center justify-between border-b border-cream-200/80 pb-3">
+              <span className="font-serif font-bold text-base sm:text-lg text-ink flex items-center gap-2">
+                <Building className="w-4 h-4 text-brand-600" />
+                <span>Site Diary Parameters & Environmental Conditions</span>
               </span>
-              <span className="text-2xs text-neutral-muted">Updates DPR output & WhatsApp message</span>
+              <span className="text-2xs text-ink-muted">Updates DPR output & WhatsApp message</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -277,39 +277,14 @@ _Generated via SBB Constructions Operations System_`
                 rows={5}
                 value={workProgressNotes}
                 onChange={(e) => setWorkProgressNotes(e.target.value)}
-                className="w-full min-h-[120px] bg-white border border-cream-200/90 rounded-2xl p-3.5 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-medium text-ink shadow-xs"
+                className="w-full min-h-[140px] bg-white/80 border border-cream-200/90 rounded-2xl p-4 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-medium text-ink shadow-xs"
                 placeholder="Detail today's site achievements: column casting, rebar fixing, material deliveries, inspection approvals..."
               />
-              {/* Quick Append Chips for Fast Mobile Entry */}
-              <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="eyebrow text-3xs text-ink-muted mr-1">Quick Add:</span>
-                {[
-                  '5th floor slab casting completed',
-                  'Column rebar binding in progress',
-                  'AAC block masonry on 3rd floor',
-                  'Internal mortar plastering',
-                  'Cement delivery verified & stacked',
-                  'Daily water curing completed',
-                ].map((chip) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    onClick={() => {
-                      setWorkProgressNotes((prev) =>
-                        prev ? `${prev.trim().replace(/\.$/, '')}. ${chip}.` : `${chip}.`
-                      );
-                    }}
-                    className="px-2.5 py-1 bg-cream-100 hover:bg-cream-200 text-ink text-3xs font-semibold rounded-lg border border-cream-200/80 transition-colors active:scale-95"
-                  >
-                    + {chip}
-                  </button>
-                ))}
-              </div>
             </div>
           </div>
 
-          {/* Official Document Sheet */}
-          <div className="bg-white p-6 sm:p-8 rounded-card border border-neutral-border shadow-rest space-y-6 print:border-none print:shadow-none print:p-0">
+          {/* Official Document Sheet - Clear Glass Layering */}
+          <div className="card spot p-6 sm:p-8 space-y-6 print:border-none print:shadow-none print:p-0">
             {/* DPR Header */}
             <div className="border-b-2 border-neutral-dark pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">

@@ -440,52 +440,67 @@ export const MaterialsView: React.FC = () => {
                   statusLabel = 'LOW STOCK';
                 }
 
+                const stockHealthPct = Math.min(100, Math.round((mat.currentStock / (mat.minStockLevel * 2 || 1)) * 100));
+
                 return (
                   <div
                     key={mat.id}
-                    className="p-4 rounded-tile border border-neutral-border bg-neutral-surface shadow-rest flex flex-col justify-between hover:border-neutral-muted transition-all"
+                    className="card spot p-5 flex flex-col justify-between transition duration-200 hover:-translate-y-0.5"
                   >
-                    <div>
+                    <div className="space-y-3.5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="font-extrabold text-sm text-neutral-text">{mat.name}</div>
-                          <span className="inline-block mt-1 px-2 py-0.5 rounded bg-neutral-sunk border border-neutral-border text-3xs font-bold text-neutral-muted uppercase">
+                          <div className="font-extrabold text-base text-ink">{mat.name}</div>
+                          <span className="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-brand-50 border border-brand-200/80 text-3xs font-bold text-brand-800 uppercase">
                             {mat.categoryName}
                           </span>
                         </div>
                         <StatusPill tone={statusTone} label={statusLabel} size="sm" />
                       </div>
 
-                      <div className="mt-4 grid grid-cols-2 gap-2 text-xs p-3 bg-neutral-ground rounded-xl border border-neutral-border">
-                        <div>
-                          <span className="text-2xs text-neutral-muted uppercase tracking-wider block font-bold">
-                            Current Stock
-                          </span>
-                          <span className="text-lg font-extrabold tabular-nums text-neutral-text">
+                      {/* Prominent Stock Quantity & Health Meter */}
+                      <div className="p-4 bg-white/80 backdrop-blur-md rounded-2xl border border-cream-200/90 space-y-2.5 shadow-xs">
+                        <div className="flex items-baseline justify-between">
+                          <span className="eyebrow text-3xs text-ink-muted">Available Stock</span>
+                          <div className="font-serif text-3xl font-bold text-ink tabular-nums leading-none">
                             {mat.currentStock}{' '}
-                            <span className="text-xs font-semibold text-neutral-muted">
+                            <span className="text-sm font-sans font-semibold text-ink-muted">
                               {mat.uom}
                             </span>
-                          </span>
-                          <span className="text-3xs text-neutral-muted block mt-0.5 font-mono">
-                            Safety Min: {mat.minStockLevel} {mat.uom}
-                          </span>
+                          </div>
                         </div>
 
-                        <div>
-                          <span className="text-2xs text-neutral-muted uppercase tracking-wider block font-bold">
-                            Avg Rate
-                          </span>
-                          <span className="text-sm font-bold tabular-nums text-neutral-text block mt-1">
-                            <CurrencyDisplay paise={mat.avgUnitPricePaise} size="sm" />
-                            <span className="text-3xs text-neutral-muted font-normal">
-                              {' '}
-                              / {mat.uom}
+                        {/* Visual Stock Safety Meter */}
+                        <div className="space-y-1">
+                          <div className="w-full h-2 rounded-full bg-cream-200 overflow-hidden flex">
+                            <div
+                              style={{ width: `${stockHealthPct}%` }}
+                              className={`h-full transition-all duration-300 ${
+                                isOutOfStock ? 'bg-bad' : isLowStock ? 'bg-signal' : 'bg-good'
+                              }`}
+                            />
+                          </div>
+                          <div className="flex justify-between text-3xs font-mono text-ink-muted">
+                            <span>Min Safe: {mat.minStockLevel} {mat.uom}</span>
+                            <span>{stockHealthPct}% of buffer</span>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-cream-200/70 text-xs">
+                          <div>
+                            <span className="eyebrow block text-3xs text-ink-muted mb-0.5">Avg Rate</span>
+                            <span className="font-mono font-bold text-xs tabular-nums text-ink block">
+                              <CurrencyDisplay paise={mat.avgUnitPricePaise} size="sm" />
+                              <span className="text-3xs text-ink-muted font-normal"> / {mat.uom}</span>
                             </span>
-                          </span>
-                          <span className="text-3xs text-emerald-700 font-bold block mt-0.5 font-mono">
-                            Val: <CurrencyDisplay paise={Math.round(mat.currentStock * mat.avgUnitPricePaise)} compact />
-                          </span>
+                          </div>
+
+                          <div className="text-right">
+                            <span className="eyebrow block text-3xs text-ink-muted mb-0.5">Asset Value</span>
+                            <span className="font-mono font-bold text-xs tabular-nums text-good-text block">
+                              <CurrencyDisplay paise={Math.round(mat.currentStock * mat.avgUnitPricePaise)} compact />
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>

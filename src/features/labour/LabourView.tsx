@@ -3,6 +3,7 @@ import {
   Users,
   UserCheck,
   UserX,
+  Clock,
   Plus,
   LayoutGrid,
   List,
@@ -28,6 +29,55 @@ import { EmptyState } from '../../components/shared/EmptyState';
 import { formatDateIN } from '../../lib/dateFormat';
 import { Worker, AttendanceSession } from '../../types';
 import { StatCard } from '../../components/ui/StatCard';
+
+const TRADE_THEMES: Record<string, { bg: string; activeBg: string }> = {
+  'Mason': {
+    bg: 'bg-amber-100/90 text-amber-950 border-amber-300',
+    activeBg: 'bg-amber-800 text-white border-amber-900 shadow-sm',
+  },
+  'Bar Bender': {
+    bg: 'bg-indigo-100/90 text-indigo-950 border-indigo-300',
+    activeBg: 'bg-indigo-800 text-white border-indigo-900 shadow-sm',
+  },
+  'Shuttering Carpenter': {
+    bg: 'bg-orange-100/90 text-orange-950 border-orange-300',
+    activeBg: 'bg-orange-800 text-white border-orange-900 shadow-sm',
+  },
+  'Carpenter': {
+    bg: 'bg-orange-100/90 text-orange-950 border-orange-300',
+    activeBg: 'bg-orange-800 text-white border-orange-900 shadow-sm',
+  },
+  'Electrician': {
+    bg: 'bg-yellow-100/90 text-yellow-950 border-yellow-300',
+    activeBg: 'bg-yellow-700 text-white border-yellow-800 shadow-sm',
+  },
+  'Plumber': {
+    bg: 'bg-cyan-100/90 text-cyan-950 border-cyan-300',
+    activeBg: 'bg-cyan-800 text-white border-cyan-900 shadow-sm',
+  },
+  'Painter': {
+    bg: 'bg-purple-100/90 text-purple-950 border-purple-300',
+    activeBg: 'bg-purple-800 text-white border-purple-900 shadow-sm',
+  },
+  'Helper': {
+    bg: 'bg-teal-100/90 text-teal-950 border-teal-300',
+    activeBg: 'bg-teal-800 text-white border-teal-900 shadow-sm',
+  },
+  'General Labour': {
+    bg: 'bg-emerald-100/90 text-emerald-950 border-emerald-300',
+    activeBg: 'bg-emerald-800 text-white border-emerald-900 shadow-sm',
+  },
+};
+
+const getTradeTheme = (trade: string) => {
+  for (const [key, value] of Object.entries(TRADE_THEMES)) {
+    if (trade.toLowerCase().includes(key.toLowerCase())) return value;
+  }
+  return {
+    bg: 'bg-cream-100 text-ink border-cream-200',
+    activeBg: 'bg-ink text-white border-ink shadow-sm',
+  };
+};
 
 export const LabourView: React.FC = () => {
   const {
@@ -418,60 +468,72 @@ export const LabourView: React.FC = () => {
 
       {/* Enterprise Operational Action Bar */}
       <div className="card spot p-4 sm:p-5 space-y-4">
-        {/* Row 1: Aligned Shift Parameters & Balanced Operations Strip */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-          {/* Shift Time Parameters Group: Responsive Grid on Mobile, Flex on Desktop */}
-          <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:gap-3 bg-cream-50/90 p-2 sm:p-2.5 rounded-xl border border-cream-200/90">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 text-xs min-w-0">
-              <span className="font-mono text-3xs font-semibold uppercase text-ink-muted whitespace-nowrap">
-                In:
-              </span>
-              <input
-                type="time"
-                value={checkinTimeInput}
-                onChange={(e) => setCheckinTimeInput(e.target.value)}
-                className="w-full sm:w-auto bg-white border border-cream-200/90 rounded-lg px-1.5 sm:px-2 py-1 text-xs font-semibold text-ink tabular-nums focus:outline-none focus:border-brand-500 min-h-[34px] sm:min-h-[36px]"
-              />
+        {/* Row 1: Spacious Shift Parameters & Balanced Operations Strip */}
+        <div className="space-y-3">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white/70 backdrop-blur-md p-3 sm:p-4 rounded-2xl border border-cream-200/90 shadow-xs">
+            {/* Check-In and Check-Out Time Inputs */}
+            <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center sm:gap-4">
+              <div className="flex items-center gap-2.5 bg-cream-50/90 px-3 py-2 rounded-xl border border-cream-200/80 flex-1 sm:flex-none">
+                <Clock className="w-4 h-4 text-brand-600 flex-shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <span className="eyebrow block text-3xs text-ink-muted">Check-In</span>
+                  <input
+                    type="time"
+                    value={checkinTimeInput}
+                    onChange={(e) => setCheckinTimeInput(e.target.value)}
+                    className="bg-transparent text-xs sm:text-sm font-bold text-ink tabular-nums focus:outline-none w-full"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5 bg-cream-50/90 px-3 py-2 rounded-xl border border-cream-200/80 flex-1 sm:flex-none">
+                <Clock className="w-4 h-4 text-ink-muted flex-shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <span className="eyebrow block text-3xs text-ink-muted">Check-Out</span>
+                  <input
+                    type="time"
+                    value={checkoutTimeInput}
+                    onChange={(e) => setCheckoutTimeInput(e.target.value)}
+                    className="bg-transparent text-xs sm:text-sm font-bold text-ink tabular-nums focus:outline-none w-full"
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 text-xs min-w-0">
-              <span className="font-mono text-3xs font-semibold uppercase text-ink-muted whitespace-nowrap">
-                Out:
-              </span>
-              <input
-                type="time"
-                value={checkoutTimeInput}
-                onChange={(e) => setCheckoutTimeInput(e.target.value)}
-                className="w-full sm:w-auto bg-white border border-cream-200/90 rounded-lg px-1.5 sm:px-2 py-1 text-xs font-semibold text-ink tabular-nums focus:outline-none focus:border-brand-500 min-h-[34px] sm:min-h-[36px]"
-              />
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 text-xs min-w-0">
-              <span className="font-mono text-3xs font-semibold uppercase text-ink-muted whitespace-nowrap">
-                Break:
-              </span>
-              <Select
-                value={breakMinutesInput}
-                onChange={(val) => setBreakMinutesInput(val)}
-                size="sm"
-                options={[
-                  { value: '0', label: '0m' },
-                  { value: '30', label: '30m' },
-                  { value: '60', label: '1h' },
-                  { value: '90', label: '1.5h' },
-                ]}
-                className="w-full sm:w-20"
-              />
+            {/* Break Duration Segmented Options */}
+            <div className="flex items-center justify-between sm:justify-start gap-2.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-cream-200/60">
+              <span className="eyebrow text-3xs text-ink-muted whitespace-nowrap">Break:</span>
+              <div className="flex items-center gap-1 bg-cream-100/90 p-1 rounded-xl border border-cream-200/80">
+                {[
+                  { label: '0m', val: '0' },
+                  { label: '30m', val: '30' },
+                  { label: '1h', val: '60' },
+                  { label: '1.5h', val: '90' },
+                ].map((item) => (
+                  <button
+                    key={item.val}
+                    type="button"
+                    onClick={() => setBreakMinutesInput(item.val)}
+                    className={`px-2.5 py-1 rounded-lg text-2xs font-bold transition-all min-h-[30px] ${
+                      breakMinutesInput === item.val
+                        ? 'bg-white text-ink shadow-xs'
+                        : 'text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Primary Operations: Perfectly In-Line Pair */}
-          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5 flex-shrink-0">
+          {/* Primary Operations: Full Width Paired Buttons */}
+          <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={handleMarkAllPresent}
               disabled={selectedWorkerIds.length > 0 && canCheckInCount === 0}
-              className={`px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-btn text-xs font-semibold shadow-raise flex items-center justify-center gap-2 min-h-[40px] whitespace-nowrap transition duration-150 active:scale-98 ${
+              className={`px-4 py-2.5 sm:py-3 rounded-btn text-xs sm:text-sm font-bold shadow-raise flex items-center justify-center gap-2 min-h-[44px] transition duration-150 active:scale-98 ${
                 selectedWorkerIds.length > 0 && canCheckInCount === 0
                   ? 'bg-cream-100 text-ink-subtle border border-cream-200 cursor-not-allowed'
                   : 'bg-good hover:opacity-95 text-white'
@@ -483,7 +545,7 @@ export const LabourView: React.FC = () => {
                   ? canCheckInCount > 0
                     ? `Check In (${canCheckInCount})`
                     : 'Checked In'
-                  : 'Mark All Present'}
+                  : 'Mark All Present (08:00)'}
               </span>
             </button>
 
@@ -491,7 +553,7 @@ export const LabourView: React.FC = () => {
               type="button"
               onClick={handleCheckOutSelected}
               disabled={canCheckOutCount === 0}
-              className={`px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-btn text-xs font-semibold shadow-xs flex items-center justify-center gap-2 min-h-[40px] whitespace-nowrap transition duration-150 active:scale-98 ${
+              className={`px-4 py-2.5 sm:py-3 rounded-btn text-xs sm:text-sm font-bold shadow-xs flex items-center justify-center gap-2 min-h-[44px] transition duration-150 active:scale-98 ${
                 canCheckOutCount > 0
                   ? 'bg-ink hover:opacity-90 text-white'
                   : 'bg-cream-100 text-ink-subtle cursor-not-allowed border border-cream-200'
@@ -501,26 +563,26 @@ export const LabourView: React.FC = () => {
               <span>
                 {canCheckOutCount > 0
                   ? `Check Out (${canCheckOutCount})`
-                  : 'Check Out (0)'}
+                  : 'Check Out Shift'}
               </span>
             </button>
           </div>
         </div>
 
-        {/* Row 2: Roster Status Tabs, Search, Category Filters & View Toggle */}
+        {/* Row 2: Colorful Roster Status Tabs, Search & Trade Category Filter Pills */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-3 border-t border-cream-200/80">
-          {/* Roster Filter Tabs */}
-          <div className="flex items-center gap-1 bg-cream-50/90 p-1 rounded-xl border border-cream-200/80 flex-shrink-0">
+          {/* Roster Filter Tabs with Semantic Color Coding */}
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-cream-50/90 border border-cream-200/80 flex-shrink-0">
             <button
               type="button"
               onClick={() => {
                 setRosterTab('active');
                 setSelectedWorkerIds([]);
               }}
-              className={`px-3 py-1.5 rounded-lg text-2xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all min-h-[32px] ${
                 rosterTab === 'active'
-                  ? 'bg-white text-ink shadow-xs'
-                  : 'text-ink-muted hover:text-ink'
+                  ? 'bg-good text-white shadow-xs'
+                  : 'text-emerald-800 hover:bg-emerald-50'
               }`}
             >
               Active ({totalActiveRegistered})
@@ -531,10 +593,10 @@ export const LabourView: React.FC = () => {
                 setRosterTab('inactive');
                 setSelectedWorkerIds([]);
               }}
-              className={`px-3 py-1.5 rounded-lg text-2xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all min-h-[32px] ${
                 rosterTab === 'inactive'
-                  ? 'bg-white text-ink shadow-xs'
-                  : 'text-ink-muted hover:text-ink'
+                  ? 'bg-slate-700 text-white shadow-xs'
+                  : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
               Archived ({totalInactiveCount})
@@ -545,10 +607,10 @@ export const LabourView: React.FC = () => {
                 setRosterTab('all');
                 setSelectedWorkerIds([]);
               }}
-              className={`px-3 py-1.5 rounded-lg text-2xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all min-h-[32px] ${
                 rosterTab === 'all'
-                  ? 'bg-white text-ink shadow-xs'
-                  : 'text-ink-muted hover:text-ink'
+                  ? 'bg-ink text-white shadow-xs'
+                  : 'text-ink-muted hover:bg-cream-100'
               }`}
             >
               All ({allProjectWorkers.length})
@@ -565,22 +627,27 @@ export const LabourView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 justify-between md:justify-end overflow-x-auto no-scrollbar pb-1 md:pb-0">
-            {/* Category Filter Pills with invisible scrollbar */}
+            {/* Category Filter Pills with Semantic Trade Color Coding & Invisible Scrollbar */}
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat)}
-                  className={`px-3 py-1.5 rounded-lg text-2xs font-semibold whitespace-nowrap transition-colors min-h-[32px] ${
-                    categoryFilter === cat
-                      ? 'bg-ink text-white shadow-xs'
-                      : 'bg-cream-100/80 text-ink-muted hover:text-ink hover:bg-cream-200/80'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
+              {categories.map((cat) => {
+                const isSelected = categoryFilter === cat;
+                const theme = getTradeTheme(cat);
+
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setCategoryFilter(cat)}
+                    className={`px-3 py-1.5 rounded-lg text-2xs font-bold whitespace-nowrap transition-all border min-h-[32px] ${
+                      isSelected
+                        ? theme.activeBg
+                        : `${theme.bg} hover:opacity-90`
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
             </div>
 
             {/* View Mode Switcher (Cards vs Table) */}
@@ -665,26 +732,26 @@ export const LabourView: React.FC = () => {
             return (
               <div
                 key={w.id}
-                className={`p-4 rounded-2xl border transition-all bg-neutral-surface flex flex-col justify-between ${
+                className={`card spot p-4 flex flex-col justify-between transition duration-150 ${
                   !w.isActive
-                    ? 'border-neutral-border opacity-80 bg-neutral-ground/50'
+                    ? 'opacity-80 bg-cream-50/60 border-cream-200'
                     : isSelected
-                    ? 'border-blue-500 shadow-raise ring-2 ring-blue-500/20'
-                    : 'border-neutral-border shadow-rest hover:border-neutral-muted'
+                    ? 'border-brand-500 shadow-lift ring-2 ring-brand-500/20'
+                    : 'hover:-translate-y-0.5 hover:shadow-raise'
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-10 h-10 rounded-full text-white font-extrabold flex items-center justify-center text-sm shadow-rest flex-shrink-0 ${
-                          !w.isActive ? 'bg-neutral-muted' : 'bg-neutral-dark'
+                        className={`w-10 h-10 rounded-full text-white font-extrabold flex items-center justify-center text-sm shadow-xs flex-shrink-0 ${
+                          !w.isActive ? 'bg-ink/40' : 'bg-ink'
                         }`}
                       >
                         {w.fullName.charAt(0)}
                       </div>
                       <div>
-                        <div className="font-extrabold text-sm text-neutral-text flex items-center gap-1.5">
+                        <div className="font-extrabold text-sm text-ink flex items-center gap-1.5">
                           <span>{w.fullName}</span>
                           {!w.isActive && (
                             <span className="px-1.5 py-0.2 rounded text-3xs font-bold uppercase bg-amber-100 text-amber-800">
@@ -692,12 +759,12 @@ export const LabourView: React.FC = () => {
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center gap-1.5 text-2xs text-neutral-muted font-mono mt-0.5">
+                        <div className="flex items-center gap-1.5 text-2xs text-ink-muted font-mono mt-0.5">
                           <span>{w.workerCode}</span>
                           <span>•</span>
                           <a
                             href={`tel:${w.phone}`}
-                            className="hover:text-blue-600 flex items-center gap-1"
+                            className="hover:text-brand-700 flex items-center gap-1"
                           >
                             <Phone className="w-3 h-3" />
                             <span>{w.phone}</span>
@@ -710,12 +777,12 @@ export const LabourView: React.FC = () => {
                       type="checkbox"
                       checked={isSelected}
                       onChange={() => handleToggleWorker(w.id)}
-                      className="w-5 h-5 rounded text-blue-600 focus:ring-0 cursor-pointer mt-1"
+                      className="w-5 h-5 rounded text-brand-600 focus:ring-0 cursor-pointer mt-1"
                     />
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between gap-2 pt-2 border-t border-neutral-border">
-                    <span className="inline-block px-2.5 py-0.5 rounded-md bg-neutral-sunk border border-neutral-border text-2xs font-bold text-neutral-text">
+                  <div className="mt-3 flex items-center justify-between gap-2 pt-2 border-t border-cream-200/80">
+                    <span className={`inline-block px-2.5 py-0.5 rounded-lg text-2xs font-bold border ${getTradeTheme(w.categoryName).bg}`}>
                       {w.categoryName}
                     </span>
                     <StatusPill tone={statusTone} label={statusLabel} size="sm" />

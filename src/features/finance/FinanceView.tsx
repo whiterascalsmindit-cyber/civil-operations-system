@@ -270,14 +270,14 @@ export const FinanceView: React.FC = () => {
                 }
 
                 return (
-                  <div key={exp.id} className="p-4 space-y-2.5">
+                  <div key={exp.id} className="card spot p-4 sm:p-5 space-y-3.5 mb-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="font-extrabold text-sm text-neutral-text">{exp.description}</div>
-                        <div className="text-2xs text-neutral-muted mt-0.5 flex items-center gap-1.5 font-mono">
+                        <div className="font-extrabold text-base text-ink">{exp.description}</div>
+                        <div className="text-xs text-ink-muted mt-0.5 flex items-center gap-1.5 font-mono">
                           <span>{formatDateIN(exp.expenseDate)}</span>
                           <span>•</span>
-                          <span className="font-semibold text-neutral-text">{exp.supplierName || 'Direct Expense'}</span>
+                          <span className="font-semibold text-ink">{exp.supplierName || 'Direct Expense'}</span>
                         </div>
                       </div>
                       <StatusPill
@@ -287,20 +287,31 @@ export const FinanceView: React.FC = () => {
                       />
                     </div>
 
-                    {/* High-legibility Financial Numbers Block */}
-                    <div className="p-3 sm:p-3.5 bg-cream-50/90 rounded-xl border border-cream-200/90 space-y-2.5">
+                    {/* Hero Visual Financial Number & Settlement Meter */}
+                    <div className="p-4 bg-white/80 backdrop-blur-md rounded-2xl border border-cream-200/90 space-y-3 shadow-xs">
                       <div className="flex items-baseline justify-between">
                         <span className="eyebrow text-3xs text-ink-muted">Incurred Amount</span>
-                        <CurrencyDisplay paise={exp.amountPaise} size="lg" className="text-ink font-serif text-lg sm:text-xl font-bold" />
+                        <div className="font-serif text-3xl sm:text-4xl font-bold text-ink tracking-tight leading-none">
+                          <CurrencyDisplay paise={exp.amountPaise} size="2xl" className="text-ink font-serif text-3xl sm:text-4xl font-bold" />
+                        </div>
                       </div>
-                      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-cream-200/80">
+
+                      {/* Visual Two-Tone Progress Meter */}
+                      <div className="w-full h-2 rounded-full bg-cream-200/90 overflow-hidden flex" title={`${Math.round((exp.paidAmountPaise / (exp.amountPaise || 1)) * 100)}% settled`}>
+                        <div
+                          style={{ width: `${Math.min(100, (exp.paidAmountPaise / (exp.amountPaise || 1)) * 100)}%` }}
+                          className="h-full bg-good rounded-l-full"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3 pt-1">
                         <div>
                           <span className="eyebrow block text-3xs text-good-text mb-0.5">Disbursed</span>
-                          <CurrencyDisplay paise={exp.paidAmountPaise} size="base" className="text-good-text font-bold" />
+                          <CurrencyDisplay paise={exp.paidAmountPaise} size="lg" className="text-good-text font-bold text-base" />
                         </div>
                         <div className="text-right">
                           <span className="eyebrow block text-3xs text-bad-text mb-0.5">Balance Due</span>
-                          <CurrencyDisplay paise={balancePaise} size="base" className="text-bad-text font-bold" />
+                          <CurrencyDisplay paise={balancePaise} size="lg" className="text-bad-text font-bold text-base" />
                         </div>
                       </div>
                     </div>

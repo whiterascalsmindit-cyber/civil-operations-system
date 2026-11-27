@@ -79,12 +79,12 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Offline Status Top Alert */}
       <OfflineBanner isOnline={isOnline} />
 
-      {/* Glass Top Header */}
+      {/* Glass Top Header - Enhanced Mobile & Desktop Command Presence */}
       <header className="sticky top-0 z-30 glass-header border-b border-cream-200/80 shadow-xs pt-safe">
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 h-15 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
-          {/* Mobile Header: SBB Emblem + Touchable Project Title */}
-          <div className="flex md:hidden items-center gap-2.5 min-w-0 flex-1 mr-2">
-            <div className="p-0.5 rounded-xl bg-white/80 border border-cream-200 shadow-xs flex-shrink-0">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-18 sm:h-20 flex items-center justify-between gap-3">
+          {/* Mobile Header: Prominent SBB Emblem + Commanding Project Title */}
+          <div className="flex md:hidden items-center gap-3 min-w-0 flex-1 mr-1">
+            <div className="w-11 h-11 rounded-2xl bg-white/95 border border-cream-200 shadow-xs flex items-center justify-center p-1 flex-shrink-0">
               <img
                 src="/sbb-icon-mark.png"
                 alt="SBB"
@@ -97,15 +97,18 @@ export const AppShell: React.FC<AppShellProps> = ({
               className="flex flex-col text-left min-w-0 group"
               title="Tap to switch or manage project site"
             >
-              <div className="flex items-center gap-1 min-w-0">
-                <span className="font-serif font-bold text-sm sm:text-base text-ink truncate leading-tight">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="font-serif font-bold text-base sm:text-lg text-ink truncate leading-tight tracking-tight">
                   {currentProject?.name || 'SBB Balaji Residency'}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 text-ink-muted flex-shrink-0 group-hover:text-brand-700 transition-colors" />
+                <ChevronDown className="w-4 h-4 text-ink-muted flex-shrink-0 group-hover:text-brand-700 transition-colors" />
               </div>
-              <span className="text-3xs text-ink-muted font-medium truncate">
-                {currentProject?.location || 'Tirupati, AP'}
-              </span>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-good flex-shrink-0" />
+                <span className="text-2xs text-ink-muted font-medium truncate">
+                  {currentProject?.location || 'Tirupati, AP'}
+                </span>
+              </div>
             </button>
           </div>
 
