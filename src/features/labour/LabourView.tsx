@@ -418,40 +418,40 @@ export const LabourView: React.FC = () => {
 
       {/* Enterprise Operational Action Bar */}
       <div className="card spot p-4 sm:p-5 space-y-4">
-        {/* Row 1: Time parameters on left, Side-by-Side Action Buttons on right */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        {/* Row 1: Aligned Shift Parameters & Balanced Operations Strip */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
           {/* Shift Time Parameters Group */}
-          <div className="flex flex-wrap items-center gap-3 bg-cream-50/80 p-2.5 rounded-xl border border-cream-200/80">
-            <div className="flex items-center gap-2 text-xs">
+          <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-3 bg-cream-50/90 p-2 sm:p-2.5 rounded-xl border border-cream-200/90 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-1.5 text-xs flex-shrink-0">
               <span className="font-mono text-3xs font-semibold uppercase text-ink-muted whitespace-nowrap">
-                Check-In Time:
+                In:
               </span>
               <input
                 type="time"
                 value={checkinTimeInput}
                 onChange={(e) => setCheckinTimeInput(e.target.value)}
-                className="bg-white border border-cream-200/90 rounded-lg px-2.5 py-1.5 text-sm sm:text-xs font-semibold text-ink tabular-nums focus:outline-none focus:border-brand-500 min-h-[38px]"
+                className="bg-white border border-cream-200/90 rounded-lg px-2 py-1 text-xs font-semibold text-ink tabular-nums focus:outline-none focus:border-brand-500 min-h-[36px]"
               />
             </div>
 
-            <span className="text-cream-200 hidden sm:inline">|</span>
+            <span className="text-cream-300">|</span>
 
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex items-center gap-1.5 text-xs flex-shrink-0">
               <span className="font-mono text-3xs font-semibold uppercase text-ink-muted whitespace-nowrap">
-                Check-Out Time:
+                Out:
               </span>
               <input
                 type="time"
                 value={checkoutTimeInput}
                 onChange={(e) => setCheckoutTimeInput(e.target.value)}
-                className="bg-white border border-cream-200/90 rounded-lg px-2.5 py-1.5 text-sm sm:text-xs font-semibold text-ink tabular-nums focus:outline-none focus:border-brand-500 min-h-[38px]"
+                className="bg-white border border-cream-200/90 rounded-lg px-2 py-1 text-xs font-semibold text-ink tabular-nums focus:outline-none focus:border-brand-500 min-h-[36px]"
               />
             </div>
 
-            <span className="text-neutral-border hidden sm:inline">|</span>
+            <span className="text-cream-300">|</span>
 
-            <div className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-neutral-muted uppercase tracking-wider text-3xs whitespace-nowrap">
+            <div className="flex items-center gap-1.5 text-xs flex-shrink-0">
+              <span className="font-mono text-3xs font-semibold uppercase text-ink-muted whitespace-nowrap">
                 Break:
               </span>
               <Select
@@ -464,30 +464,30 @@ export const LabourView: React.FC = () => {
                   { value: '60', label: '1 hr' },
                   { value: '90', label: '1.5 hr' },
                 ]}
-                className="w-24"
+                className="w-22"
               />
             </div>
           </div>
 
-          {/* Primary Operations: Strictly Side-by-Side in Horizontal Layout */}
-          <div className="flex flex-row items-center gap-2.5 flex-shrink-0">
+          {/* Primary Operations: Perfectly In-Line Pair */}
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5 flex-shrink-0">
             <button
               type="button"
               onClick={handleMarkAllPresent}
               disabled={selectedWorkerIds.length > 0 && canCheckInCount === 0}
-              className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-raise flex items-center justify-center gap-2 min-h-[42px] whitespace-nowrap transition-all ${
+              className={`px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-btn text-xs font-semibold shadow-raise flex items-center justify-center gap-2 min-h-[40px] whitespace-nowrap transition duration-150 active:scale-98 ${
                 selectedWorkerIds.length > 0 && canCheckInCount === 0
-                  ? 'bg-neutral-sunk text-neutral-muted border border-neutral-border cursor-not-allowed'
-                  : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  ? 'bg-cream-100 text-ink-subtle border border-cream-200 cursor-not-allowed'
+                  : 'bg-good hover:opacity-95 text-white'
               }`}
             >
               <UserCheck className="w-4 h-4 flex-shrink-0" />
               <span>
                 {selectedWorkerIds.length > 0
                   ? canCheckInCount > 0
-                    ? `Check In Selected (${canCheckInCount})`
-                    : 'Selected Already Checked In'
-                  : 'Mark All Present (08:00)'}
+                    ? `Check In (${canCheckInCount})`
+                    : 'Checked In'
+                  : 'Mark All Present'}
               </span>
             </button>
 
@@ -495,38 +495,36 @@ export const LabourView: React.FC = () => {
               type="button"
               onClick={handleCheckOutSelected}
               disabled={canCheckOutCount === 0}
-              className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-rest flex items-center justify-center gap-2 min-h-[42px] whitespace-nowrap transition-all ${
+              className={`px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-btn text-xs font-semibold shadow-xs flex items-center justify-center gap-2 min-h-[40px] whitespace-nowrap transition duration-150 active:scale-98 ${
                 canCheckOutCount > 0
-                  ? 'bg-neutral-dark text-white hover:bg-neutral-800'
-                  : 'bg-neutral-sunk text-neutral-muted cursor-not-allowed border border-neutral-border'
+                  ? 'bg-ink hover:opacity-90 text-white'
+                  : 'bg-cream-100 text-ink-subtle cursor-not-allowed border border-cream-200'
               }`}
             >
               <UserX className="w-4 h-4 flex-shrink-0" />
               <span>
                 {canCheckOutCount > 0
-                  ? `Check Out Selected (${canCheckOutCount})`
-                  : selectedWorkerIds.length > 0
-                  ? 'No Selected On Site'
-                  : 'Check Out Selected (0)'}
+                  ? `Check Out (${canCheckOutCount})`
+                  : 'Check Out (0)'}
               </span>
             </button>
           </div>
         </div>
 
         {/* Row 2: Roster Status Tabs, Search, Category Filters & View Toggle */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-3 border-t border-neutral-border">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-3 border-t border-cream-200/80">
           {/* Roster Filter Tabs */}
-          <div className="flex items-center gap-1 bg-neutral-ground p-1 rounded-xl border border-neutral-border flex-shrink-0">
+          <div className="flex items-center gap-1 bg-cream-50/90 p-1 rounded-xl border border-cream-200/80 flex-shrink-0">
             <button
               type="button"
               onClick={() => {
                 setRosterTab('active');
                 setSelectedWorkerIds([]);
               }}
-              className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-2xs font-semibold transition-all ${
                 rosterTab === 'active'
-                  ? 'bg-white text-neutral-text shadow-rest'
-                  : 'text-neutral-muted hover:text-neutral-text'
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               Active ({totalActiveRegistered})
@@ -537,10 +535,10 @@ export const LabourView: React.FC = () => {
                 setRosterTab('inactive');
                 setSelectedWorkerIds([]);
               }}
-              className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-2xs font-semibold transition-all ${
                 rosterTab === 'inactive'
-                  ? 'bg-white text-neutral-text shadow-rest'
-                  : 'text-neutral-muted hover:text-neutral-text'
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               Archived ({totalInactiveCount})
@@ -551,10 +549,10 @@ export const LabourView: React.FC = () => {
                 setRosterTab('all');
                 setSelectedWorkerIds([]);
               }}
-              className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-2xs font-semibold transition-all ${
                 rosterTab === 'all'
-                  ? 'bg-white text-neutral-text shadow-rest'
-                  : 'text-neutral-muted hover:text-neutral-text'
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               All ({allProjectWorkers.length})
@@ -570,9 +568,9 @@ export const LabourView: React.FC = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2 justify-between md:justify-end overflow-x-auto pb-1 md:pb-0">
-            {/* Category Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto">
+          <div className="flex items-center gap-2 justify-between md:justify-end overflow-x-auto no-scrollbar pb-1 md:pb-0">
+            {/* Category Filter Pills with invisible scrollbar */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
               {categories.map((cat) => (
                 <button
                   key={cat}
@@ -580,8 +578,8 @@ export const LabourView: React.FC = () => {
                   onClick={() => setCategoryFilter(cat)}
                   className={`px-3 py-1.5 rounded-lg text-2xs font-semibold whitespace-nowrap transition-colors min-h-[32px] ${
                     categoryFilter === cat
-                      ? 'bg-neutral-text text-white shadow-sm'
-                      : 'bg-neutral-sunk text-neutral-muted hover:text-neutral-text hover:bg-neutral-200'
+                      ? 'bg-ink text-white shadow-xs'
+                      : 'bg-cream-100/80 text-ink-muted hover:text-ink hover:bg-cream-200/80'
                   }`}
                 >
                   {cat}

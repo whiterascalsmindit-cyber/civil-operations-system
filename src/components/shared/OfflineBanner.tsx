@@ -1,15 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import { WifiOff, RefreshCw } from 'lucide-react';
+import { WifiOff } from 'lucide-react';
 import { getPendingOutboxCount } from '../../lib/db';
 
 interface OfflineBannerProps {
   isOnline: boolean;
 }
 
+/**
+ * OfflineBanner: Calm, non-intrusive alert that only appears when device is genuinely offline.
+ * Silent background sync when online eliminates jarring layout shifts.
+ */
 export const OfflineBanner: React.FC<OfflineBannerProps> = ({ isOnline }) => {
   const [pendingCount, setPendingCount] = useState<number>(0);
 
   useEffect(() => {
+    // Only query outbox when offline to avoid unnecessary timer wakeups
+    if (isOnline) return;
+
     const checkOutbox = async () => {
       try {
         const count = await getPendingOutboxCount();
@@ -20,40 +27,29 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({ isOnline }) => {
     };
 
     checkOutbox();
-    const interval = setInterval(checkOutbox, 3000);
+    const interval = setInterval(checkOutbox, 5000);
     return () => clearInterval(interval);
   }, [isOnline]);
 
-  if (isOnline && pendingCount === 0) {
+  // Silent background sync when online - do NOT disrupt the interface
+  if (isOnline) {
     return null;
   }
 
   return (
     <div
-      className={`w-full py-2 px-4 border-b flex items-center justify-between text-xs font-medium transition-colors ${
-        !isOnline
-          ? 'bg-amber-50 border-amber-200 text-amber-900'
-          : 'bg-blue-50 border-blue-200 text-blue-900'
-      }`}
+      className="w-full py-2 px-4 border-b border-amber-200/80 bg-amber-50/95 text-amber-900 text-xs font-medium transition-all"
+      role="status"
     >
-      <div className="flex items-center gap-2 max-w-7xl mx-auto w-full">
-        {!isOnline ? (
-          <>
-            <WifiOff className="w-4 h-4 text-amber-600 flex-shrink-0 animate-pulse" />
-            <span>
-              <strong>Site Offline Mode:</strong> Network disconnected. All attendance & material entries are saved safely in device storage and will auto-sync when connection resumes.
-            </span>
-          </>
-        ) : (
-          <>
-            <RefreshCw className="w-4 h-4 text-blue-600 flex-shrink-0 animate-spin" />
-            <span>
-              <strong>Synchronizing:</strong> Reconnected! Syncing {pendingCount} offline transaction(s) to cloud database...
-            </span>
-          </>
-        )}
+      <div className="flex items-center justify-between gap-3 max-w-7xl mx-auto w-full">
+        <div className="flex items-center gap-2 min-w-0">
+          <WifiOff className="w-4 h-4 text-amber-700 flex-shrink-0" />
+          <span className="truncate">
+            <strong>Offline Mode:</strong> Data is saved safely on device and will sync silently when reconnected.
+          </span>
+        </div>
         {pendingCount > 0 && (
-          <span className="ml-auto bg-white/80 px-2 py-0.5 rounded-full border border-current text-2xs font-bold tabular-nums">
+          <span className="bg-amber-200/80 text-amber-900 px-2.5 py-0.5 rounded-full text-3xs font-mono font-bold whitespace-nowrap">
             {pendingCount} Queued
           </span>
         )}

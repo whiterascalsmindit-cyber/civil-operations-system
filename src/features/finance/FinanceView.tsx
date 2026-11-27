@@ -287,22 +287,21 @@ export const FinanceView: React.FC = () => {
                       />
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 p-2.5 bg-neutral-ground rounded-xl text-xs">
-                      <div>
-                        <span className="text-3xs text-neutral-muted uppercase tracking-wider block font-bold">Incurred</span>
-                        <CurrencyDisplay paise={exp.amountPaise} size="sm" />
+                    {/* High-legibility Financial Numbers Block */}
+                    <div className="p-3 sm:p-3.5 bg-cream-50/90 rounded-xl border border-cream-200/90 space-y-2.5">
+                      <div className="flex items-baseline justify-between">
+                        <span className="eyebrow text-3xs text-ink-muted">Incurred Amount</span>
+                        <CurrencyDisplay paise={exp.amountPaise} size="lg" className="text-ink font-serif text-lg sm:text-xl font-bold" />
                       </div>
-                      <div>
-                        <span className="text-3xs text-neutral-muted uppercase tracking-wider block font-bold">Paid</span>
-                        <span className="text-emerald-700 font-bold tabular-nums">
-                          <CurrencyDisplay paise={exp.paidAmountPaise} size="sm" />
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-3xs text-neutral-muted uppercase tracking-wider block font-bold">Balance</span>
-                        <span className="text-amber-700 font-bold tabular-nums">
-                          <CurrencyDisplay paise={balancePaise} size="sm" />
-                        </span>
+                      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-cream-200/80">
+                        <div>
+                          <span className="eyebrow text-3xs text-good-text">Disbursed</span>
+                          <CurrencyDisplay paise={exp.paidAmountPaise} size="base" className="text-good-text font-bold block mt-0.5" />
+                        </div>
+                        <div className="text-right">
+                          <span className="eyebrow text-3xs text-bad-text">Balance Due</span>
+                          <CurrencyDisplay paise={balancePaise} size="base" className="text-bad-text font-bold block mt-0.5" />
+                        </div>
                       </div>
                     </div>
 

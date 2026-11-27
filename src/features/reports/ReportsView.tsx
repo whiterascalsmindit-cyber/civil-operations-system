@@ -15,6 +15,7 @@ import {
 import { useOperations } from '../../hooks/useOperations';
 import { CurrencyDisplay } from '../../components/shared/CurrencyDisplay';
 import { Select } from '../../components/ui/Select';
+import { StatusBadge } from '../../components/ui/StatusBadge';
 import { formatDateIN } from '../../lib/dateFormat';
 
 export const ReportsView: React.FC = () => {
@@ -230,50 +231,80 @@ _Generated via SBB Constructions Operations System_`
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div>
-                <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                <label className="eyebrow block mb-1.5 text-3xs text-ink-muted">
                   Weather Condition
                 </label>
                 <Select
                   value={weatherCondition}
                   onChange={(val) => setWeatherCondition(val as any)}
                   options={[
-                    { value: 'Sunny / Clear', label: '☀️ Sunny / Clear (Standard shift)' },
-                    { value: 'Partly Cloudy', label: '⛅ Partly Cloudy (Full shift)' },
-                    { value: 'Rain / Delay', label: '🌧️ Rain / Monsoon (Work Stoppage)' },
-                    { value: 'High Dust / Winds', label: '💨 High Dust / Winds (Crane delayed)' },
+                    { value: 'Sunny / Clear', label: 'Sunny & Clear (Standard full shift)' },
+                    { value: 'Partly Cloudy', label: 'Partly Cloudy (Full productivity)' },
+                    { value: 'Rain / Delay', label: 'Monsoon Rain (Work delay / Stoppage)' },
+                    { value: 'High Dust / Winds', label: 'High Dust & Winds (Tower crane hold)' },
                   ]}
                   size="sm"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                <label className="eyebrow block mb-1.5 text-3xs text-ink-muted">
                   Safety & Incident Status
                 </label>
                 <Select
                   value={safetyStatus}
                   onChange={(val) => setSafetyStatus(val as any)}
                   options={[
-                    { value: 'Zero Incidents (Safe Day)', label: '🛡️ Zero Incidents (Safe Day)' },
-                    { value: 'Minor First Aid', label: '⚠️ Minor First Aid (Treated on site)' },
-                    { value: 'Work Stoppage', label: '🛑 Safety Stoppage / Toolbox Meeting' },
+                    { value: 'Zero Incidents (Safe Day)', label: 'Zero Incidents (100% Safe Shift)' },
+                    { value: 'Minor First Aid', label: 'Minor First Aid (Treated on site)' },
+                    { value: 'Work Stoppage', label: 'Safety Stoppage / Toolbox Meeting' },
                   ]}
                   size="sm"
                 />
               </div>
             </div>
 
-            <div>
-              <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
-                Activities Executed Today (Site Progress Diary)
-              </label>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="eyebrow block text-3xs text-ink-muted">
+                  Activities Executed Today (Site Progress Diary)
+                </label>
+                <span className="text-3xs font-mono text-ink-muted tabular-nums">
+                  {workProgressNotes.length} chars
+                </span>
+              </div>
               <textarea
-                rows={2}
+                rows={5}
                 value={workProgressNotes}
                 onChange={(e) => setWorkProgressNotes(e.target.value)}
-                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-3 text-xs focus:outline-none font-medium text-neutral-text"
-                placeholder="List work packages executed today..."
+                className="w-full min-h-[120px] bg-white border border-cream-200/90 rounded-2xl p-3.5 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-medium text-ink shadow-xs"
+                placeholder="Detail today's site achievements: column casting, rebar fixing, material deliveries, inspection approvals..."
               />
+              {/* Quick Append Chips for Fast Mobile Entry */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <span className="eyebrow text-3xs text-ink-muted mr-1">Quick Add:</span>
+                {[
+                  '5th floor slab casting completed',
+                  'Column rebar binding in progress',
+                  'AAC block masonry on 3rd floor',
+                  'Internal mortar plastering',
+                  'Cement delivery verified & stacked',
+                  'Daily water curing completed',
+                ].map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => {
+                      setWorkProgressNotes((prev) =>
+                        prev ? `${prev.trim().replace(/\.$/, '')}. ${chip}.` : `${chip}.`
+                      );
+                    }}
+                    className="px-2.5 py-1 bg-cream-100 hover:bg-cream-200 text-ink text-3xs font-semibold rounded-lg border border-cream-200/80 transition-colors active:scale-95"
+                  >
+                    + {chip}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -399,19 +430,72 @@ _Generated via SBB Constructions Operations System_`
                 </span>
               </h3>
 
-              <div className="border border-neutral-border rounded-xl overflow-hidden text-xs">
+              {/* Mobile View: Dedicated responsive cards so no column is clipped */}
+              <div className="sm:hidden space-y-2.5">
+                {materials.map((m) => {
+                  const receivedToday = todayReceipts
+                    .filter((r) => r.materialId === m.id)
+                    .reduce((sum, r) => sum + r.quantity, 0);
+
+                  const consumedToday = todayConsumptions
+                    .filter((c) => c.materialId === m.id)
+                    .reduce((sum, c) => sum + c.quantity, 0);
+
+                  const healthTone =
+                    m.currentStock <= 0 ? 'alert' : m.currentStock <= m.minStockLevel ? 'attention' : 'done';
+                  const healthLabel =
+                    m.currentStock <= 0 ? 'Depleted' : m.currentStock <= m.minStockLevel ? 'Low Stock' : 'Healthy';
+
+                  return (
+                    <div
+                      key={m.id}
+                      className="p-3 bg-cream-50/80 rounded-xl border border-cream-200/90 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-xs text-ink truncate">{m.name}</span>
+                        <StatusBadge tone={healthTone}>{healthLabel}</StatusBadge>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 pt-1.5 border-t border-cream-200/70 text-xs">
+                        <div>
+                          <span className="eyebrow text-3xs text-ink-muted">Received</span>
+                          <span className="font-mono font-bold text-good-text block tabular-nums mt-0.5">
+                            {receivedToday > 0 ? `+${receivedToday}` : '—'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="eyebrow text-3xs text-ink-muted">Consumed</span>
+                          <span className="font-mono font-bold text-signal-text block tabular-nums mt-0.5">
+                            {consumedToday > 0 ? `-${consumedToday}` : '—'}
+                          </span>
+                        </div>
+                        <div className="text-right">
+                          <span className="eyebrow text-3xs text-ink-muted">Balance</span>
+                          <span className="font-mono font-bold text-ink block tabular-nums mt-0.5">
+                            {m.currentStock}{' '}
+                            <span className="text-3xs font-normal text-ink-muted">{m.uom}</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop View: Clean, non-clipping table */}
+              <div className="hidden sm:block border border-cream-200/90 rounded-xl overflow-x-auto no-scrollbar text-xs">
                 <table className="w-full text-left">
-                  <thead className="bg-neutral-ground text-2xs font-bold text-neutral-muted uppercase">
+                  <thead className="bg-cream-50/90 text-2xs font-semibold text-ink-muted uppercase border-b border-cream-200/80">
                     <tr>
-                      <th className="p-2.5">Material</th>
-                      <th className="p-2.5 font-mono text-center">Received Today</th>
-                      <th className="p-2.5 font-mono text-center">Consumed Today</th>
-                      <th className="p-2.5 font-mono text-right">Closing Balance</th>
-                      <th className="p-2.5">Unit</th>
-                      <th className="p-2.5 text-center">Stock Health</th>
+                      <th className="p-3">Material</th>
+                      <th className="p-3 font-mono text-center">Received Today</th>
+                      <th className="p-3 font-mono text-center">Consumed Today</th>
+                      <th className="p-3 font-mono text-right">Closing Balance</th>
+                      <th className="p-3">Unit</th>
+                      <th className="p-3 text-center">Stock Health</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-neutral-border">
+                  <tbody className="divide-y divide-cream-100">
                     {materials.map((m) => {
                       const receivedToday = todayReceipts
                         .filter((r) => r.materialId === m.id)
@@ -421,33 +505,26 @@ _Generated via SBB Constructions Operations System_`
                         .filter((c) => c.materialId === m.id)
                         .reduce((sum, c) => sum + c.quantity, 0);
 
+                      const healthTone =
+                        m.currentStock <= 0 ? 'alert' : m.currentStock <= m.minStockLevel ? 'attention' : 'done';
+                      const healthLabel =
+                        m.currentStock <= 0 ? 'Depleted' : m.currentStock <= m.minStockLevel ? 'Low Stock' : 'Healthy';
+
                       return (
-                        <tr key={m.id}>
-                          <td className="p-2.5 font-bold text-neutral-text">{m.name}</td>
-                          <td className="p-2.5 font-mono tabular-nums text-center font-bold text-emerald-700">
+                        <tr key={m.id} className="hover:bg-cream-50/50 transition-colors">
+                          <td className="p-3 font-bold text-ink">{m.name}</td>
+                          <td className="p-3 font-mono tabular-nums text-center font-bold text-good-text">
                             {receivedToday > 0 ? `+${receivedToday}` : '—'}
                           </td>
-                          <td className="p-2.5 font-mono tabular-nums text-center font-bold text-amber-700">
+                          <td className="p-3 font-mono tabular-nums text-center font-bold text-signal-text">
                             {consumedToday > 0 ? `-${consumedToday}` : '—'}
                           </td>
-                          <td className="p-2.5 font-mono tabular-nums font-bold text-right">{m.currentStock}</td>
-                          <td className="p-2.5 text-neutral-muted">{m.uom}</td>
-                          <td className="p-2.5 text-center">
-                            <span
-                              className={`text-2xs font-bold px-2 py-0.5 rounded-full ${
-                                m.currentStock <= 0
-                                  ? 'bg-red-100 text-red-800'
-                                  : m.currentStock <= m.minStockLevel
-                                  ? 'bg-amber-100 text-amber-800'
-                                  : 'bg-emerald-100 text-emerald-800'
-                              }`}
-                            >
-                              {m.currentStock <= 0
-                                ? 'DEPLETED'
-                                : m.currentStock <= m.minStockLevel
-                                ? 'LOW'
-                                : 'OK'}
-                            </span>
+                          <td className="p-3 font-mono tabular-nums font-bold text-right text-ink">
+                            {m.currentStock}
+                          </td>
+                          <td className="p-3 text-ink-muted">{m.uom}</td>
+                          <td className="p-3 text-center">
+                            <StatusBadge tone={healthTone}>{healthLabel}</StatusBadge>
                           </td>
                         </tr>
                       );
