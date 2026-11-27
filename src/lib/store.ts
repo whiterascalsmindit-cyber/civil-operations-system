@@ -17,6 +17,7 @@ import {
   Expense,
   Payment,
   WorkerAdvance,
+  WorkPackage,
   ActivityLog,
 } from '../types';
 import {
@@ -36,6 +37,21 @@ import {
   loadDatabaseSnapshot,
   clearAllLocalData,
 } from './db';
+import {
+  cloudPushProject,
+  cloudPushWorker,
+  cloudPushMaterial,
+  cloudPushSession,
+  cloudPushReceipt,
+  cloudPushConsumption,
+  cloudPushExpense,
+  cloudPushPayment,
+  cloudPushAdvance,
+  cloudPushWorkPackage,
+  fetchEntireCloudState,
+  seedInitialCloudState,
+} from './cloudSync';
+import { isSupabaseConfigured } from './supabase';
 
 export type ToastItem = {
   id: string;
@@ -64,6 +80,7 @@ class OperationsStore {
   public activityLogs: ActivityLog[] = [...INITIAL_ACTIVITY_LOGS];
   public selectedDate: string = new Date().toISOString().split('T')[0];
   public isOnline: boolean = typeof navigator !== 'undefined' ? navigator.onLine : true;
+  public isSyncing: boolean = false;
   public toasts: ToastItem[] = [];
 
   constructor() {
@@ -76,6 +93,7 @@ class OperationsStore {
           title: 'Network Reconnected',
           message: 'Device is back online. Syncing pending site logs...',
         });
+        this.syncWithSupabase();
         this.notify();
       });
       window.addEventListener('offline', () => {
@@ -88,6 +106,43 @@ class OperationsStore {
         this.notify();
       });
       this.initPersistence();
+    }
+  }
+
+  public async syncWithSupabase() {
+    if (!isSupabaseConfigured || !this.isOnline) return;
+    this.isSyncing = true;
+    this.notify();
+    try {
+      const cloud = await fetchEntireCloudState();
+      if (cloud && cloud.projects && cloud.projects.length > 0) {
+        this.projects = cloud.projects;
+        if (cloud.workers.length > 0) this.workers = cloud.workers;
+        if (cloud.materials.length > 0) this.materials = cloud.materials;
+        if (cloud.attendanceSessions.length > 0) this.attendanceSessions = cloud.attendanceSessions;
+        if (cloud.materialReceipts.length > 0) this.materialReceipts = cloud.materialReceipts;
+        if (cloud.materialConsumptions.length > 0) this.materialConsumptions = cloud.materialConsumptions;
+        if (cloud.expenses.length > 0) this.expenses = cloud.expenses;
+        if (cloud.payments.length > 0) this.payments = cloud.payments;
+        if (cloud.advances.length > 0) this.advances = cloud.advances;
+        if (cloud.workPackages.length > 0) this.workPackages = cloud.workPackages;
+        this.persist();
+      } else {
+        // Cloud is empty, seed it
+        await seedInitialCloudState({
+          projects: this.projects,
+          workers: this.workers,
+          materials: this.materials,
+          workPackages: this.workPackages,
+          expenses: this.expenses,
+          payments: this.payments,
+        });
+      }
+    } catch (err) {
+      console.warn('Sync with Supabase skipped:', err);
+    } finally {
+      this.isSyncing = false;
+      this.notify();
     }
   }
 
@@ -114,6 +169,8 @@ class OperationsStore {
       } else {
         this.persist();
       }
+      // Trigger background cloud sync
+      this.syncWithSupabase();
     } catch (e) {
       console.warn('Could not hydrate from IndexedDB:', e);
     }
@@ -173,6 +230,85 @@ class OperationsStore {
     this.notify();
   }
 
+  public addProject(data: Omit<Project, 'id' | 'companyId'>): Project {
+    const id = `prj-${Date.now().toString(36)}`;
+    const newProject: Project = {
+      id,
+      companyId: 'comp-01',
+      ...data,
+    };
+    this.projects = [newProject, ...this.projects];
+    this.currentProjectId = id;
+
+    // Standard work packages for a civil construction site
+    const defaultWpNames = [
+      'Excavation & Footings',
+      'Substructure & Foundation (PCC)',
+      'RCC Columns & Superstructure',
+      'Brickwork & Masonry',
+      'Internal & External Plastering',
+      'Electrical & Plumbing Rough-in',
+      'Flooring & Tiling',
+      'Painting & Finishing',
+    ];
+    const newPackages: WorkPackage[] = defaultWpNames.map((name, idx) => ({
+      id: `wp-${id}-${idx + 1}`,
+      projectId: id,
+      name,
+      orderIndex: idx + 1,
+    }));
+    this.workPackages = [...newPackages, ...this.workPackages];
+
+    // Standard materials catalog for the new project
+    const defaultMaterials: Material[] = [
+      { id: `mat-${id}-cem`, projectId: id, categoryId: 'cat-cem', categoryName: 'Cement', name: 'UltraTech OPC 53 Grade Cement', uom: 'Bags', minStockLevel: 50, currentStock: 0, avgUnitPricePaise: 42000, isActive: true },
+      { id: `mat-${id}-stl`, projectId: id, categoryId: 'cat-stl', categoryName: 'Steel', name: 'Tata Tiscon 550D TMT Rebar (12mm)', uom: 'MT', minStockLevel: 2, currentStock: 0, avgUnitPricePaise: 6800000, isActive: true },
+      { id: `mat-${id}-snd`, projectId: id, categoryId: 'cat-agg', categoryName: 'Aggregates', name: 'River Sand (Coarse / Concrete grade)', uom: 'Tons', minStockLevel: 10, currentStock: 0, avgUnitPricePaise: 185000, isActive: true },
+      { id: `mat-${id}-blk`, projectId: id, categoryId: 'cat-blk', categoryName: 'Masonry', name: 'Solid Concrete Blocks 6"', uom: 'Nos', minStockLevel: 500, currentStock: 0, avgUnitPricePaise: 4800, isActive: true },
+    ];
+    this.materials = [...defaultMaterials, ...this.materials];
+
+    this.persist();
+    cloudPushProject(newProject);
+    newPackages.forEach(cloudPushWorkPackage);
+    defaultMaterials.forEach(cloudPushMaterial);
+
+    this.activityLogs.unshift({
+      id: `LOG-${Date.now()}`,
+      projectId: id,
+      action: 'CREATE_PROJECT',
+      entityType: 'task',
+      entityId: id,
+      details: `Created project "${newProject.name}" (${newProject.code}) at ${newProject.location}`,
+      userName: 'Site Owner',
+      createdAt: new Date().toISOString(),
+    });
+
+    this.addToast({
+      type: 'success',
+      title: 'Project Created Successfully',
+      message: `"${newProject.name}" is now the active project. Standard work packages and materials initialized.`,
+    });
+
+    this.notify();
+    return newProject;
+  }
+
+  public addWorkPackage(name: string): WorkPackage {
+    const id = `wp-${this.currentProjectId}-${Date.now().toString(36)}`;
+    const newWp: WorkPackage = {
+      id,
+      projectId: this.currentProjectId,
+      name: name.trim(),
+      orderIndex: this.workPackages.filter((w) => w.projectId === this.currentProjectId).length + 1,
+    };
+    this.workPackages = [...this.workPackages, newWp];
+    this.persist();
+    cloudPushWorkPackage(newWp);
+    this.notify();
+    return newWp;
+  }
+
   public addWorker(workerData: Omit<Worker, 'id' | 'companyId'>): Worker {
     // 1. Prevent accidental duplicate worker registration by mobile number
     const cleanPhone = workerData.phone.replace(/[^0-9]/g, '');
@@ -215,6 +351,7 @@ class OperationsStore {
     });
 
     this.persist();
+    cloudPushWorker(newWorker);
     this.notify();
     return newWorker;
   }
@@ -243,6 +380,7 @@ class OperationsStore {
     });
 
     this.persist();
+    cloudPushWorker(this.workers[index]);
     this.notify();
     return this.workers[index];
   }
@@ -290,6 +428,7 @@ class OperationsStore {
     });
 
     this.persist();
+    cloudPushWorker(worker);
     this.notify();
   }
 
@@ -319,6 +458,7 @@ class OperationsStore {
     });
 
     this.persist();
+    cloudPushWorker(worker);
     this.notify();
   }
 
@@ -363,6 +503,7 @@ class OperationsStore {
     });
 
     this.persist();
+    cloudPushMaterial(newMaterial);
     this.notify();
     return newMaterial;
   }
@@ -500,6 +641,7 @@ class OperationsStore {
     }
 
     this.persist();
+    newSessions.forEach(cloudPushSession);
     this.notify();
     return { checkedInCount: newSessions.length, skippedCount };
   }
@@ -569,6 +711,12 @@ class OperationsStore {
     }
 
     this.persist();
+    if (count > 0) {
+      workerIds.forEach((wid) => {
+        const s = this.attendanceSessions.find((sess) => sess.workerId === wid && sess.status === 'checked_out');
+        if (s) cloudPushSession(s);
+      });
+    }
     this.notify();
     return { checkedOutCount: count };
   }
@@ -710,6 +858,8 @@ class OperationsStore {
     });
 
     this.persist();
+    cloudPushReceipt(fullReceipt);
+    cloudPushMaterial(material);
     this.notify();
     return fullReceipt;
   }
@@ -764,6 +914,8 @@ class OperationsStore {
     });
 
     this.persist();
+    cloudPushConsumption(fullConsumption);
+    cloudPushMaterial(material);
     this.notify();
     return fullConsumption;
   }
@@ -799,6 +951,7 @@ class OperationsStore {
     });
 
     this.persist();
+    cloudPushExpense(expense);
     this.notify();
     return expense;
   }
@@ -846,6 +999,11 @@ class OperationsStore {
     });
 
     this.persist();
+    cloudPushPayment(payment);
+    if (payment.expenseId) {
+      const exp = this.expenses.find((e) => e.id === payment.expenseId);
+      if (exp) cloudPushExpense(exp);
+    }
     this.notify();
     return payment;
   }
@@ -868,6 +1026,7 @@ class OperationsStore {
       message: `₹${(advance.amountPaise / 100).toLocaleString('en-IN')} disbursed.`,
     });
     this.persist();
+    cloudPushAdvance(advance);
     this.notify();
     return advance;
   }

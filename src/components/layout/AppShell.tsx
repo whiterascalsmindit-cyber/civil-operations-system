@@ -24,6 +24,7 @@ import { Select } from '../ui/Select';
 import { DatePicker } from '../ui/DatePicker';
 import { CommandBar } from '../shared/CommandBar';
 import { ConfirmationModal } from '../ui/ConfirmationModal';
+import { CreateProjectModal } from '../shared/CreateProjectModal';
 
 interface AppShellProps {
   currentTab: string;
@@ -43,6 +44,7 @@ export const AppShell: React.FC<AppShellProps> = ({
     selectedDate,
     setSelectedDate,
     isOnline,
+    isSyncing,
     resetToDefaults,
   } = useOperations();
 
@@ -50,6 +52,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [speedDialOpen, setSpeedDialOpen] = useState(false);
   const [commandBarOpen, setCommandBarOpen] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [showCreateProjectModal, setShowCreateProjectModal] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -116,6 +119,30 @@ export const AppShell: React.FC<AppShellProps> = ({
               <kbd className="hidden sm:inline font-mono text-3xs px-1 py-0.5 bg-white border border-neutral-border rounded text-neutral-muted">
                 ⌘K
               </kbd>
+            </button>
+
+            {/* Live Cloud Status */}
+            {isSyncing ? (
+              <span className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 text-blue-700 text-3xs font-bold rounded-lg border border-blue-200 animate-pulse">
+                <RotateCcw className="w-3 h-3 animate-spin" />
+                <span>Syncing Cloud</span>
+              </span>
+            ) : isOnline ? (
+              <span className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-3xs font-bold rounded-lg border border-emerald-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Cloud Live</span>
+              </span>
+            ) : null}
+
+            {/* Create Project Button */}
+            <button
+              type="button"
+              onClick={() => setShowCreateProjectModal(true)}
+              className="p-2 sm:px-2.5 sm:py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs font-bold text-neutral-text transition-colors min-h-[40px] flex items-center gap-1.5"
+              title="Create New Project Site"
+            >
+              <Plus className="w-4 h-4 text-blue-600" />
+              <span className="hidden lg:inline">New Site</span>
             </button>
 
             {/* Custom Project Selector Dropdown */}
@@ -387,6 +414,12 @@ export const AppShell: React.FC<AppShellProps> = ({
         confirmLabel="Reset Site Data"
         cancelLabel="Keep Current Data"
         severity="danger"
+      />
+
+      {/* Quick Create Project Modal */}
+      <CreateProjectModal
+        isOpen={showCreateProjectModal}
+        onClose={() => setShowCreateProjectModal(false)}
       />
     </div>
   );

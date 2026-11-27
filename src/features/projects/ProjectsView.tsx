@@ -10,6 +10,7 @@ import { useOperations } from '../../hooks/useOperations';
 import { StatusPill } from '../../components/shared/StatusPill';
 import { CurrencyDisplay } from '../../components/shared/CurrencyDisplay';
 import { Modal } from '../../components/ui/Modal';
+import { CreateProjectModal } from '../../components/shared/CreateProjectModal';
 import { formatDateIN } from '../../lib/dateFormat';
 
 interface WorkPackageProgress {
@@ -42,6 +43,7 @@ export const ProjectsView: React.FC = () => {
   ]);
 
   const [showAddPackageModal, setShowAddPackageModal] = useState(false);
+  const [showAddProjectModal, setShowAddProjectModal] = useState(false);
   const [newPackageName, setNewPackageName] = useState('');
   const [newPackageContractor, setNewPackageContractor] = useState('Direct Labour');
 
@@ -102,9 +104,17 @@ export const ProjectsView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-200 shadow-rest">
-            Active Site: {currentProject.name}
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setShowAddProjectModal(true)}
+            className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-raise flex items-center gap-1.5 min-h-[44px] transition-all"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Create New Project</span>
+          </button>
+          <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-2 rounded-xl border border-blue-200 shadow-rest min-h-[44px] flex items-center">
+            Active: {currentProject.name}
           </span>
         </div>
       </div>
@@ -389,6 +399,12 @@ export const ProjectsView: React.FC = () => {
           </div>
         </form>
       </Modal>
+
+      {/* Create Project Modal */}
+      <CreateProjectModal
+        isOpen={showAddProjectModal}
+        onClose={() => setShowAddProjectModal(false)}
+      />
     </div>
   );
 };

@@ -129,7 +129,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
             key={action.label}
             type="button"
             onClick={() => onNavigateTab(action.tab)}
-            className="p-2.5 sm:p-3 bg-neutral-surface hover:bg-neutral-sunk border border-neutral-border rounded-xl flex items-center gap-2 sm:gap-2.5 text-left transition-all group min-w-0"
+            className="p-2.5 sm:p-3 bg-neutral-surface hover:bg-neutral-sunk border border-neutral-border rounded-xl flex items-center gap-2 sm:gap-2.5 text-left transition-all group min-w-0 min-h-[48px]"
           >
             <div className={`w-8 h-8 rounded-lg ${action.color} flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform`}>
               <action.icon className="w-4 h-4" />
@@ -141,6 +141,69 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
           </button>
         ))}
       </div>
+
+      {/* === NEW PROJECT QUICK-START GUIDE === */}
+      {workers.length === 0 && (
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-4 sm:p-5 shadow-rest space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="font-extrabold text-sm sm:text-base text-blue-900">
+                Welcome to {currentProject?.name}! Let's Get Site Operations Started
+              </h3>
+              <p className="text-xs text-blue-700/80 mt-0.5">
+                Complete these 3 quick setup steps to begin tracking shifts, gate materials, and expenses.
+              </p>
+            </div>
+            <span className="hidden sm:inline-block px-2.5 py-1 bg-blue-600 text-white font-bold text-3xs rounded-full uppercase tracking-wider">
+              Site Setup
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => onNavigateTab('labour')}
+              className="p-3 bg-white hover:bg-blue-50/50 border border-blue-200 rounded-xl text-left transition-all group"
+            >
+              <div className="flex items-center gap-2 font-bold text-xs text-blue-900">
+                <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-2xs font-extrabold">1</span>
+                <span>Add Site Workers</span>
+              </div>
+              <p className="text-3xs text-neutral-muted mt-1">
+                Register masons, helpers, bar-benders, and daily wage rates.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigateTab('materials')}
+              className="p-3 bg-white hover:bg-blue-50/50 border border-blue-200 rounded-xl text-left transition-all group"
+            >
+              <div className="flex items-center gap-2 font-bold text-xs text-blue-900">
+                <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-2xs font-extrabold">2</span>
+                <span>Verify Materials</span>
+              </div>
+              <p className="text-3xs text-neutral-muted mt-1">
+                Cement, steel, sand, and blocks initialized with opening stock.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigateTab('labour')}
+              className="p-3 bg-white hover:bg-blue-50/50 border border-blue-200 rounded-xl text-left transition-all group"
+            >
+              <div className="flex items-center gap-2 font-bold text-xs text-blue-900">
+                <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-2xs font-extrabold">3</span>
+                <span>Start Shift Check-In</span>
+              </div>
+              <p className="text-3xs text-neutral-muted mt-1">
+                1-tap morning check-in and evening check-out with instant paise ledger.
+              </p>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* === ATTENTION REQUIRED (INTELLIGENT ALERTS) === */}
       {alerts.length > 0 && (

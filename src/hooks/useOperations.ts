@@ -28,6 +28,7 @@ export function useOperations() {
     currentProjectId: store.currentProjectId,
     selectedDate: store.selectedDate,
     isOnline: store.isOnline,
+    isSyncing: store.isSyncing,
     workers: projectWorkers,
     allProjectWorkers,
     allWorkers: store.workers,
@@ -57,6 +58,9 @@ export function useOperations() {
     deleteWorker: store.deleteWorker.bind(store),
     correctAttendanceSession: store.correctAttendanceSession.bind(store),
     addMaterial: store.addMaterial.bind(store),
+    addProject: store.addProject.bind(store),
+    addWorkPackage: store.addWorkPackage.bind(store),
+    syncWithSupabase: store.syncWithSupabase.bind(store),
     // Actions
     setCurrentProject: (id: string) => store.setCurrentProject(id),
     setSelectedDate: (date: string) => store.setSelectedDate(date),
