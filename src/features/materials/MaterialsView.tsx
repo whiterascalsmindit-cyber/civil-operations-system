@@ -8,6 +8,11 @@ import {
   PlayCircle,
   Truck,
   CheckCircle2,
+  Plus,
+  LayoutGrid,
+  List,
+  Camera,
+  History,
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
 import { StatusPill } from '../../components/shared/StatusPill';
@@ -21,29 +26,44 @@ export const MaterialsView: React.FC = () => {
     workPackages,
     selectedDate,
     currentProject,
+    currentProjectId,
     recordMaterialReceipt,
     recordMaterialConsumption,
+    addMaterial,
     runExactCementStockTest,
   } = useOperations();
 
+  const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+  const [activeTab, setActiveTab] = useState<'inventory' | 'ledger'>('inventory');
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
+
+  // Modals state
   const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [showConsumptionModal, setShowConsumptionModal] = useState(false);
+  const [showAddMaterialModal, setShowAddMaterialModal] = useState(false);
   const [selectedMaterialForAction, setSelectedMaterialForAction] = useState<Material | null>(null);
-  const [activeTab, setActiveTab] = useState<'inventory' | 'ledger'>('inventory');
+  const [selectedMaterialForHistory, setSelectedMaterialForHistory] = useState<Material | null>(null);
 
   // Receipt Form State
   const [receiptQty, setReceiptQty] = useState('');
   const [receiptPriceRupees, setReceiptPriceRupees] = useState('');
   const [supplierName, setSupplierName] = useState('UltraTech Authorized Agency');
   const [invoiceNumber, setInvoiceNumber] = useState('INV-2026-081');
+  const [hasChallanPhoto, setHasChallanPhoto] = useState(false);
 
   // Consumption Form State
   const [consumptionQty, setConsumptionQty] = useState('');
   const [selectedWorkPackageId, setSelectedWorkPackageId] = useState(workPackages[0]?.id || '');
   const [purposeNotes, setPurposeNotes] = useState('RCC Superstructure Column Casting');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Add Material Form State
+  const [newMatName, setNewMatName] = useState('');
+  const [newMatCategory, setNewMatCategory] = useState('Cement');
+  const [newMatUom, setNewMatUom] = useState('Bags');
+  const [newMatMinStock, setNewMatMinStock] = useState('50');
+  const [newMatUnitPriceRupees, setNewMatUnitPriceRupees] = useState('380');
 
   const categories = ['ALL', ...Array.from(new Set(materials.map((m) => m.categoryName)))];
 
@@ -70,6 +90,7 @@ export const MaterialsView: React.FC = () => {
     setSelectedMaterialForAction(target);
     setReceiptQty('100');
     setReceiptPriceRupees((target.avgUnitPricePaise / 100).toString());
+    setHasChallanPhoto(false);
     setShowReceiptModal(true);
     setErrorMessage(null);
   };
@@ -96,7 +117,7 @@ export const MaterialsView: React.FC = () => {
 
     try {
       recordMaterialReceipt({
-        projectId: currentProject?.id || 'prj-blr-01',
+        projectId: currentProjectId,
         supplierId: 'sup-gen',
         supplierName: supplierName.trim() || 'General Supplier',
         materialId: selectedMaterialForAction.id,
@@ -108,7 +129,9 @@ export const MaterialsView: React.FC = () => {
         receiptDate: selectedDate,
         invoiceNumber,
         receivedBy: 'Site Engineer',
-        notes: 'Challan verified and unloaded at site store',
+        notes: hasChallanPhoto
+          ? 'Challan photo attached & verified on site'
+          : 'Challan verified and unloaded at site store',
       });
       setShowReceiptModal(false);
     } catch (err: any) {
@@ -130,7 +153,7 @@ export const MaterialsView: React.FC = () => {
 
     try {
       recordMaterialConsumption({
-        projectId: currentProject?.id || 'prj-blr-01',
+        projectId: currentProjectId,
         materialId: selectedMaterialForAction.id,
         materialName: selectedMaterialForAction.name,
         workPackageId: wp?.id,
@@ -145,6 +168,26 @@ export const MaterialsView: React.FC = () => {
     } catch (err: any) {
       setErrorMessage(err.message);
     }
+  };
+
+  const handleCreateMaterial = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMatName.trim()) return;
+
+    addMaterial({
+      projectId: currentProjectId,
+      categoryId: `cat-${newMatCategory.toLowerCase().replace(/\s+/g, '-')}`,
+      categoryName: newMatCategory,
+      uom: newMatUom,
+      name: newMatName.trim(),
+      minStockLevel: parseFloat(newMatMinStock) || 10,
+      currentStock: 0,
+      avgUnitPricePaise: Math.round((parseFloat(newMatUnitPriceRupees) || 100) * 100),
+      isActive: true,
+    });
+
+    setNewMatName('');
+    setShowAddMaterialModal(false);
   };
 
   return (
@@ -168,8 +211,17 @@ export const MaterialsView: React.FC = () => {
         <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
+            onClick={() => setShowAddMaterialModal(true)}
+            className="px-3.5 py-2 bg-neutral-surface border border-neutral-border hover:bg-neutral-sunk rounded-tile text-xs font-bold shadow-rest flex items-center gap-1.5 min-h-[44px] whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 text-neutral-muted" />
+            <span>Add Material</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => handleOpenReceipt()}
-            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px]"
+            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px] whitespace-nowrap"
           >
             <ArrowDownLeft className="w-4 h-4" />
             <span>Receive Material (GRN)</span>
@@ -178,16 +230,16 @@ export const MaterialsView: React.FC = () => {
           <button
             type="button"
             onClick={() => handleOpenConsumption()}
-            className="px-3.5 py-2 bg-neutral-dark hover:bg-neutral-800 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px]"
+            className="px-3.5 py-2 bg-neutral-dark hover:bg-neutral-800 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px] whitespace-nowrap"
           >
             <ArrowUpRight className="w-4 h-4" />
-            <span>Record Consumption</span>
+            <span>Record Usage</span>
           </button>
 
           <button
             type="button"
             onClick={runExactCementStockTest}
-            className="px-3 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 rounded-tile text-xs font-bold flex items-center gap-1.5 min-h-[44px]"
+            className="px-3 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 rounded-tile text-xs font-bold flex items-center gap-1.5 min-h-[44px] whitespace-nowrap"
             title="Execute 100 - 35 = 65 Cement Stock Verification"
           >
             <PlayCircle className="w-4 h-4" />
@@ -244,29 +296,60 @@ export const MaterialsView: React.FC = () => {
       </div>
 
       {/* View Switcher: Current Stock Catalog vs Auditable Stock Ledger */}
-      <div className="flex items-center gap-2 border-b border-neutral-border pb-2">
-        <button
-          type="button"
-          onClick={() => setActiveTab('inventory')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors min-h-[36px] ${
-            activeTab === 'inventory'
-              ? 'bg-neutral-text text-white shadow-rest'
-              : 'text-neutral-muted hover:text-neutral-text hover:bg-neutral-sunk'
-          }`}
-        >
-          Material Stock Catalog
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('ledger')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors min-h-[36px] ${
-            activeTab === 'ledger'
-              ? 'bg-neutral-text text-white shadow-rest'
-              : 'text-neutral-muted hover:text-neutral-text hover:bg-neutral-sunk'
-          }`}
-        >
-          Transactional Stock Ledger ({stockLedger.length})
-        </button>
+      <div className="flex items-center justify-between border-b border-neutral-border pb-2 flex-wrap gap-2">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('inventory')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors min-h-[36px] ${
+              activeTab === 'inventory'
+                ? 'bg-neutral-text text-white shadow-rest'
+                : 'text-neutral-muted hover:text-neutral-text hover:bg-neutral-sunk'
+            }`}
+          >
+            Material Stock Catalog
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('ledger')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors min-h-[36px] ${
+              activeTab === 'ledger'
+                ? 'bg-neutral-text text-white shadow-rest'
+                : 'text-neutral-muted hover:text-neutral-text hover:bg-neutral-sunk'
+            }`}
+          >
+            Transactional Stock Ledger ({stockLedger.length})
+          </button>
+        </div>
+
+        {activeTab === 'inventory' && (
+          <div className="flex items-center bg-neutral-sunk p-1 rounded-xl border border-neutral-border">
+            <button
+              type="button"
+              onClick={() => setViewMode('cards')}
+              className={`p-1.5 rounded-lg transition-all ${
+                viewMode === 'cards'
+                  ? 'bg-white text-neutral-text shadow-rest font-bold'
+                  : 'text-neutral-muted hover:text-neutral-text'
+              }`}
+              title="Card View (Mobile/Touch Friendly)"
+            >
+              <LayoutGrid className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className={`p-1.5 rounded-lg transition-all ${
+                viewMode === 'table'
+                  ? 'bg-white text-neutral-text shadow-rest font-bold'
+                  : 'text-neutral-muted hover:text-neutral-text'
+              }`}
+              title="Dense Table View"
+            >
+              <List className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </div>
 
       {activeTab === 'inventory' ? (
@@ -302,99 +385,217 @@ export const MaterialsView: React.FC = () => {
             </div>
           </div>
 
-          {/* Materials Catalog Table */}
-          <div className="bg-neutral-surface rounded-card border border-neutral-border shadow-rest overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="bg-neutral-sunk border-b border-neutral-border text-neutral-muted uppercase tracking-wider text-2xs font-bold">
-                    <th className="p-3">Material Name</th>
-                    <th className="p-3">Category</th>
-                    <th className="p-3">Unit (UOM)</th>
-                    <th className="p-3 font-mono">Current Stock</th>
-                    <th className="p-3 font-mono">Safety Limit</th>
-                    <th className="p-3">Health Status</th>
-                    <th className="p-3 font-mono">Avg Unit Price</th>
-                    <th className="p-3 text-right">Stock Valuation</th>
-                    <th className="p-3 text-center">Quick Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-border">
-                  {filteredMaterials.map((m) => {
-                    let statusTone: 'idle' | 'attention' | 'alert' | 'done' = 'done';
-                    let statusLabel = 'HEALTHY STOCK';
+          {/* Cards View Mode: Visual Gauges and Quick Site Actions */}
+          {viewMode === 'cards' ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredMaterials.map((m) => {
+                let statusTone: 'idle' | 'attention' | 'alert' | 'done' = 'done';
+                let statusLabel = 'HEALTHY STOCK';
+                let gaugeColor = 'bg-emerald-600';
 
-                    if (m.currentStock <= 0) {
-                      statusTone = 'alert';
-                      statusLabel = 'DEPLETED / OUT';
-                    } else if (m.currentStock <= m.minStockLevel) {
-                      statusTone = 'attention';
-                      statusLabel = 'LOW STOCK';
-                    }
+                if (m.currentStock <= 0) {
+                  statusTone = 'alert';
+                  statusLabel = 'DEPLETED / OUT';
+                  gaugeColor = 'bg-red-600';
+                } else if (m.currentStock <= m.minStockLevel) {
+                  statusTone = 'attention';
+                  statusLabel = 'LOW STOCK';
+                  gaugeColor = 'bg-amber-600';
+                }
 
-                    const itemValuation = Math.round(m.currentStock * m.avgUnitPricePaise);
+                const capacityTarget = Math.max(m.currentStock, m.minStockLevel * 2);
+                const percent = capacityTarget > 0 ? Math.min(100, Math.round((m.currentStock / capacityTarget) * 100)) : 0;
+                const itemValuation = Math.round(m.currentStock * m.avgUnitPricePaise);
 
-                    return (
-                      <tr key={m.id} className="hover:bg-neutral-ground transition-colors">
-                        <td className="p-3">
-                          <div className="font-bold text-neutral-text text-sm">{m.name}</div>
-                        </td>
-
-                        <td className="p-3">
-                          <span className="inline-block px-2.5 py-0.5 rounded-md bg-neutral-sunk border border-neutral-border text-2xs font-semibold text-neutral-text">
+                return (
+                  <div
+                    key={m.id}
+                    className="p-5 rounded-card border border-neutral-border bg-neutral-surface shadow-rest hover:border-neutral-muted transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="text-2xs uppercase tracking-wider font-bold text-neutral-muted">
                             {m.categoryName}
                           </span>
-                        </td>
+                          <h3 className="font-extrabold text-base text-neutral-text mt-0.5">
+                            {m.name}
+                          </h3>
+                        </div>
+                        <StatusPill tone={statusTone} label={statusLabel} size="sm" />
+                      </div>
 
-                        <td className="p-3 font-semibold text-neutral-muted">{m.uom}</td>
+                      {/* Big Bold Current Stock Display */}
+                      <div className="mt-4 flex items-baseline justify-between">
+                        <div>
+                          <span className="text-3xl font-extrabold tabular-nums font-mono text-neutral-text">
+                            {m.currentStock}
+                          </span>
+                          <span className="ml-1.5 text-xs font-bold text-neutral-muted">
+                            {m.uom} on site
+                          </span>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-2xs text-neutral-muted block">Valuation</span>
+                          <CurrencyDisplay paise={itemValuation} size="sm" compact />
+                        </div>
+                      </div>
 
-                        <td className="p-3 font-mono font-extrabold text-sm tabular-nums text-neutral-text">
-                          {m.currentStock} {m.uom}
-                        </td>
+                      {/* Visual Stock Gauge Meter */}
+                      <div className="mt-3 space-y-1">
+                        <div className="flex justify-between text-2xs text-neutral-muted">
+                          <span>Safety Level: {m.minStockLevel} {m.uom}</span>
+                          <span className="font-mono">{percent}% of target</span>
+                        </div>
+                        <div className="w-full bg-neutral-sunk rounded-full h-2 overflow-hidden border border-neutral-border">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${gaugeColor}`}
+                            style={{ width: `${percent}%` }}
+                          />
+                        </div>
+                      </div>
 
-                        <td className="p-3 font-mono text-neutral-muted tabular-nums">
-                          {m.minStockLevel} {m.uom}
-                        </td>
+                      <div className="mt-3 text-2xs text-neutral-muted flex items-center justify-between pt-2 border-t border-neutral-border">
+                        <span>Unit Rate:</span>
+                        <span className="font-mono font-bold text-neutral-text">
+                          <CurrencyDisplay paise={m.avgUnitPricePaise} /> / {m.uom}
+                        </span>
+                      </div>
+                    </div>
 
-                        <td className="p-3">
-                          <StatusPill tone={statusTone} label={statusLabel} size="sm" />
-                        </td>
+                    {/* Touch Friendly Action Buttons */}
+                    <div className="mt-4 pt-3 border-t border-neutral-border flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenReceipt(m)}
+                        className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-rest flex items-center justify-center gap-1.5 min-h-[40px]"
+                      >
+                        <ArrowDownLeft className="w-4 h-4" />
+                        <span>+ Receive</span>
+                      </button>
 
-                        <td className="p-3 font-mono tabular-nums">
-                          <CurrencyDisplay paise={m.avgUnitPricePaise} />
-                        </td>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenConsumption(m)}
+                        disabled={m.currentStock <= 0}
+                        className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all shadow-rest flex items-center justify-center gap-1.5 min-h-[40px] ${
+                          m.currentStock > 0
+                            ? 'bg-neutral-dark text-white hover:bg-neutral-800'
+                            : 'bg-neutral-sunk text-neutral-muted cursor-not-allowed border border-neutral-border'
+                        }`}
+                      >
+                        <ArrowUpRight className="w-4 h-4" />
+                        <span>- Consume</span>
+                      </button>
 
-                        <td className="p-3 text-right font-mono tabular-nums font-bold">
-                          <CurrencyDisplay paise={itemValuation} />
-                        </td>
-
-                        <td className="p-3 text-center">
-                          <div className="flex items-center justify-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => handleOpenReceipt(m)}
-                              className="px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-lg text-2xs font-bold transition-colors min-h-[32px]"
-                              title="Receive stock delivery"
-                            >
-                              + Receive
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleOpenConsumption(m)}
-                              className="px-2.5 py-1 bg-neutral-sunk text-neutral-text hover:bg-neutral-200 border border-neutral-border rounded-lg text-2xs font-bold transition-colors min-h-[32px]"
-                              title="Record site usage"
-                            >
-                              - Use
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedMaterialForHistory(m)}
+                        className="p-2 text-neutral-muted hover:text-neutral-text rounded-lg hover:bg-neutral-sunk min-h-[40px] flex items-center justify-center"
+                        title="View Material Movement History"
+                      >
+                        <History className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          </div>
+          ) : (
+            /* Materials Catalog Dense Table */
+            <div className="bg-neutral-surface rounded-card border border-neutral-border shadow-rest overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-neutral-sunk border-b border-neutral-border text-neutral-muted uppercase tracking-wider text-2xs font-bold">
+                      <th className="p-3">Material Name</th>
+                      <th className="p-3">Category</th>
+                      <th className="p-3">Unit (UOM)</th>
+                      <th className="p-3 font-mono">Current Stock</th>
+                      <th className="p-3 font-mono">Safety Limit</th>
+                      <th className="p-3">Health Status</th>
+                      <th className="p-3 font-mono">Avg Unit Price</th>
+                      <th className="p-3 text-right">Stock Valuation</th>
+                      <th className="p-3 text-center">Quick Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-neutral-border">
+                    {filteredMaterials.map((m) => {
+                      let statusTone: 'idle' | 'attention' | 'alert' | 'done' = 'done';
+                      let statusLabel = 'HEALTHY STOCK';
+
+                      if (m.currentStock <= 0) {
+                        statusTone = 'alert';
+                        statusLabel = 'DEPLETED / OUT';
+                      } else if (m.currentStock <= m.minStockLevel) {
+                        statusTone = 'attention';
+                        statusLabel = 'LOW STOCK';
+                      }
+
+                      const itemValuation = Math.round(m.currentStock * m.avgUnitPricePaise);
+
+                      return (
+                        <tr key={m.id} className="hover:bg-neutral-ground transition-colors">
+                          <td className="p-3">
+                            <div className="font-bold text-neutral-text text-sm">{m.name}</div>
+                          </td>
+
+                          <td className="p-3">
+                            <span className="inline-block px-2.5 py-0.5 rounded-md bg-neutral-sunk border border-neutral-border text-2xs font-semibold text-neutral-text">
+                              {m.categoryName}
+                            </span>
+                          </td>
+
+                          <td className="p-3 font-semibold text-neutral-muted">{m.uom}</td>
+
+                          <td className="p-3 font-mono font-extrabold text-sm tabular-nums text-neutral-text">
+                            {m.currentStock} {m.uom}
+                          </td>
+
+                          <td className="p-3 font-mono text-neutral-muted tabular-nums">
+                            {m.minStockLevel} {m.uom}
+                          </td>
+
+                          <td className="p-3">
+                            <StatusPill tone={statusTone} label={statusLabel} size="sm" />
+                          </td>
+
+                          <td className="p-3 font-mono tabular-nums">
+                            <CurrencyDisplay paise={m.avgUnitPricePaise} />
+                          </td>
+
+                          <td className="p-3 text-right font-mono tabular-nums font-bold">
+                            <CurrencyDisplay paise={itemValuation} />
+                          </td>
+
+                          <td className="p-3 text-center">
+                            <div className="flex items-center justify-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleOpenReceipt(m)}
+                                className="px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-lg text-2xs font-bold transition-colors min-h-[32px]"
+                                title="Receive stock delivery"
+                              >
+                                + Receive
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenConsumption(m)}
+                                className="px-2.5 py-1 bg-neutral-sunk text-neutral-text hover:bg-neutral-200 border border-neutral-border rounded-lg text-2xs font-bold transition-colors min-h-[32px]"
+                                title="Record site usage"
+                              >
+                                - Use
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         /* Transactional Stock Ledger Table */
@@ -468,7 +669,7 @@ export const MaterialsView: React.FC = () => {
         </div>
       )}
 
-      {/* Modal 1: Quick Material Receipt (GRN) */}
+      {/* Modal 1: Quick Material Receipt (GRN) with Delivery Challan Simulation */}
       {showReceiptModal && selectedMaterialForAction && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-neutral-surface rounded-card border border-neutral-border shadow-lift max-w-lg w-full p-6 space-y-4">
@@ -556,6 +757,27 @@ export const MaterialsView: React.FC = () => {
                   onChange={(e) => setInvoiceNumber(e.target.value)}
                   className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono text-xs focus:outline-none focus:border-emerald-500"
                 />
+              </div>
+
+              {/* Delivery Challan Photo Attachment */}
+              <div className="p-3 bg-neutral-sunk border border-neutral-border rounded-xl flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Camera className="w-4 h-4 text-neutral-muted" />
+                  <span className="font-semibold text-neutral-text">
+                    Delivery Challan Photo:
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setHasChallanPhoto(!hasChallanPhoto)}
+                  className={`px-3 py-1 rounded-lg text-2xs font-bold transition-all ${
+                    hasChallanPhoto
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-white border border-neutral-border text-neutral-muted hover:text-neutral-text'
+                  }`}
+                >
+                  {hasChallanPhoto ? '✓ Challan Attached' : '+ Attach Photo'}
+                </button>
               </div>
 
               <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between text-xs">
@@ -689,6 +911,202 @@ export const MaterialsView: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal 3: Add Custom Material */}
+      {showAddMaterialModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-neutral-surface rounded-card border border-neutral-border shadow-lift max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-neutral-border pb-3">
+              <h3 className="font-extrabold text-base text-neutral-text">Add New Material</h3>
+              <button
+                onClick={() => setShowAddMaterialModal(false)}
+                className="text-neutral-muted hover:text-neutral-text"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateMaterial} className="space-y-3.5 text-xs">
+              <div>
+                <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                  Material Name & Grade
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Binding Wire 18 Gauge"
+                  value={newMatName}
+                  onChange={(e) => setNewMatName(e.target.value)}
+                  className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-bold text-sm focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                    Category
+                  </label>
+                  <select
+                    value={newMatCategory}
+                    onChange={(e) => setNewMatCategory(e.target.value)}
+                    className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-semibold text-xs focus:outline-none"
+                  >
+                    <option value="Cement">Cement</option>
+                    <option value="Steel/TMT">Steel / TMT</option>
+                    <option value="Sand">Sand</option>
+                    <option value="Aggregates">Aggregates</option>
+                    <option value="Bricks/Blocks">Bricks / Blocks</option>
+                    <option value="Electrical">Electrical</option>
+                    <option value="Plumbing">Plumbing</option>
+                    <option value="Chemicals">Chemicals & Waterproofing</option>
+                    <option value="Hardware">Hardware & Consumables</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                    Unit (UOM)
+                  </label>
+                  <select
+                    value={newMatUom}
+                    onChange={(e) => setNewMatUom(e.target.value)}
+                    className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-semibold text-xs focus:outline-none"
+                  >
+                    <option value="Bags">Bags</option>
+                    <option value="MT">Metric Tonnes (MT)</option>
+                    <option value="CFT">CFT (Cubic Feet)</option>
+                    <option value="Pieces">Pieces</option>
+                    <option value="Litres">Litres</option>
+                    <option value="Metres">Metres</option>
+                    <option value="Kg">Kilograms (Kg)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                    Safety Min Stock Limit
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    value={newMatMinStock}
+                    onChange={(e) => setNewMatMinStock(e.target.value)}
+                    className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-sm focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                    Est. Unit Rate (₹)
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    value={newMatUnitPriceRupees}
+                    onChange={(e) => setNewMatUnitPriceRupees(e.target.value)}
+                    className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-sm focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddMaterialModal(false)}
+                  className="px-4 py-2 border border-neutral-border rounded-tile font-semibold text-neutral-muted hover:bg-neutral-sunk min-h-[44px]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-neutral-dark hover:bg-neutral-800 text-white rounded-tile font-bold shadow-raise min-h-[44px]"
+                >
+                  Add to Catalog
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal 4: Material Movement History Slide-Over */}
+      {selectedMaterialForHistory && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-end p-0">
+          <div className="bg-neutral-surface w-full max-w-md h-full shadow-lift p-6 space-y-4 overflow-y-auto animate-fadeIn">
+            <div className="flex items-center justify-between border-b border-neutral-border pb-3">
+              <div>
+                <h3 className="font-extrabold text-base text-neutral-text">
+                  Material Stock Ledger
+                </h3>
+                <p className="text-2xs text-neutral-muted">
+                  {selectedMaterialForHistory.name}
+                </p>
+              </div>
+              <button
+                onClick={() => setSelectedMaterialForHistory(null)}
+                className="text-neutral-muted hover:text-neutral-text p-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-3 bg-neutral-sunk rounded-xl text-xs space-y-1">
+              <div className="flex justify-between font-mono">
+                <span className="text-neutral-muted">Current Stock:</span>
+                <span className="font-bold text-neutral-text text-sm">
+                  {selectedMaterialForHistory.currentStock} {selectedMaterialForHistory.uom}
+                </span>
+              </div>
+              <div className="flex justify-between font-mono">
+                <span className="text-neutral-muted">Safety Limit:</span>
+                <span className="font-bold">
+                  {selectedMaterialForHistory.minStockLevel} {selectedMaterialForHistory.uom}
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="font-bold text-2xs uppercase tracking-wider text-neutral-muted">
+                Transaction History
+              </div>
+              <div className="space-y-2">
+                {stockLedger
+                  .filter((l) => l.materialId === selectedMaterialForHistory.id)
+                  .map((log) => (
+                    <div
+                      key={log.id}
+                      className="p-3 border border-neutral-border rounded-xl text-xs space-y-1 bg-white"
+                    >
+                      <div className="flex justify-between items-center">
+                        <span className="font-mono text-neutral-muted text-2xs">
+                          {log.transactionDate}
+                        </span>
+                        <StatusPill
+                          tone={log.quantity > 0 ? 'done' : 'active'}
+                          label={log.transactionType.toUpperCase()}
+                          size="sm"
+                        />
+                      </div>
+                      <div className="flex justify-between font-mono font-bold text-sm">
+                        <span className={log.quantity > 0 ? 'text-emerald-700' : 'text-neutral-text'}>
+                          {log.quantity > 0 ? `+${log.quantity}` : log.quantity} {selectedMaterialForHistory.uom}
+                        </span>
+                        <span className="text-neutral-muted">
+                          Bal: {log.balanceAfter}
+                        </span>
+                      </div>
+                      {log.notes && (
+                        <div className="text-2xs text-neutral-muted">{log.notes}</div>
+                      )}
+                    </div>
+                  ))}
+              </div>
+            </div>
           </div>
         </div>
       )}

@@ -5,6 +5,7 @@ import {
   Plus,
   Clock,
   CheckCircle,
+  Wallet,
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
 import { CurrencyDisplay } from '../../components/shared/CurrencyDisplay';
@@ -15,13 +16,16 @@ export const FinanceView: React.FC = () => {
   const {
     expenses,
     payments,
+    advances,
+    workers,
     currentProject,
+    currentProjectId,
     selectedDate,
     recordExpense,
     recordPayment,
   } = useOperations();
 
-  const [activeTab, setActiveTab] = useState<'expenses' | 'payments'>('expenses');
+  const [activeTab, setActiveTab] = useState<'expenses' | 'payments' | 'advances'>('expenses');
   const [showExpenseModal, setShowExpenseModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedExpenseForPayment, setSelectedExpenseForPayment] = useState<Expense | null>(null);
@@ -43,6 +47,14 @@ export const FinanceView: React.FC = () => {
   const totalPaidPaise = payments.reduce((sum, p) => sum + p.amountPaise, 0);
   const totalOutstandingPaise = Math.max(0, totalIncurredPaise - totalPaidPaise);
 
+  // Site Petty Cash Wallet Metrics (Indian Construction Imprest)
+  const cashPaymentsPaise = payments
+    .filter((p) => p.paymentMode === 'cash')
+    .reduce((sum, p) => sum + p.amountPaise, 0);
+  const totalAdvancesPaise = advances.reduce((sum, a) => sum + a.amountPaise, 0);
+  const siteCashImprestPaise = 5000000; // ₹ 50,000 opening imprest from head office
+  const currentCashInHandPaise = Math.max(0, siteCashImprestPaise - cashPaymentsPaise - totalAdvancesPaise);
+
   const handleOpenPayment = (exp?: Expense) => {
     if (exp) {
       setSelectedExpenseForPayment(exp);
@@ -61,7 +73,7 @@ export const FinanceView: React.FC = () => {
     if (amountPaise <= 0) return;
 
     recordExpense({
-      projectId: currentProject?.id || 'prj-blr-01',
+      projectId: currentProjectId,
       category: expenseCategory,
       supplierName: expenseSupplier,
       description: expenseDesc,
@@ -80,7 +92,7 @@ export const FinanceView: React.FC = () => {
     if (amountPaise <= 0) return;
 
     recordPayment({
-      projectId: currentProject?.id || 'prj-blr-01',
+      projectId: currentProjectId,
       supplierName: selectedExpenseForPayment?.supplierName || 'Site Vendor',
       expenseId: selectedExpenseForPayment?.id,
       amountPaise,
@@ -108,15 +120,15 @@ export const FinanceView: React.FC = () => {
             </span>
           </div>
           <p className="text-xs sm:text-sm text-neutral-muted mt-0.5">
-            Audit distinction between incurred project costs and cash/bank disbursements.
+            Audit distinction between incurred project costs, disbursements, and site petty cash (kharcha).
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => setShowExpenseModal(true)}
-            className="px-3.5 py-2 bg-neutral-dark hover:bg-neutral-800 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px]"
+            className="px-3.5 py-2 bg-neutral-dark hover:bg-neutral-800 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px] whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>Record Expense</span>
@@ -125,7 +137,7 @@ export const FinanceView: React.FC = () => {
           <button
             type="button"
             onClick={() => handleOpenPayment()}
-            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px]"
+            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px] whitespace-nowrap"
           >
             <CreditCard className="w-4 h-4" />
             <span>Disburse Payment</span>
@@ -134,34 +146,34 @@ export const FinanceView: React.FC = () => {
       </div>
 
       {/* Financial KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
           <div className="text-2xs font-bold uppercase tracking-wider text-neutral-muted flex items-center justify-between">
-            <span>Total Incurred Expenses</span>
+            <span>Incurred Expenses</span>
             <Receipt className="w-4 h-4 text-neutral-muted" />
           </div>
           <div className="mt-2 text-2xl font-extrabold tabular-nums text-neutral-text">
             <CurrencyDisplay paise={totalIncurredPaise} />
           </div>
           <div className="text-2xs text-neutral-muted mt-1">
-            Materials, labour, fuel, and rentals
+            Materials, labour, fuel, rentals
           </div>
         </div>
 
         <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
           <div className="text-2xs font-bold uppercase tracking-wider text-tone-done-text flex items-center justify-between">
-            <span>Total Disbursed Payments</span>
+            <span>Disbursed Payments</span>
             <CheckCircle className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="mt-2 text-2xl font-extrabold tabular-nums text-emerald-700">
             <CurrencyDisplay paise={totalPaidPaise} />
           </div>
-          <div className="text-2xs text-neutral-muted mt-1">Bank NEFT/RTGS, UPI, and Cash</div>
+          <div className="text-2xs text-neutral-muted mt-1">Bank NEFT/RTGS, UPI, Cash</div>
         </div>
 
         <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
           <div className="text-2xs font-bold uppercase tracking-wider text-tone-attention-text flex items-center justify-between">
-            <span>Outstanding Supplier Liabilities</span>
+            <span>Pending Liabilities</span>
             <Clock className="w-4 h-4 text-amber-600" />
           </div>
           <div className="mt-2 text-2xl font-extrabold tabular-nums text-amber-700">
@@ -169,10 +181,21 @@ export const FinanceView: React.FC = () => {
           </div>
           <div className="text-2xs text-neutral-muted mt-1">Pending vendor settlements</div>
         </div>
+
+        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
+          <div className="text-2xs font-bold uppercase tracking-wider text-blue-700 flex items-center justify-between">
+            <span>Site Cash-in-Hand</span>
+            <Wallet className="w-4 h-4 text-blue-600" />
+          </div>
+          <div className="mt-2 text-2xl font-extrabold tabular-nums text-blue-800">
+            <CurrencyDisplay paise={currentCashInHandPaise} />
+          </div>
+          <div className="text-2xs text-neutral-muted mt-1">Petty cash imprest wallet</div>
+        </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-neutral-border pb-2">
+      {/* Tabs Switcher */}
+      <div className="flex items-center gap-2 border-b border-neutral-border pb-2 flex-wrap">
         <button
           type="button"
           onClick={() => setActiveTab('expenses')}
@@ -194,6 +217,17 @@ export const FinanceView: React.FC = () => {
           }`}
         >
           Payment Disbursements ({payments.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('advances')}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors min-h-[36px] ${
+            activeTab === 'advances'
+              ? 'bg-neutral-text text-white shadow-rest'
+              : 'text-neutral-muted hover:text-neutral-text hover:bg-neutral-sunk'
+          }`}
+        >
+          Worker Advances / Kharcha ({advances.length})
         </button>
       </div>
 
@@ -283,7 +317,7 @@ export const FinanceView: React.FC = () => {
             </table>
           </div>
         </div>
-      ) : (
+      ) : activeTab === 'payments' ? (
         /* Payments Table */
         <div className="bg-neutral-surface rounded-card border border-neutral-border shadow-rest overflow-hidden">
           <div className="overflow-x-auto">
@@ -329,6 +363,71 @@ export const FinanceView: React.FC = () => {
                     <td className="p-3 text-neutral-muted">{pay.notes || '—'}</td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        /* Worker Advances (Kharcha) Ledger */
+        <div className="bg-neutral-surface rounded-card border border-neutral-border shadow-rest overflow-hidden">
+          <div className="p-4 border-b border-neutral-border bg-neutral-sunk flex items-center justify-between">
+            <div>
+              <div className="font-bold text-xs uppercase tracking-wider text-neutral-muted">
+                Worker Cash Advances Ledger (Kharcha)
+              </div>
+              <p className="text-2xs text-neutral-muted mt-0.5">
+                On-site cash given to workers, settled automatically against finalized weekly wage bills.
+              </p>
+            </div>
+            <div className="font-mono text-xs font-bold text-amber-800">
+              Total Advances: <CurrencyDisplay paise={totalAdvancesPaise} size="sm" />
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-neutral-ground border-b border-neutral-border text-neutral-muted uppercase tracking-wider text-2xs font-bold">
+                  <th className="p-3">Date</th>
+                  <th className="p-3">Worker Name</th>
+                  <th className="p-3 font-mono text-right">Advance Amount</th>
+                  <th className="p-3">Purpose / Reason</th>
+                  <th className="p-3">Disbursed By</th>
+                  <th className="p-3">Settlement Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-border">
+                {advances.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="p-8 text-center text-neutral-muted">
+                      No cash advances disbursed for this project yet.
+                    </td>
+                  </tr>
+                ) : (
+                  advances.map((adv) => {
+                    const worker = workers.find((w) => w.id === adv.workerId);
+                    return (
+                      <tr key={adv.id} className="hover:bg-neutral-ground">
+                        <td className="p-3 font-mono tabular-nums text-neutral-muted">{adv.date}</td>
+                        <td className="p-3 font-bold text-neutral-text">
+                          {worker?.fullName || 'Worker'} ({worker?.workerCode})
+                        </td>
+                        <td className="p-3 font-mono font-bold text-right tabular-nums text-amber-800">
+                          <CurrencyDisplay paise={adv.amountPaise} />
+                        </td>
+                        <td className="p-3 text-neutral-text">{adv.reason || 'Cash Kharcha'}</td>
+                        <td className="p-3 text-neutral-muted">{adv.disbursedBy}</td>
+                        <td className="p-3">
+                          <StatusPill
+                            tone={adv.isFullySettled ? 'done' : 'attention'}
+                            label={adv.isFullySettled ? 'SETTLED' : 'OUTSTANDING'}
+                            size="sm"
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
@@ -492,7 +591,7 @@ export const FinanceView: React.FC = () => {
                   <option value="bank_transfer">Bank Transfer (NEFT / RTGS / IMPS)</option>
                   <option value="upi">UPI (GPay / PhonePe / Paytm)</option>
                   <option value="cheque">Cheque</option>
-                  <option value="cash">Cash Voucher</option>
+                  <option value="cash">Cash Voucher (from Site Imprest)</option>
                 </select>
               </div>
 

@@ -5,6 +5,10 @@ import {
   TrendingUp,
   PlayCircle,
   Activity,
+  ArrowDownLeft,
+  ArrowUpRight,
+  UserCheck,
+  Wallet,
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
 import { CurrencyDisplay } from '../../components/shared/CurrencyDisplay';
@@ -52,41 +56,102 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
   return (
     <div className="space-y-6">
       {/* Site Header & Quick Verification Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-neutral-surface p-5 rounded-card border border-neutral-border shadow-rest">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-text">
-              {currentProject?.name}
-            </h1>
-            <StatusPill tone="active" label="SITE ACTIVE" size="sm" className="whitespace-nowrap" />
+      <div className="bg-neutral-surface p-5 rounded-card border border-neutral-border shadow-rest space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-text">
+                {currentProject?.name}
+              </h1>
+              <StatusPill tone="active" label="SITE ACTIVE" size="sm" className="whitespace-nowrap" />
+            </div>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-neutral-muted mt-1 font-medium">
+              <span className="whitespace-nowrap">Client: {currentProject?.clientName}</span>
+              <span className="hidden sm:inline">•</span>
+              <span className="whitespace-nowrap">Location: {currentProject?.location}</span>
+              <span className="hidden sm:inline">•</span>
+              <span className="font-mono whitespace-nowrap">Date: {selectedDate}</span>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-neutral-muted mt-1 font-medium">
-            <span className="whitespace-nowrap">Client: {currentProject?.clientName}</span>
-            <span className="hidden sm:inline">•</span>
-            <span className="whitespace-nowrap">Location: {currentProject?.location}</span>
-            <span className="hidden sm:inline">•</span>
-            <span className="font-mono whitespace-nowrap">Date: {selectedDate}</span>
+
+          {/* Rapid Scenario Run Buttons */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => runExact84HourScenario(selectedDate)}
+              className="px-3.5 py-2 bg-blue-50 text-blue-800 hover:bg-blue-100 border border-blue-200 rounded-tile text-xs font-bold flex items-center gap-1.5 shadow-rest transition-all whitespace-nowrap"
+            >
+              <PlayCircle className="w-4 h-4 text-blue-600" />
+              <span>Test 84h Shift</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={runExactCementStockTest}
+              className="px-3.5 py-2 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 rounded-tile text-xs font-bold flex items-center gap-1.5 shadow-rest transition-all whitespace-nowrap"
+            >
+              <PlayCircle className="w-4 h-4 text-emerald-600" />
+              <span>Test 100-35=65</span>
+            </button>
           </div>
         </div>
 
-        {/* Rapid Scenario Run Buttons */}
-        <div className="flex items-center gap-2 flex-wrap">
+        {/* 1-Tap Site Supervisor Quick Action Bar */}
+        <div className="pt-3 border-t border-neutral-border grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button
             type="button"
-            onClick={() => runExact84HourScenario(selectedDate)}
-            className="px-3.5 py-2 bg-blue-50 text-blue-800 hover:bg-blue-100 border border-blue-200 rounded-tile text-xs font-bold flex items-center gap-1.5 shadow-rest transition-all whitespace-nowrap"
+            onClick={() => onNavigateTab('labour')}
+            className="p-3 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl flex items-center gap-2.5 text-xs font-bold text-neutral-text transition-all group"
           >
-            <PlayCircle className="w-4 h-4 text-blue-600" />
-            <span>Test 84h Shift</span>
+            <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+              <UserCheck className="w-4 h-4" />
+            </div>
+            <div className="text-left">
+              <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider">Attendance</div>
+              <span>Mark Workers</span>
+            </div>
           </button>
 
           <button
             type="button"
-            onClick={runExactCementStockTest}
-            className="px-3.5 py-2 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 rounded-tile text-xs font-bold flex items-center gap-1.5 shadow-rest transition-all whitespace-nowrap"
+            onClick={() => onNavigateTab('materials')}
+            className="p-3 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl flex items-center gap-2.5 text-xs font-bold text-neutral-text transition-all group"
           >
-            <PlayCircle className="w-4 h-4 text-emerald-600" />
-            <span>Test 100-35=65</span>
+            <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+              <ArrowDownLeft className="w-4 h-4" />
+            </div>
+            <div className="text-left">
+              <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider">Inventory</div>
+              <span>Receive GRN</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigateTab('materials')}
+            className="p-3 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl flex items-center gap-2.5 text-xs font-bold text-neutral-text transition-all group"
+          >
+            <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+              <ArrowUpRight className="w-4 h-4" />
+            </div>
+            <div className="text-left">
+              <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider">Usage</div>
+              <span>Log Usage</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigateTab('expenses')}
+            className="p-3 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl flex items-center gap-2.5 text-xs font-bold text-neutral-text transition-all group"
+          >
+            <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+              <Wallet className="w-4 h-4" />
+            </div>
+            <div className="text-left">
+              <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider">Kharcha</div>
+              <span>Site Payments</span>
+            </div>
           </button>
         </div>
       </div>

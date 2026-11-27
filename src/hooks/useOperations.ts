@@ -44,6 +44,11 @@ export function useOperations() {
     allActivityLogs: store.activityLogs,
     workPackages: store.workPackages.filter(w => w.projectId === store.currentProjectId),
     advances: store.advances.filter(a => a.projectId === store.currentProjectId),
+    toasts: store.toasts,
+    addToast: store.addToast.bind(store),
+    dismissToast: store.dismissToast.bind(store),
+    addWorker: store.addWorker.bind(store),
+    addMaterial: store.addMaterial.bind(store),
     // Actions
     setCurrentProject: (id: string) => store.setCurrentProject(id),
     setSelectedDate: (date: string) => store.setSelectedDate(date),

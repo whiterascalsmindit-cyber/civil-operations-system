@@ -12,9 +12,15 @@ import {
   X,
   PlayCircle,
   RotateCcw,
+  Zap,
+  Plus,
+  Truck,
+  Hammer,
+  Banknote,
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
 import { OfflineBanner } from '../shared/OfflineBanner';
+import { ToastContainer } from '../shared/Toast';
 
 interface AppShellProps {
   currentTab: string;
@@ -37,9 +43,12 @@ export const AppShell: React.FC<AppShellProps> = ({
     runExact84HourScenario,
     runExactCementStockTest,
     resetToDefaults,
+    toasts,
+    dismissToast,
   } = useOperations();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [speedDialOpen, setSpeedDialOpen] = useState(false);
   const [scenarioBanner, setScenarioBanner] = useState<string | null>(null);
 
   const navItems = [
@@ -337,6 +346,88 @@ export const AppShell: React.FC<AppShellProps> = ({
           <span className="text-2xs mt-1">DPR</span>
         </button>
       </nav>
+
+      {/* Floating Speed Dial Action Trigger (Supervisor Quick Mode) */}
+      <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 flex flex-col items-end">
+        {speedDialOpen && (
+          <div className="mb-3 space-y-2 flex flex-col items-end animate-fadeIn">
+            <button
+              type="button"
+              onClick={() => {
+                onTabChange('labour');
+                setSpeedDialOpen(false);
+              }}
+              className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all"
+            >
+              <span>1-Tap Attendance</span>
+              <Users className="w-4 h-4 text-emerald-400" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onTabChange('materials');
+                setSpeedDialOpen(false);
+              }}
+              className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all"
+            >
+              <span>Receive Material (GRN)</span>
+              <Truck className="w-4 h-4 text-blue-400" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onTabChange('materials');
+                setSpeedDialOpen(false);
+              }}
+              className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all"
+            >
+              <span>Log Usage / Consumption</span>
+              <Hammer className="w-4 h-4 text-amber-400" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onTabChange('expenses');
+                setSpeedDialOpen(false);
+              }}
+              className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all"
+            >
+              <span>Give Cash Kharcha</span>
+              <Banknote className="w-4 h-4 text-emerald-400" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onTabChange('reports');
+                setSpeedDialOpen(false);
+              }}
+              className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all"
+            >
+              <span>Daily DPR & WhatsApp</span>
+              <FileSpreadsheet className="w-4 h-4 text-purple-400" />
+            </button>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setSpeedDialOpen(!speedDialOpen)}
+          className={`w-14 h-14 rounded-full flex items-center justify-center text-white shadow-lift transition-all transform active:scale-95 ${
+            speedDialOpen ? 'bg-neutral-dark rotate-45' : 'bg-blue-600 hover:bg-blue-700'
+          }`}
+          aria-label="Quick Actions"
+          title="Supervisor 1-Tap Speed Dial"
+        >
+          {speedDialOpen ? <Plus className="w-6 h-6" /> : <Zap className="w-6 h-6 fill-white" />}
+        </button>
+      </div>
+
+      {/* Toast Notifications */}
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };

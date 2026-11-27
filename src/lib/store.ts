@@ -31,6 +31,13 @@ import { calculateSessionHours } from './attendance';
 import { applyStockReceipt, applyStockConsumption } from './stock';
 import { queueOfflineMutation } from './db';
 
+export type ToastItem = {
+  id: string;
+  type: 'success' | 'warning' | 'error' | 'info';
+  title: string;
+  message?: string;
+};
+
 type Listener = () => void;
 
 class OperationsStore {
@@ -50,20 +57,108 @@ class OperationsStore {
   public advances: WorkerAdvance[] = [];
   public activityLogs: ActivityLog[] = [...INITIAL_ACTIVITY_LOGS];
   public selectedDate: string = new Date().toISOString().split('T')[0];
-  public isOnline: boolean = navigator.onLine;
+  public isOnline: boolean = typeof navigator !== 'undefined' ? navigator.onLine : true;
+  public toasts: ToastItem[] = [];
 
   constructor() {
     // Listen for network connectivity changes
     if (typeof window !== 'undefined') {
       window.addEventListener('online', () => {
         this.isOnline = true;
+        this.addToast({
+          type: 'info',
+          title: 'Network Reconnected',
+          message: 'Device is back online. Syncing pending site logs...',
+        });
         this.notify();
       });
       window.addEventListener('offline', () => {
         this.isOnline = false;
+        this.addToast({
+          type: 'warning',
+          title: 'Offline Mode Activated',
+          message: 'No internet connection. Changes will save locally and auto-sync later.',
+        });
         this.notify();
       });
     }
+  }
+
+  public addToast(
+    toast:
+      | { type: 'success' | 'warning' | 'error' | 'info'; title: string; message?: string }
+      | string,
+    type: 'success' | 'warning' | 'error' | 'info' = 'info'
+  ) {
+    const id = `TOAST-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`;
+    const toastObj: ToastItem =
+      typeof toast === 'string'
+        ? { id, type, title: toast }
+        : { ...toast, id };
+    this.toasts = [...this.toasts, toastObj];
+    this.notify();
+  }
+
+  public dismissToast(id: string) {
+    this.toasts = this.toasts.filter((t) => t.id !== id);
+    this.notify();
+  }
+
+  public addWorker(workerData: Omit<Worker, 'id' | 'companyId'>): Worker {
+    const newWorker: Worker = {
+      ...workerData,
+      id: `w-${Date.now()}`,
+      companyId: 'comp-01',
+    };
+    this.workers.push(newWorker);
+
+    this.activityLogs.unshift({
+      id: `LOG-${Date.now()}`,
+      projectId: newWorker.assignedProjectId,
+      action: 'WORKER_REGISTERED',
+      entityType: 'attendance',
+      entityId: newWorker.id,
+      details: `Registered ${newWorker.fullName} (${newWorker.categoryName}) at ₹${(newWorker.dailyWagePaise / 100).toLocaleString('en-IN')}/day`,
+      userName: 'Site Supervisor',
+      createdAt: new Date().toISOString(),
+    });
+
+    this.addToast({
+      type: 'success',
+      title: 'Worker Registered',
+      message: `${newWorker.fullName} added to project roster.`,
+    });
+
+    this.notify();
+    return newWorker;
+  }
+
+  public addMaterial(materialData: Omit<Material, 'id'>): Material {
+    const newMaterial: Material = {
+      ...materialData,
+      id: `mat-${Date.now()}`,
+    };
+    this.materials.push(newMaterial);
+
+    this.activityLogs.unshift({
+      id: `LOG-${Date.now()}`,
+      projectId: newMaterial.projectId,
+      action: 'MATERIAL_ADDED',
+      entityType: 'material',
+      entityId: newMaterial.id,
+      details: `Added ${newMaterial.name} to material catalog`,
+      userName: 'Site Engineer',
+      createdAt: new Date().toISOString(),
+    });
+
+    this.addToast({
+      type: 'success',
+      title: 'Material Added',
+      message: `${newMaterial.name} added to site inventory.`,
+    });
+
+    this.notify();
+    return newMaterial;
   }
 
   public subscribe(listener: Listener): () => void {
@@ -172,6 +267,12 @@ class OperationsStore {
     // Queue in Dexie offline outbox
     queueOfflineMutation('CHECK_IN', { workerIds, checkInTimeISO, supervisorName }).catch(console.error);
 
+    this.addToast({
+      type: 'success',
+      title: 'Attendance Marked (Check-In)',
+      message: `${workerIds.length} worker(s) checked in at ${checkInTimeISO.substring(11, 16)}.`,
+    });
+
     this.notify();
   }
 
@@ -224,6 +325,12 @@ class OperationsStore {
     });
 
     queueOfflineMutation('CHECK_OUT', { workerIds, checkOutTimeISO, breakMinutes, supervisorName }).catch(console.error);
+
+    this.addToast({
+      type: 'info',
+      title: 'Check-Out Recorded',
+      message: `${workerIds.length} worker(s) checked out at ${checkOutTimeISO.substring(11, 16)}. Hours updated.`,
+    });
 
     this.notify();
   }
@@ -290,6 +397,12 @@ class OperationsStore {
 
     queueOfflineMutation('STOCK_IN', fullReceipt).catch(console.error);
 
+    this.addToast({
+      type: 'success',
+      title: 'GRN Received & Stock Added',
+      message: `${receipt.quantity} ${receipt.uom} ${receipt.materialName} recorded (${receiptNumber}).`,
+    });
+
     this.notify();
     return fullReceipt;
   }
@@ -337,6 +450,12 @@ class OperationsStore {
 
     queueOfflineMutation('STOCK_OUT', fullConsumption).catch(console.error);
 
+    this.addToast({
+      type: 'info',
+      title: 'Consumption Logged',
+      message: `Used ${consumption.quantity} ${consumption.uom} ${consumption.materialName} for ${consumption.workPackageName || 'Works'}.`,
+    });
+
     this.notify();
     return fullConsumption;
   }
@@ -364,6 +483,13 @@ class OperationsStore {
     });
 
     queueOfflineMutation('LOG_EXPENSE', expense).catch(console.error);
+
+    this.addToast({
+      type: 'success',
+      title: 'Expense Incurred',
+      message: `${expense.category}: ₹${(expense.amountPaise / 100).toLocaleString('en-IN')}`,
+    });
+
     this.notify();
     return expense;
   }
@@ -403,6 +529,13 @@ class OperationsStore {
     });
 
     queueOfflineMutation('MAKE_PAYMENT', payment).catch(console.error);
+
+    this.addToast({
+      type: 'success',
+      title: 'Payment Disbursed',
+      message: `Paid ₹${(payment.amountPaise / 100).toLocaleString('en-IN')} via ${payment.paymentMode.toUpperCase()}`,
+    });
+
     this.notify();
     return payment;
   }
@@ -419,6 +552,11 @@ class OperationsStore {
       createdAt: new Date().toISOString(),
     };
     this.advances.unshift(advance);
+    this.addToast({
+      type: 'success',
+      title: 'Cash Advance (Kharcha) Recorded',
+      message: `₹${(advance.amountPaise / 100).toLocaleString('en-IN')} disbursed.`,
+    });
     this.notify();
     return advance;
   }
