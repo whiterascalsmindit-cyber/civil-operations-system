@@ -420,9 +420,9 @@ export const LabourView: React.FC = () => {
       <div className="card spot p-4 sm:p-5 space-y-4">
         {/* Row 1: Aligned Shift Parameters & Balanced Operations Strip */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-          {/* Shift Time Parameters Group */}
-          <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-3 bg-cream-50/90 p-2 sm:p-2.5 rounded-xl border border-cream-200/90 overflow-x-auto no-scrollbar">
-            <div className="flex items-center gap-1.5 text-xs flex-shrink-0">
+          {/* Shift Time Parameters Group: Responsive Grid on Mobile, Flex on Desktop */}
+          <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:gap-3 bg-cream-50/90 p-2 sm:p-2.5 rounded-xl border border-cream-200/90">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 text-xs min-w-0">
               <span className="font-mono text-3xs font-semibold uppercase text-ink-muted whitespace-nowrap">
                 In:
               </span>
@@ -430,13 +430,11 @@ export const LabourView: React.FC = () => {
                 type="time"
                 value={checkinTimeInput}
                 onChange={(e) => setCheckinTimeInput(e.target.value)}
-                className="bg-white border border-cream-200/90 rounded-lg px-2 py-1 text-xs font-semibold text-ink tabular-nums focus:outline-none focus:border-brand-500 min-h-[36px]"
+                className="w-full sm:w-auto bg-white border border-cream-200/90 rounded-lg px-1.5 sm:px-2 py-1 text-xs font-semibold text-ink tabular-nums focus:outline-none focus:border-brand-500 min-h-[34px] sm:min-h-[36px]"
               />
             </div>
 
-            <span className="text-cream-300">|</span>
-
-            <div className="flex items-center gap-1.5 text-xs flex-shrink-0">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 text-xs min-w-0">
               <span className="font-mono text-3xs font-semibold uppercase text-ink-muted whitespace-nowrap">
                 Out:
               </span>
@@ -444,13 +442,11 @@ export const LabourView: React.FC = () => {
                 type="time"
                 value={checkoutTimeInput}
                 onChange={(e) => setCheckoutTimeInput(e.target.value)}
-                className="bg-white border border-cream-200/90 rounded-lg px-2 py-1 text-xs font-semibold text-ink tabular-nums focus:outline-none focus:border-brand-500 min-h-[36px]"
+                className="w-full sm:w-auto bg-white border border-cream-200/90 rounded-lg px-1.5 sm:px-2 py-1 text-xs font-semibold text-ink tabular-nums focus:outline-none focus:border-brand-500 min-h-[34px] sm:min-h-[36px]"
               />
             </div>
 
-            <span className="text-cream-300">|</span>
-
-            <div className="flex items-center gap-1.5 text-xs flex-shrink-0">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 text-xs min-w-0">
               <span className="font-mono text-3xs font-semibold uppercase text-ink-muted whitespace-nowrap">
                 Break:
               </span>
@@ -459,12 +455,12 @@ export const LabourView: React.FC = () => {
                 onChange={(val) => setBreakMinutesInput(val)}
                 size="sm"
                 options={[
-                  { value: '0', label: '0 min' },
-                  { value: '30', label: '30 min' },
-                  { value: '60', label: '1 hr' },
-                  { value: '90', label: '1.5 hr' },
+                  { value: '0', label: '0m' },
+                  { value: '30', label: '30m' },
+                  { value: '60', label: '1h' },
+                  { value: '90', label: '1.5h' },
                 ]}
-                className="w-22"
+                className="w-full sm:w-20"
               />
             </div>
           </div>

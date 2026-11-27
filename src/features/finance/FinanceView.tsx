@@ -295,12 +295,12 @@ export const FinanceView: React.FC = () => {
                       </div>
                       <div className="grid grid-cols-2 gap-3 pt-2 border-t border-cream-200/80">
                         <div>
-                          <span className="eyebrow text-3xs text-good-text">Disbursed</span>
-                          <CurrencyDisplay paise={exp.paidAmountPaise} size="base" className="text-good-text font-bold block mt-0.5" />
+                          <span className="eyebrow block text-3xs text-good-text mb-0.5">Disbursed</span>
+                          <CurrencyDisplay paise={exp.paidAmountPaise} size="base" className="text-good-text font-bold" />
                         </div>
                         <div className="text-right">
-                          <span className="eyebrow text-3xs text-bad-text">Balance Due</span>
-                          <CurrencyDisplay paise={balancePaise} size="base" className="text-bad-text font-bold block mt-0.5" />
+                          <span className="eyebrow block text-3xs text-bad-text mb-0.5">Balance Due</span>
+                          <CurrencyDisplay paise={balancePaise} size="base" className="text-bad-text font-bold" />
                         </div>
                       </div>
                     </div>
