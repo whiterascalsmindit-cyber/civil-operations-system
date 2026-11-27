@@ -81,23 +81,30 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Top Header */}
       <header className="sticky top-0 z-30 bg-neutral-surface border-b border-neutral-border shadow-rest pt-safe">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand & Mobile Hamburger */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-neutral-muted hover:text-neutral-text min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg"
+              className="md:hidden p-1.5 text-neutral-muted hover:text-neutral-text min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg flex-shrink-0"
               aria-label="Toggle menu"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
             </button>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+              {/* Mobile SBB Emblem Icon */}
+              <img
+                src="/sbb-icon-mark.png"
+                alt="SBB"
+                className="h-8 w-8 sm:hidden object-contain flex-shrink-0 select-none"
+              />
+              {/* Desktop SBB Logo */}
               <img
                 src="/sbb-logo-tight.png"
                 alt="SBB Constructions"
-                className="h-9 sm:h-10 w-auto object-contain select-none transition-transform hover:scale-102"
+                className="hidden sm:block h-9 sm:h-10 w-auto object-contain select-none transition-transform hover:scale-102 flex-shrink-0"
               />
               <span className="hidden lg:inline-block text-3xs uppercase tracking-widest text-neutral-muted font-bold px-2 py-0.5 bg-neutral-sunk border border-neutral-border rounded-md">
                 Operations Platform
@@ -106,12 +113,12 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
 
           {/* Project & Date Selectors */}
-          <div className="flex items-center gap-1.5 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink min-w-0">
             {/* Command Bar Quick Search Button */}
             <button
               type="button"
               onClick={() => setCommandBarOpen(true)}
-              className="hidden sm:flex px-2.5 py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs text-neutral-muted transition-colors min-h-[40px] items-center justify-center gap-2"
+              className="hidden sm:flex px-2.5 py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs text-neutral-muted transition-colors min-h-[36px] items-center justify-center gap-2"
               title="Global search (Cmd+K)"
             >
               <Search className="w-3.5 h-3.5" />
@@ -138,7 +145,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               type="button"
               onClick={() => setShowCreateProjectModal(true)}
-              className="p-2 sm:px-2.5 sm:py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs font-bold text-neutral-text transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center gap-1.5"
+              className="p-1.5 sm:px-2.5 sm:py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-lg sm:rounded-xl text-xs font-bold text-neutral-text transition-colors min-h-[34px] min-w-[34px] sm:min-h-[36px] flex items-center justify-center gap-1.5 flex-shrink-0"
               title="Create New Project Site"
             >
               <Plus className="w-4 h-4 text-blue-600 flex-shrink-0" />
@@ -146,7 +153,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             </button>
 
             {/* Custom Project Selector Dropdown */}
-            <div className="w-28 sm:w-56 flex-shrink">
+            <div className="w-28 sm:w-56 flex-shrink min-w-0">
               <Select
                 value={currentProjectId}
                 onChange={setCurrentProject}

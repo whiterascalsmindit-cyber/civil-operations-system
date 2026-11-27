@@ -121,7 +121,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   };
 
   const sizeClasses = {
-    sm: 'text-2xs py-1.5 px-2.5 min-h-[32px] rounded-lg',
+    sm: 'text-2xs py-1.5 px-2 sm:px-2.5 min-h-[34px] rounded-lg',
     md: 'text-xs py-2 px-3 min-h-[38px] rounded-xl',
     lg: 'text-sm py-2.5 px-3.5 min-h-[44px] rounded-xl',
   };
@@ -137,11 +137,11 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-full bg-neutral-surface border border-neutral-border hover:border-neutral-muted transition-colors flex items-center gap-2.5 font-medium text-neutral-text shadow-rest focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer ${sizeClasses[size]}`}
+        className={`w-full bg-neutral-surface border border-neutral-border hover:border-neutral-muted transition-colors flex items-center gap-1.5 sm:gap-2.5 font-medium text-neutral-text shadow-rest focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer ${sizeClasses[size]}`}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
-        <CalendarIcon className="w-4 h-4 text-blue-600 flex-shrink-0" />
+        <CalendarIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 flex-shrink-0" />
         <span className="font-semibold text-neutral-text tabular-nums whitespace-nowrap">
           <span className="inline sm:hidden">{formatShortDisplay(value)}</span>
           <span className="hidden sm:inline">{formatDisplay(value)}</span>

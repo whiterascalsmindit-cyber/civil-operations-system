@@ -108,7 +108,7 @@ export const Select: React.FC<SelectProps> = ({
   };
 
   const sizeClasses = {
-    sm: 'text-2xs py-1.5 px-2.5 min-h-[32px] rounded-lg',
+    sm: 'text-2xs py-1.5 px-2 sm:px-2.5 min-h-[34px] rounded-lg',
     md: 'text-xs py-2 px-3 min-h-[38px] rounded-xl',
     lg: 'text-sm py-2.5 px-3.5 min-h-[44px] rounded-xl',
   };
