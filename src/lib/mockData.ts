@@ -9,26 +9,14 @@ export const INITIAL_PROJECTS: Project[] = [
   {
     id: 'prj-blr-01',
     companyId: 'comp-01',
-    code: 'PRJ-BLR-01',
-    name: 'Prestige Tech Horizon Tower B',
-    clientName: 'Prestige Estates Projects Ltd',
-    location: 'Outer Ring Road, Bengaluru',
+    code: 'PRJ-TIR-01',
+    name: 'SBB Balaji Residency',
+    clientName: 'Srikanth Reddy',
+    location: 'Alipiri Road, Tirupati, AP',
     status: 'in_progress',
-    startDate: '2026-01-15',
-    expectedCompletionDate: '2027-06-30',
-    budgetPaise: 4500000000, // ₹ 4.5 Cr
-  },
-  {
-    id: 'prj-hyd-02',
-    companyId: 'comp-01',
-    code: 'PRJ-HYD-02',
-    name: 'Aparna Cyber Park Substation',
-    clientName: 'Aparna Constructions',
-    location: 'Gachibowli, Hyderabad',
-    status: 'in_progress',
-    startDate: '2026-03-01',
-    expectedCompletionDate: '2026-12-15',
-    budgetPaise: 1800000000, // ₹ 1.8 Cr
+    startDate: '2026-11-01',
+    expectedCompletionDate: '2027-10-31',
+    budgetPaise: 3500000000, // ₹ 3.5 Cr
   },
 ];
 
@@ -209,56 +197,10 @@ export const INITIAL_WORKERS: Worker[] = [
     isActive: true,
     dateOfJoining: '2026-02-10',
   },
-  // PRJ-HYD-02 Workers
-  {
-    id: 'w-hyd-01',
-    companyId: 'comp-01',
-    assignedProjectId: 'prj-hyd-02',
-    workerCode: 'WRK-H01',
-    fullName: 'K. Venkatesh (Senior Electrician)',
-    phone: '+91 94400 33101',
-    categoryId: 'cat-electrician',
-    categoryName: 'Electrician',
-    dailyWagePaise: 95000,
-    standardHoursPerDay: 8.0,
-    overtimeMultiplier: 1.25,
-    isActive: true,
-    dateOfJoining: '2026-03-05',
-  },
-  {
-    id: 'w-hyd-02',
-    companyId: 'comp-01',
-    assignedProjectId: 'prj-hyd-02',
-    workerCode: 'WRK-H02',
-    fullName: 'Syed Rasool (Cable Jointer)',
-    phone: '+91 94400 33102',
-    categoryId: 'cat-electrician',
-    categoryName: 'Electrician',
-    dailyWagePaise: 90000,
-    standardHoursPerDay: 8.0,
-    overtimeMultiplier: 1.25,
-    isActive: true,
-    dateOfJoining: '2026-03-05',
-  },
-  {
-    id: 'w-hyd-03',
-    companyId: 'comp-01',
-    assignedProjectId: 'prj-hyd-02',
-    workerCode: 'WRK-H03',
-    fullName: 'B. Raju (Civil Helper)',
-    phone: '+91 94400 33103',
-    categoryId: 'cat-labour',
-    categoryName: 'General Labour',
-    dailyWagePaise: 60000,
-    standardHoursPerDay: 8.0,
-    overtimeMultiplier: 1.0,
-    isActive: true,
-    dateOfJoining: '2026-03-10',
-  },
 ];
 
 export const INITIAL_MATERIALS: Material[] = [
-  // PRJ-BLR-01 Materials
+  // SBB Balaji Residency Materials
   {
     id: 'mat-01',
     projectId: 'prj-blr-01',
@@ -267,7 +209,7 @@ export const INITIAL_MATERIALS: Material[] = [
     uom: 'Bags',
     name: 'UltraTech OPC 53 Grade Cement',
     minStockLevel: 50,
-    currentStock: 0, // Opening Stock = 0 for the 100 - 35 = 65 Test!
+    currentStock: 140, // Healthy opening stock for site operations
     avgUnitPricePaise: 38500, // ₹ 385/bag
     isActive: true,
   },
@@ -319,35 +261,10 @@ export const INITIAL_MATERIALS: Material[] = [
     avgUnitPricePaise: 3800, // ₹ 38/piece
     isActive: true,
   },
-  // PRJ-HYD-02 Materials
-  {
-    id: 'mat-hyd-01',
-    projectId: 'prj-hyd-02',
-    categoryId: 'cat-cables',
-    categoryName: 'Electrical',
-    uom: 'Metres',
-    name: 'Polycab 33kV 3-Core XLPE Armoured Cable',
-    minStockLevel: 200,
-    currentStock: 650,
-    avgUnitPricePaise: 185000, // ₹ 1,850/m
-    isActive: true,
-  },
-  {
-    id: 'mat-hyd-02',
-    projectId: 'prj-hyd-02',
-    categoryId: 'cat-steel',
-    categoryName: 'Steel/TMT',
-    uom: 'MT',
-    name: 'Jindal Steel Structural Channel 150x75',
-    minStockLevel: 3,
-    currentStock: 8.2,
-    avgUnitPricePaise: 6400000, // ₹ 64,000/MT
-    isActive: true,
-  },
 ];
 
 export const INITIAL_EXPENSES: Expense[] = [
-  // PRJ-BLR-01 Expenses
+  // SBB Balaji Residency Expenses
   {
     id: 'exp-01',
     projectId: 'prj-blr-01',
@@ -358,7 +275,7 @@ export const INITIAL_EXPENSES: Expense[] = [
     expenseDate: '2026-11-20',
     paymentStatus: 'partially_paid',
     paidAmountPaise: 30000000, // ₹ 3,00,000
-    recordedBy: 'Site Engineer A',
+    recordedBy: 'Site Supervisor',
   },
   {
     id: 'exp-02',
@@ -370,49 +287,24 @@ export const INITIAL_EXPENSES: Expense[] = [
     expenseDate: '2026-11-22',
     paymentStatus: 'paid',
     paidAmountPaise: 6400000,
-    recordedBy: 'Site Engineer A',
+    recordedBy: 'Site Supervisor',
   },
   {
     id: 'exp-03',
     projectId: 'prj-blr-01',
     category: 'Fuel/Diesel',
-    supplierName: 'Indian Oil Bunk HSR',
+    supplierName: 'Indian Oil Bunk Alipiri',
     description: '500 Litres Diesel for Site Generator & Concrete Vibrators',
     amountPaise: 4600000, // ₹ 46,000
     expenseDate: '2026-11-25',
     paymentStatus: 'paid',
     paidAmountPaise: 4600000,
-    recordedBy: 'Site Engineer A',
-  },
-  // PRJ-HYD-02 Expenses
-  {
-    id: 'exp-hyd-01',
-    projectId: 'prj-hyd-02',
-    category: 'Materials',
-    supplierName: 'Polycab Wires & Cables Ltd',
-    description: '500m 33kV XLPE Underground HT Cable Delivery',
-    amountPaise: 92500000, // ₹ 9,25,000
-    expenseDate: '2026-11-18',
-    paymentStatus: 'paid',
-    paidAmountPaise: 92500000,
-    recordedBy: 'Er. Srinivas',
-  },
-  {
-    id: 'exp-hyd-02',
-    projectId: 'prj-hyd-02',
-    category: 'Equipment Rental',
-    supplierName: 'Telangana Power Rig Rentals',
-    description: 'Cable Drum Hydraulic Jack & Pulling Winch 5 Days Rental',
-    amountPaise: 3500000, // ₹ 35,000
-    expenseDate: '2026-11-24',
-    paymentStatus: 'unpaid',
-    paidAmountPaise: 0,
-    recordedBy: 'Er. Srinivas',
+    recordedBy: 'Site Supervisor',
   },
 ];
 
 export const INITIAL_PAYMENTS: Payment[] = [
-  // PRJ-BLR-01 Payments
+  // SBB Balaji Residency Payments
   {
     id: 'pay-01',
     projectId: 'prj-blr-01',
@@ -437,19 +329,6 @@ export const INITIAL_PAYMENTS: Payment[] = [
     disbursedBy: 'Site Supervisor',
     notes: 'Full payment via GPay on site',
   },
-  // PRJ-HYD-02 Payments
-  {
-    id: 'pay-hyd-01',
-    projectId: 'prj-hyd-02',
-    supplierName: 'Polycab Wires & Cables Ltd',
-    expenseId: 'exp-hyd-01',
-    amountPaise: 92500000, // ₹ 9,25,000
-    paymentMode: 'bank_transfer',
-    referenceNumber: 'RTGS-SBIN26111899',
-    paymentDate: '2026-11-19',
-    disbursedBy: 'Head Office Accountant',
-    notes: '100% advance clearance against delivery challan',
-  },
 ];
 
 export const INITIAL_ACTIVITY_LOGS: ActivityLog[] = [
@@ -459,7 +338,7 @@ export const INITIAL_ACTIVITY_LOGS: ActivityLog[] = [
     action: 'PROJECT_SETUP',
     entityType: 'task',
     entityId: 'prj-blr-01',
-    details: 'Prestige Tech Horizon Tower B operations activated.',
+    details: 'SBB Balaji Residency operations activated.',
     userName: 'Principal Contractor',
     createdAt: '2026-11-26T08:00:00.000Z',
   },

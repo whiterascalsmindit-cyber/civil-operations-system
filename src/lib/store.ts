@@ -116,16 +116,23 @@ class OperationsStore {
     try {
       const cloud = await fetchEntireCloudState();
       if (cloud && cloud.projects && cloud.projects.length > 0) {
-        this.projects = cloud.projects;
-        if (cloud.workers.length > 0) this.workers = cloud.workers;
-        if (cloud.materials.length > 0) this.materials = cloud.materials;
+        // Filter out legacy filler test projects
+        const validProjects = cloud.projects.filter(
+          (p) => p.id !== 'prj-hyd-02' && !p.name.includes('Aparna') && !p.name.includes('Prestige')
+        );
+        this.projects = validProjects.length > 0 ? validProjects : [...INITIAL_PROJECTS];
+        if (cloud.workers.length > 0) this.workers = cloud.workers.filter((w) => validProjects.some((p) => p.id === w.assignedProjectId));
+        if (cloud.materials.length > 0) this.materials = cloud.materials.filter((m) => validProjects.some((p) => p.id === m.projectId));
         if (cloud.attendanceSessions.length > 0) this.attendanceSessions = cloud.attendanceSessions;
         if (cloud.materialReceipts.length > 0) this.materialReceipts = cloud.materialReceipts;
         if (cloud.materialConsumptions.length > 0) this.materialConsumptions = cloud.materialConsumptions;
-        if (cloud.expenses.length > 0) this.expenses = cloud.expenses;
-        if (cloud.payments.length > 0) this.payments = cloud.payments;
+        if (cloud.expenses.length > 0) this.expenses = cloud.expenses.filter((e) => validProjects.some((p) => p.id === e.projectId));
+        if (cloud.payments.length > 0) this.payments = cloud.payments.filter((p) => validProjects.some((proj) => proj.id === p.projectId));
         if (cloud.advances.length > 0) this.advances = cloud.advances;
         if (cloud.workPackages.length > 0) this.workPackages = cloud.workPackages;
+        if (!this.projects.some((p) => p.id === this.currentProjectId)) {
+          this.currentProjectId = this.projects[0]?.id || INITIAL_PROJECTS[0].id;
+        }
         this.persist();
       } else {
         // Cloud is empty, seed it
@@ -151,15 +158,31 @@ class OperationsStore {
     try {
       const snapshot = await loadDatabaseSnapshot();
       if (snapshot && snapshot.projects && snapshot.projects.length > 0) {
-        this.projects = snapshot.projects;
-        this.workers = snapshot.workers;
-        this.materials = snapshot.materials;
+        // Sanitize legacy filler projects
+        const cleanedProjects = snapshot.projects
+          .map((p: Project) => {
+            if (p.id === 'prj-blr-01') {
+              return {
+                ...p,
+                name: 'SBB Balaji Residency',
+                code: 'PRJ-TIR-01',
+                location: 'Alipiri Road, Tirupati, AP',
+                clientName: 'Srikanth Reddy',
+              };
+            }
+            return p;
+          })
+          .filter((p: Project) => p.id !== 'prj-hyd-02' && !p.name.includes('Aparna') && !p.name.includes('Prestige'));
+
+        this.projects = cleanedProjects.length > 0 ? cleanedProjects : [...INITIAL_PROJECTS];
+        this.workers = snapshot.workers.filter((w: Worker) => cleanedProjects.some((p: Project) => p.id === w.assignedProjectId));
+        this.materials = snapshot.materials.filter((m: Material) => cleanedProjects.some((p: Project) => p.id === m.projectId));
         this.attendanceSessions = snapshot.attendanceSessions;
         this.stockLedger = snapshot.stockLedger;
         this.materialReceipts = snapshot.materialReceipts;
         this.materialConsumptions = snapshot.materialConsumptions;
-        this.expenses = snapshot.expenses;
-        this.payments = snapshot.payments;
+        this.expenses = snapshot.expenses.filter((e: Expense) => cleanedProjects.some((p: Project) => p.id === e.projectId));
+        this.payments = snapshot.payments.filter((p: Payment) => cleanedProjects.some((proj: Project) => proj.id === p.projectId));
         this.advances = snapshot.advances;
         this.activityLogs = snapshot.activityLogs;
         if (!this.projects.some((p) => p.id === this.currentProjectId)) {

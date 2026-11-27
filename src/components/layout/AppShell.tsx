@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import {
   LayoutDashboard,
   Users,
@@ -8,14 +7,9 @@ import {
   Briefcase,
   FileSpreadsheet,
   Building2,
-  Menu,
-  X,
+  ChevronDown,
   RotateCcw,
-  Zap,
   Plus,
-  Truck,
-  Hammer,
-  Banknote,
   Search,
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
@@ -25,6 +19,7 @@ import { DatePicker } from '../ui/DatePicker';
 import { CommandBar } from '../shared/CommandBar';
 import { ConfirmationModal } from '../ui/ConfirmationModal';
 import { CreateProjectModal } from '../shared/CreateProjectModal';
+import { Modal } from '../ui/Modal';
 
 interface AppShellProps {
   currentTab: string;
@@ -39,6 +34,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 }) => {
   const {
     projects,
+    currentProject,
     currentProjectId,
     setCurrentProject,
     selectedDate,
@@ -48,11 +44,10 @@ export const AppShell: React.FC<AppShellProps> = ({
     resetToDefaults,
   } = useOperations();
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [speedDialOpen, setSpeedDialOpen] = useState(false);
   const [commandBarOpen, setCommandBarOpen] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [showCreateProjectModal, setShowCreateProjectModal] = useState(false);
+  const [showProjectSwitcher, setShowProjectSwitcher] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -66,12 +61,12 @@ export const AppShell: React.FC<AppShellProps> = ({
   }, []);
 
   const navItems = [
-    { id: 'dashboard', label: 'Overview', sub: 'Site KPIs & Activity', icon: LayoutDashboard },
-    { id: 'labour', label: 'Attendance & Shifts', sub: 'Worker Roster & Logs', icon: Users },
-    { id: 'materials', label: 'Materials & Stock', sub: 'Receipts & Consumption', icon: Package },
-    { id: 'expenses', label: 'Expenses & Advances', sub: 'Petty Cash & Ledger', icon: Receipt },
-    { id: 'projects', label: 'Projects & Milestones', sub: 'Work Package Tracking', icon: Briefcase },
-    { id: 'reports', label: 'Daily Progress Report', sub: 'Audit DPR & Exports', icon: FileSpreadsheet },
+    { id: 'dashboard', label: 'Overview', sub: 'Site KPIs & Daily Pulse', icon: LayoutDashboard },
+    { id: 'labour', label: 'Labour & Shifts', sub: 'Attendance & Overtime', icon: Users },
+    { id: 'materials', label: 'Materials & Stock', sub: 'Deliveries & Inventory', icon: Package },
+    { id: 'expenses', label: 'Expenses & Cash', sub: 'Petty Cash & Advances', icon: Receipt },
+    { id: 'projects', label: 'Projects & Work', sub: 'Milestones & Packages', icon: Briefcase },
+    { id: 'reports', label: 'Daily Report (DPR)', sub: 'WhatsApp & Exports', icon: FileSpreadsheet },
   ];
 
   return (
@@ -81,54 +76,61 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Top Header */}
       <header className="sticky top-0 z-30 bg-neutral-surface border-b border-neutral-border shadow-rest pt-safe">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
-          {/* Brand & Mobile Hamburger */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+          {/* Mobile Header: Crisp SBB Emblem + Active Site Name (Touchable) */}
+          <div className="flex md:hidden items-center gap-2.5 min-w-0 flex-1 mr-2">
+            <img
+              src="/sbb-icon-mark.png"
+              alt="SBB"
+              className="h-8 w-8 object-contain flex-shrink-0 select-none"
+            />
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-1.5 text-neutral-muted hover:text-neutral-text min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg flex-shrink-0"
-              aria-label="Toggle menu"
+              onClick={() => setShowProjectSwitcher(true)}
+              className="flex flex-col text-left min-w-0 group"
+              title="Tap to switch or manage project site"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
-            </button>
-
-            <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-              {/* Mobile SBB Emblem Icon */}
-              <img
-                src="/sbb-icon-mark.png"
-                alt="SBB"
-                className="h-8 w-8 sm:hidden object-contain flex-shrink-0 select-none"
-              />
-              {/* Desktop SBB Logo */}
-              <img
-                src="/sbb-logo-tight.png"
-                alt="SBB Constructions"
-                className="hidden sm:block h-9 sm:h-10 w-auto object-contain select-none transition-transform hover:scale-102 flex-shrink-0"
-              />
-              <span className="hidden lg:inline-block text-3xs uppercase tracking-widest text-neutral-muted font-bold px-2 py-0.5 bg-neutral-sunk border border-neutral-border rounded-md">
-                Operations Platform
+              <div className="flex items-center gap-1 min-w-0">
+                <span className="font-extrabold text-xs sm:text-sm text-neutral-text truncate">
+                  {currentProject?.name || 'SBB Balaji Residency'}
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 text-neutral-muted flex-shrink-0 group-hover:text-neutral-text transition-colors" />
+              </div>
+              <span className="text-3xs text-neutral-muted font-medium truncate">
+                {currentProject?.location || 'Tirupati, AP'}
               </span>
-            </div>
+            </button>
           </div>
 
-          {/* Project & Date Selectors */}
-          <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink min-w-0">
-            {/* Command Bar Quick Search Button */}
+          {/* Desktop Left: SBB Brand Logo & App Badge */}
+          <div className="hidden md:flex items-center gap-3 flex-shrink-0">
+            <img
+              src="/sbb-logo-tight.png"
+              alt="SBB Constructions"
+              className="h-9 sm:h-10 w-auto object-contain select-none transition-transform hover:scale-102 flex-shrink-0"
+            />
+            <span className="hidden lg:inline-block text-3xs uppercase tracking-widest text-neutral-muted font-bold px-2 py-0.5 bg-neutral-sunk border border-neutral-border rounded-md">
+              Operations Platform
+            </span>
+          </div>
+
+          {/* Right Controls: Desktop full controls, Mobile clean datepicker */}
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            {/* Desktop Command Bar Quick Search */}
             <button
               type="button"
               onClick={() => setCommandBarOpen(true)}
-              className="hidden sm:flex px-2.5 py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs text-neutral-muted transition-colors min-h-[36px] items-center justify-center gap-2"
+              className="hidden md:flex px-2.5 py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs text-neutral-muted transition-colors min-h-[36px] items-center justify-center gap-2"
               title="Global search (Cmd+K)"
             >
               <Search className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Search</span>
-              <kbd className="hidden sm:inline font-mono text-3xs px-1 py-0.5 bg-white border border-neutral-border rounded text-neutral-muted">
+              <span>Search</span>
+              <kbd className="font-mono text-3xs px-1 py-0.5 bg-white border border-neutral-border rounded text-neutral-muted">
                 ⌘K
               </kbd>
             </button>
 
-            {/* Live Cloud Status */}
+            {/* Desktop Live Cloud Status */}
             {isSyncing ? (
               <span className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 text-blue-700 text-3xs font-bold rounded-lg border border-blue-200 animate-pulse">
                 <RotateCcw className="w-3 h-3 animate-spin" />
@@ -141,19 +143,19 @@ export const AppShell: React.FC<AppShellProps> = ({
               </span>
             ) : null}
 
-            {/* Create Project Button */}
+            {/* Desktop Create Project Button */}
             <button
               type="button"
               onClick={() => setShowCreateProjectModal(true)}
-              className="p-1.5 sm:px-2.5 sm:py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-lg sm:rounded-xl text-xs font-bold text-neutral-text transition-colors min-h-[34px] min-w-[34px] sm:min-h-[36px] flex items-center justify-center gap-1.5 flex-shrink-0"
+              className="hidden md:flex px-2.5 py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs font-bold text-neutral-text transition-colors min-h-[36px] items-center justify-center gap-1.5"
               title="Create New Project Site"
             >
               <Plus className="w-4 h-4 text-blue-600 flex-shrink-0" />
-              <span className="hidden lg:inline">New Site</span>
+              <span>New Site</span>
             </button>
 
-            {/* Custom Project Selector Dropdown */}
-            <div className="w-28 sm:w-56 flex-shrink min-w-0">
+            {/* Desktop Project Selector Dropdown */}
+            <div className="hidden md:block w-56 flex-shrink-0">
               <Select
                 value={currentProjectId}
                 onChange={setCurrentProject}
@@ -176,7 +178,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               />
             </div>
 
-            {/* Reset Data Button */}
+            {/* Desktop Reset Data Button */}
             <div className="hidden lg:flex items-center gap-1.5 border-l border-neutral-border pl-3">
               <button
                 type="button"
@@ -221,48 +223,6 @@ export const AppShell: React.FC<AppShellProps> = ({
             })}
           </nav>
         </aside>
-
-        {/* Mobile Slide-down Drawer */}
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-neutral-surface border-b border-neutral-border p-4 space-y-2 animate-fadeIn">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                setCommandBarOpen(true);
-              }}
-              className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold bg-neutral-sunk text-neutral-muted mb-2 min-h-[44px]"
-            >
-              <div className="flex items-center gap-2.5">
-                <Search className="w-4 h-4 text-neutral-muted" />
-                <span>Quick Search...</span>
-              </div>
-              <span className="text-2xs font-mono bg-white px-2 py-0.5 rounded border border-neutral-border">Cmd+K</span>
-            </button>
-
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = currentTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    onTabChange(item.id);
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold min-h-[48px] ${
-                    isActive
-                      ? 'bg-neutral-text text-white'
-                      : 'text-neutral-muted hover:bg-neutral-sunk'
-                  }`}
-                >
-                  <Icon className="w-5 h-5" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
 
         {/* Dynamic Content Pane */}
         <main className="flex-1 py-4 sm:py-6 px-3.5 sm:px-6 overflow-y-auto pb-safe-nav md:pb-6">
@@ -328,93 +288,70 @@ export const AppShell: React.FC<AppShellProps> = ({
         </button>
       </nav>
 
-      {/* Floating Speed Dial Action Trigger (Positioned cleanly above safe bottom nav) */}
-      <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:bottom-6 right-4 md:right-6 z-40 flex flex-col items-end">
-        <AnimatePresence>
-          {speedDialOpen && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 15 }}
-              transition={{ type: 'spring', stiffness: 450, damping: 28 }}
-              className="mb-3 space-y-2 flex flex-col items-end"
+      {/* Mobile Project Switcher Bottom Sheet */}
+      <Modal
+        isOpen={showProjectSwitcher}
+        onClose={() => setShowProjectSwitcher(false)}
+        title="Project Sites"
+        maxWidth="md"
+      >
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <span className="text-2xs font-bold uppercase tracking-wider text-neutral-muted">
+              Active Construction Site
+            </span>
+            <div className="space-y-2">
+              {projects.map((p) => {
+                const isActive = p.id === currentProjectId;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      setCurrentProject(p.id);
+                      setShowProjectSwitcher(false);
+                    }}
+                    className={`w-full p-3.5 rounded-xl border text-left transition-all flex items-center justify-between ${
+                      isActive
+                        ? 'bg-blue-50/70 border-blue-500 shadow-rest'
+                        : 'bg-white border-neutral-border hover:bg-neutral-ground'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <Building2 className={`w-4 h-4 ${isActive ? 'text-blue-600' : 'text-neutral-muted'}`} />
+                        <span className="font-extrabold text-sm text-neutral-text truncate">{p.name}</span>
+                      </div>
+                      <div className="text-xs text-neutral-muted mt-0.5 truncate">
+                        {p.code} • {p.location}
+                      </div>
+                    </div>
+                    {isActive && (
+                      <span className="text-2xs font-extrabold px-2 py-0.5 rounded-full bg-blue-600 text-white flex-shrink-0">
+                        Active
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-neutral-border">
+            <button
+              type="button"
+              onClick={() => {
+                setShowProjectSwitcher(false);
+                setShowCreateProjectModal(true);
+              }}
+              className="w-full py-2.5 px-4 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl text-xs font-bold shadow-raise flex items-center justify-center gap-2 min-h-[44px] transition-all"
             >
-              <button
-                type="button"
-                onClick={() => {
-                  onTabChange('labour');
-                  setSpeedDialOpen(false);
-                }}
-                className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
-              >
-                <span>Record Attendance</span>
-                <Users className="w-4 h-4 text-emerald-400" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onTabChange('materials');
-                  setSpeedDialOpen(false);
-                }}
-                className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
-              >
-                <span>Receive Materials</span>
-                <Truck className="w-4 h-4 text-blue-400" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onTabChange('materials');
-                  setSpeedDialOpen(false);
-                }}
-                className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
-              >
-                <span>Log Consumption</span>
-                <Hammer className="w-4 h-4 text-amber-400" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onTabChange('expenses');
-                  setSpeedDialOpen(false);
-                }}
-                className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
-              >
-                <span>Issue Cash Advance</span>
-                <Banknote className="w-4 h-4 text-emerald-400" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onTabChange('reports');
-                  setSpeedDialOpen(false);
-                }}
-                className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
-              >
-                <span>Generate Daily Report</span>
-                <FileSpreadsheet className="w-4 h-4 text-purple-400" />
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.92 }}
-          onClick={() => setSpeedDialOpen(!speedDialOpen)}
-          className={`w-14 h-14 rounded-full flex items-center justify-center text-white shadow-lift transition-all ${
-            speedDialOpen ? 'bg-neutral-dark rotate-45' : 'bg-blue-600 hover:bg-blue-700'
-          }`}
-          aria-label="Quick Actions"
-          title="Supervisor 1-Tap Speed Dial"
-        >
-          {speedDialOpen ? <Plus className="w-6 h-6" /> : <Zap className="w-6 h-6 fill-white" />}
-        </motion.button>
-      </div>
+              <Plus className="w-4 h-4" />
+              <span>Create New Project Site</span>
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Global Command Bar Dialog (Cmd+K) */}
       <CommandBar
@@ -427,18 +364,18 @@ export const AppShell: React.FC<AppShellProps> = ({
       <ConfirmationModal
         isOpen={showResetConfirm}
         onClose={() => setShowResetConfirm(false)}
-        onConfirm={() => {
-          resetToDefaults();
+        onConfirm={async () => {
+          await resetToDefaults();
           setShowResetConfirm(false);
+          window.location.reload();
         }}
-        title="Reset Local Operational Data"
-        message="Are you sure you want to restore default seed data? All locally recorded shifts, material receipts, and cash advances will be reset to default site demonstration state."
-        confirmLabel="Reset Site Data"
-        cancelLabel="Keep Current Data"
-        severity="danger"
+        title="Reset Demo Data"
+        message="This will reset all labour attendance, stock movements, and expenses back to initial defaults. All local state will be refreshed."
+        confirmLabel="Reset Data"
+        cancelLabel="Cancel"
       />
 
-      {/* Quick Create Project Modal */}
+      {/* Create New Project Modal */}
       <CreateProjectModal
         isOpen={showCreateProjectModal}
         onClose={() => setShowCreateProjectModal(false)}

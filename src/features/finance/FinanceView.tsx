@@ -133,7 +133,7 @@ export const FinanceView: React.FC = () => {
             </span>
           </div>
           <p className="text-xs sm:text-sm text-neutral-muted mt-0.5">
-            Audit distinction between incurred project costs, disbursements, and site petty cash imprest.
+            Track site petty cash, fuel, equipment rent, and vendor payments.
           </p>
         </div>
 
@@ -153,7 +153,7 @@ export const FinanceView: React.FC = () => {
             className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px] whitespace-nowrap"
           >
             <CreditCard className="w-4 h-4" />
-            <span>Disburse Payment</span>
+            <span>Record Payment</span>
           </button>
         </div>
       </div>

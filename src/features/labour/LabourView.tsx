@@ -366,10 +366,10 @@ export const LabourView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-text">
-            Labour Attendance & Shift Management
+            Worker Attendance & Shifts
           </h1>
           <p className="text-xs sm:text-sm text-neutral-muted mt-0.5">
-            Event-based attendance, shift tracking, overtime calculations, and wage reconciliation.
+            Mark morning check-ins, track site hours, and manage daily wages.
           </p>
         </div>
 
@@ -383,7 +383,7 @@ export const LabourView: React.FC = () => {
             className="px-4 py-2 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl text-xs font-bold shadow-raise flex items-center gap-2 min-h-[40px] transition-all"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Worker Profile</span>
+            <span>Add Worker</span>
           </button>
         </div>
       </div>
