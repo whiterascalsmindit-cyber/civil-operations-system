@@ -1,13 +1,23 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Toaster } from 'sonner';
 import { motion, AnimatePresence } from 'motion/react';
 import { AppShell } from './components/layout/AppShell';
-import { DashboardView } from './features/dashboard/DashboardView';
-import { LabourView } from './features/labour/LabourView';
-import { MaterialsView } from './features/materials/MaterialsView';
-import { FinanceView } from './features/finance/FinanceView';
-import { ProjectsView } from './features/projects/ProjectsView';
-import { ReportsView } from './features/reports/ReportsView';
+
+const DashboardView = lazy(() => import('./features/dashboard/DashboardView').then((m) => ({ default: m.DashboardView })));
+const LabourView = lazy(() => import('./features/labour/LabourView').then((m) => ({ default: m.LabourView })));
+const MaterialsView = lazy(() => import('./features/materials/MaterialsView').then((m) => ({ default: m.MaterialsView })));
+const FinanceView = lazy(() => import('./features/finance/FinanceView').then((m) => ({ default: m.FinanceView })));
+const ProjectsView = lazy(() => import('./features/projects/ProjectsView').then((m) => ({ default: m.ProjectsView })));
+const ReportsView = lazy(() => import('./features/reports/ReportsView').then((m) => ({ default: m.ReportsView })));
+
+function ViewLoadingFallback() {
+  return (
+    <div className="card spot p-8 sm:p-12 text-center flex flex-col items-center justify-center space-y-3 min-h-[300px]">
+      <div className="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" />
+      <span className="text-xs font-semibold text-ink-muted">Loading Operational View…</span>
+    </div>
+  );
+}
 
 export function App() {
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
@@ -24,12 +34,14 @@ export function App() {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
           >
-            {currentTab === 'dashboard' && <DashboardView onNavigateTab={setCurrentTab} />}
-            {currentTab === 'labour' && <LabourView />}
-            {currentTab === 'materials' && <MaterialsView />}
-            {currentTab === 'expenses' && <FinanceView />}
-            {currentTab === 'projects' && <ProjectsView />}
-            {currentTab === 'reports' && <ReportsView />}
+            <Suspense fallback={<ViewLoadingFallback />}>
+              {currentTab === 'dashboard' && <DashboardView onNavigateTab={setCurrentTab} />}
+              {currentTab === 'labour' && <LabourView />}
+              {currentTab === 'materials' && <MaterialsView />}
+              {currentTab === 'expenses' && <FinanceView />}
+              {currentTab === 'projects' && <ProjectsView />}
+              {currentTab === 'reports' && <ReportsView />}
+            </Suspense>
           </motion.div>
         </AnimatePresence>
       </AppShell>

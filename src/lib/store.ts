@@ -50,6 +50,7 @@ import {
   cloudPushWorkPackage,
   fetchEntireCloudState,
   seedInitialCloudState,
+  drainOutbox,
 } from './cloudSync';
 import { isSupabaseConfigured } from './supabase';
 
@@ -114,12 +115,13 @@ class OperationsStore {
     this.isSyncing = true;
     this.notify();
     try {
+      // 1. Drain pending offline mutations first to prevent overwriting local offline work
+      await drainOutbox();
+
+      // 2. Hydrate cloud state
       const cloud = await fetchEntireCloudState();
       if (cloud && cloud.projects && cloud.projects.length > 0) {
-        // Filter out legacy filler test projects
-        const validProjects = cloud.projects.filter(
-          (p) => p.id !== 'prj-hyd-02' && !p.name.includes('Aparna') && !p.name.includes('Prestige')
-        );
+        const validProjects = cloud.projects;
         this.projects = validProjects.length > 0 ? validProjects : [...INITIAL_PROJECTS];
         if (cloud.workers.length > 0) this.workers = cloud.workers.filter((w) => validProjects.some((p) => p.id === w.assignedProjectId));
         if (cloud.materials.length > 0) this.materials = cloud.materials.filter((m) => validProjects.some((p) => p.id === m.projectId));
@@ -158,21 +160,7 @@ class OperationsStore {
     try {
       const snapshot = await loadDatabaseSnapshot();
       if (snapshot && snapshot.projects && snapshot.projects.length > 0) {
-        // Sanitize legacy filler projects
-        const cleanedProjects = snapshot.projects
-          .map((p: Project) => {
-            if (p.id === 'prj-blr-01') {
-              return {
-                ...p,
-                name: 'SBB Balaji Residency',
-                code: 'PRJ-TIR-01',
-                location: 'Alipiri Road, Tirupati, AP',
-                clientName: 'Srikanth Reddy',
-              };
-            }
-            return p;
-          })
-          .filter((p: Project) => p.id !== 'prj-hyd-02' && !p.name.includes('Aparna') && !p.name.includes('Prestige'));
+        const cleanedProjects = snapshot.projects;
 
         this.projects = cleanedProjects.length > 0 ? cleanedProjects : [...INITIAL_PROJECTS];
         this.workers = snapshot.workers.filter((w: Worker) => cleanedProjects.some((p: Project) => p.id === w.assignedProjectId));
@@ -648,7 +636,7 @@ class OperationsStore {
         createdAt: new Date().toISOString(),
       });
 
-      queueOfflineMutation('CHECK_IN', { workerIds, checkInTimeISO, supervisorName }).catch(console.error);
+      queueOfflineMutation('CHECK_IN', newSessions).catch(console.error);
 
       this.addToast({
         type: 'success',
@@ -724,7 +712,8 @@ class OperationsStore {
         createdAt: new Date().toISOString(),
       });
 
-      queueOfflineMutation('CHECK_OUT', { workerIds, checkOutTimeISO, breakMinutes, supervisorName }).catch(console.error);
+      const checkedOutSessions = this.attendanceSessions.filter((s) => workerIds.includes(s.workerId) && s.checkOutTime === checkOutTimeISO);
+      queueOfflineMutation('CHECK_OUT', checkedOutSessions).catch(console.error);
 
       this.addToast({
         type: 'info',
@@ -792,7 +781,7 @@ class OperationsStore {
 
     this.activityLogs.unshift({
       id: `LOG-CORR-${Date.now()}`,
-      projectId: this.currentProjectId,
+      projectId: worker.assignedProjectId || this.currentProjectId,
       action: 'ATTENDANCE_CORRECTED',
       entityType: 'attendance',
       entityId: sessionId,
@@ -882,7 +871,7 @@ class OperationsStore {
 
     this.persist();
     cloudPushReceipt(fullReceipt);
-    cloudPushMaterial(material);
+    cloudPushMaterial(updatedMaterial);
     this.notify();
     return fullReceipt;
   }
@@ -938,7 +927,7 @@ class OperationsStore {
 
     this.persist();
     cloudPushConsumption(fullConsumption);
-    cloudPushMaterial(material);
+    cloudPushMaterial(updatedMaterial);
     this.notify();
     return fullConsumption;
   }
@@ -983,6 +972,9 @@ class OperationsStore {
    * Record Supplier / Subcontractor Payment
    */
   public recordPayment(paymentData: Omit<Payment, 'id'>): Payment {
+    if (paymentData.amountPaise <= 0) {
+      throw new Error('Payment disbursement amount must be greater than zero.');
+    }
     const payment: Payment = {
       ...paymentData,
       id: `PAY-${Date.now()}`,

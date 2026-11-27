@@ -5,6 +5,11 @@
 
 import { supabase, isSupabaseConfigured } from './supabase';
 import {
+  getPendingOutboxMutations,
+  markMutationSynced,
+  markMutationFailed,
+} from './db';
+import {
   Project,
   Worker,
   Material,
@@ -550,4 +555,71 @@ export async function seedInitialCloudState(data: {
   } catch (err) {
     console.warn('Failed to seed cloud database:', err);
   }
+}
+
+/**
+ * Drain pending offline mutations by replaying them sequentially to Supabase.
+ * Ensures local offline actions are committed to cloud before any reconciliation.
+ */
+export async function drainOutbox(): Promise<{ processed: number; failed: number }> {
+  if (!isSupabaseConfigured || !supabase) return { processed: 0, failed: 0 };
+
+  const pending = await getPendingOutboxMutations();
+  if (!pending || pending.length === 0) return { processed: 0, failed: 0 };
+
+  let processed = 0;
+  let failed = 0;
+
+  for (const mutation of pending) {
+    try {
+      const { action, payload } = mutation;
+      switch (action) {
+        case 'CHECK_IN':
+        case 'CHECK_OUT': {
+          if (Array.isArray(payload)) {
+            for (const s of payload) {
+              await supabase.from('attendance_sessions').upsert(mapSessionToRow(s));
+            }
+          } else if (payload && payload.id) {
+            await supabase.from('attendance_sessions').upsert(mapSessionToRow(payload));
+          }
+          break;
+        }
+        case 'STOCK_IN': {
+          if (payload) {
+            await supabase.from('material_receipts').upsert(mapReceiptToRow(payload));
+          }
+          break;
+        }
+        case 'STOCK_OUT': {
+          if (payload) {
+            await supabase.from('material_consumptions').upsert(mapConsumptionToRow(payload));
+          }
+          break;
+        }
+        case 'LOG_EXPENSE': {
+          if (payload) {
+            await supabase.from('expenses').upsert(mapExpenseToRow(payload));
+          }
+          break;
+        }
+        case 'MAKE_PAYMENT': {
+          if (payload) {
+            await supabase.from('payments').upsert(mapPaymentToRow(payload));
+          }
+          break;
+        }
+        default:
+          console.warn('Unknown outbox action ignored during replay:', action);
+      }
+      await markMutationSynced(mutation.id);
+      processed++;
+    } catch (err: any) {
+      console.error('Failed to replay outbox mutation to Supabase:', mutation.id, err);
+      await markMutationFailed(mutation.id, err?.message || 'Network sync failure');
+      failed++;
+    }
+  }
+
+  return { processed, failed };
 }

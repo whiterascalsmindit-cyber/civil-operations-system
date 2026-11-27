@@ -23,6 +23,8 @@ export const ReportsView: React.FC = () => {
     currentProject,
     selectedDate,
     workers,
+    allProjectWorkers,
+    allWorkers,
     sessions,
     materials,
     stockLedger,
@@ -30,6 +32,11 @@ export const ReportsView: React.FC = () => {
     materialConsumptions,
     addToast,
   } = useOperations();
+
+  const getWorker = (id: string) =>
+    allProjectWorkers?.find((w) => w.id === id) ||
+    allWorkers?.find((w) => w.id === id) ||
+    workers.find((w) => w.id === id);
 
   const [activeReport, setActiveReport] = useState<'dpr' | 'wages' | 'materials'>('dpr');
 
@@ -59,8 +66,8 @@ export const ReportsView: React.FC = () => {
     if (activeReport === 'wages') {
       csvContent += 'Worker Code,Name,Trade,Daily Rate (INR),Regular Hours,Overtime Hours,Total Hours,Earned Wage (INR)\n';
       sessions.forEach((s) => {
-        const w = workers.find((w) => w.id === s.workerId);
-        csvContent += `"${w?.workerCode}","${w?.fullName}","${w?.categoryName}",${(w?.dailyWagePaise || 0) / 100},${s.regularHours},${s.overtimeHours},${s.totalHours},${s.earnedWagePaise / 100}\n`;
+        const w = getWorker(s.workerId);
+        csvContent += `"${w?.workerCode || 'WRK'}","${w?.fullName || 'Worker'}","${w?.categoryName || 'General'}",${(w?.dailyWagePaise || 0) / 100},${s.regularHours},${s.overtimeHours},${s.totalHours},${s.earnedWagePaise / 100}\n`;
       });
     } else {
       csvContent += 'Date,Material,Transaction Type,Quantity,Unit,Balance After,Recorded By\n';
@@ -363,7 +370,7 @@ _Generated via SBB Constructions Operations System_`
                 {Array.from(new Set(workers.map((w) => w.categoryName))).map((trade) => {
                   const tradeWorkers = workers.filter((w) => w.categoryName === trade);
                   const tradePresent = sessions.filter((s) => {
-                    const w = workers.find((w) => w.id === s.workerId);
+                    const w = getWorker(s.workerId);
                     return w?.categoryName === trade;
                   }).length;
 
@@ -556,12 +563,12 @@ _Generated via SBB Constructions Operations System_`
               </thead>
               <tbody className="divide-y divide-neutral-border">
                 {sessions.map((s) => {
-                  const w = workers.find((w) => w.id === s.workerId);
+                  const w = getWorker(s.workerId);
                   return (
                     <tr key={s.id} className="hover:bg-neutral-ground">
-                      <td className="p-3 font-mono text-neutral-muted">{w?.workerCode}</td>
-                      <td className="p-3 font-bold text-neutral-text">{w?.fullName}</td>
-                      <td className="p-3">{w?.categoryName}</td>
+                      <td className="p-3 font-mono text-neutral-muted">{w?.workerCode || 'WRK'}</td>
+                      <td className="p-3 font-bold text-neutral-text">{w?.fullName || 'Worker'}</td>
+                      <td className="p-3">{w?.categoryName || 'General'}</td>
                       <td className="p-3 font-mono">
                         <CurrencyDisplay paise={w?.dailyWagePaise || 0} />
                       </td>

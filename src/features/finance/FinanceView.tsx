@@ -23,6 +23,8 @@ export const FinanceView: React.FC = () => {
     payments,
     advances,
     workers,
+    allProjectWorkers,
+    allWorkers,
     currentProject,
     currentProjectId,
     selectedDate,
@@ -611,7 +613,7 @@ export const FinanceView: React.FC = () => {
               </div>
             ) : (
               advances.map((adv) => {
-                const worker = workers.find((w) => w.id === adv.workerId);
+                const worker = (allProjectWorkers || workers).find((w) => w.id === adv.workerId) || allWorkers?.find((w) => w.id === adv.workerId);
                 return (
                   <div key={adv.id} className="card spot p-4 sm:p-5 space-y-3">
                     <div className="flex items-start justify-between gap-2">
@@ -620,7 +622,7 @@ export const FinanceView: React.FC = () => {
                           {worker?.fullName || 'Worker'}
                         </div>
                         <div className="text-2xs text-ink-muted mt-0.5 font-mono">
-                          {formatDateIN(adv.date)} • {worker?.workerCode}
+                          {formatDateIN(adv.date)} • {worker?.workerCode || 'WRK'}
                         </div>
                       </div>
                       <StatusPill
@@ -669,12 +671,12 @@ export const FinanceView: React.FC = () => {
                   </tr>
                 ) : (
                   advances.map((adv) => {
-                    const worker = workers.find((w) => w.id === adv.workerId);
+                    const worker = (allProjectWorkers || workers).find((w) => w.id === adv.workerId) || allWorkers?.find((w) => w.id === adv.workerId);
                     return (
                       <tr key={adv.id} className="hover:bg-neutral-ground">
                         <td className="p-3 font-mono tabular-nums text-neutral-muted">{formatDateIN(adv.date)}</td>
                         <td className="p-3 font-bold text-neutral-text">
-                          {worker?.fullName || 'Worker'} ({worker?.workerCode})
+                          {worker?.fullName || 'Worker'} ({worker?.workerCode || 'WRK'})
                         </td>
                         <td className="p-3 font-mono font-bold text-right tabular-nums text-amber-800">
                           <CurrencyDisplay paise={adv.amountPaise} />
