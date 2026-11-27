@@ -454,7 +454,7 @@ export const LabourView: React.FC = () => {
                 type="time"
                 value={checkinTimeInput}
                 onChange={(e) => setCheckinTimeInput(e.target.value)}
-                className="bg-white border border-neutral-border rounded-lg px-2.5 py-1 text-xs font-bold tabular-nums focus:outline-none focus:border-blue-500"
+                className="bg-white border border-neutral-border rounded-lg px-2.5 py-1.5 text-sm sm:text-xs font-bold tabular-nums focus:outline-none focus:border-blue-500 min-h-[38px]"
               />
             </div>
 
@@ -468,7 +468,7 @@ export const LabourView: React.FC = () => {
                 type="time"
                 value={checkoutTimeInput}
                 onChange={(e) => setCheckoutTimeInput(e.target.value)}
-                className="bg-white border border-neutral-border rounded-lg px-2.5 py-1 text-xs font-bold tabular-nums focus:outline-none focus:border-blue-500"
+                className="bg-white border border-neutral-border rounded-lg px-2.5 py-1.5 text-sm sm:text-xs font-bold tabular-nums focus:outline-none focus:border-blue-500 min-h-[38px]"
               />
             </div>
 
@@ -1060,16 +1060,17 @@ export const LabourView: React.FC = () => {
               Mobile Contact Number (Unique 10 Digits)
             </label>
             <input
-              type="text"
+              type="tel"
+              inputMode="tel"
               required
               value={newWorkerPhone}
               onChange={(e) => setNewWorkerPhone(e.target.value)}
               placeholder="+91 9876543210"
-              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono text-xs focus:outline-none focus:border-blue-500"
+              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono text-sm focus:outline-none focus:border-blue-500 min-h-[44px]"
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
               <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
                 Trade Skill
@@ -1098,10 +1099,11 @@ export const LabourView: React.FC = () => {
               </label>
               <input
                 type="number"
+                inputMode="numeric"
                 required
                 value={newWorkerWageRupees}
                 onChange={(e) => setNewWorkerWageRupees(e.target.value)}
-                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-xs focus:outline-none focus:border-blue-500"
+                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-sm focus:outline-none focus:border-blue-500 min-h-[44px]"
               />
             </div>
 
@@ -1111,12 +1113,13 @@ export const LabourView: React.FC = () => {
               </label>
               <input
                 type="number"
+                inputMode="numeric"
                 required
                 min="1"
                 max="16"
                 value={newWorkerStdHours}
                 onChange={(e) => setNewWorkerStdHours(e.target.value)}
-                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-xs focus:outline-none focus:border-blue-500"
+                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-sm focus:outline-none focus:border-blue-500 min-h-[44px]"
               />
             </div>
           </div>

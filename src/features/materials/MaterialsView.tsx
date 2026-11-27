@@ -873,12 +873,13 @@ export const MaterialsView: React.FC = () => {
                   </label>
                   <input
                     type="number"
+                    inputMode="decimal"
                     step="0.01"
                     required
                     placeholder="e.g. 100"
                     value={receiptQty}
                     onChange={(e) => setReceiptQty(e.target.value)}
-                    className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-sm focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-sm focus:outline-none focus:border-emerald-500 min-h-[44px]"
                   />
                 </div>
 
@@ -888,11 +889,12 @@ export const MaterialsView: React.FC = () => {
                   </label>
                   <input
                     type="number"
+                    inputMode="decimal"
                     step="0.01"
                     required
                     value={receiptPriceRupees}
                     onChange={(e) => setReceiptPriceRupees(e.target.value)}
-                    className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-sm focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-sm focus:outline-none focus:border-emerald-500 min-h-[44px]"
                   />
                 </div>
               </div>
@@ -1106,12 +1108,13 @@ export const MaterialsView: React.FC = () => {
                 </label>
                 <input
                   type="number"
+                  inputMode="decimal"
                   step="0.01"
                   required
                   placeholder={`Max: ${selectedMaterialForAction.currentStock}`}
                   value={consumptionQty}
                   onChange={(e) => setConsumptionQty(e.target.value)}
-                  className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-sm focus:outline-none focus:border-neutral-dark"
+                  className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-sm focus:outline-none focus:border-neutral-dark min-h-[44px]"
                 />
               </div>
 

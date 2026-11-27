@@ -103,23 +103,23 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
 
           {/* Project & Date Selectors */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             {/* Command Bar Quick Search Button */}
             <button
               type="button"
               onClick={() => setCommandBarOpen(true)}
-              className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs text-neutral-muted transition-colors min-h-[36px]"
+              className="p-2 sm:px-2.5 sm:py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs text-neutral-muted transition-colors min-h-[40px] min-w-[40px] sm:min-w-0 flex items-center justify-center gap-2"
               title="Global search (Cmd+K)"
             >
-              <Search className="w-3.5 h-3.5" />
+              <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
               <span className="hidden md:inline">Search</span>
-              <kbd className="font-mono text-3xs px-1 py-0.5 bg-white border border-neutral-border rounded text-neutral-muted">
+              <kbd className="hidden sm:inline font-mono text-3xs px-1 py-0.5 bg-white border border-neutral-border rounded text-neutral-muted">
                 ⌘K
               </kbd>
             </button>
 
             {/* Custom Project Selector Dropdown */}
-            <div className="w-40 sm:w-56">
+            <div className="w-28 xs:w-36 sm:w-56 flex-shrink">
               <Select
                 value={currentProjectId}
                 onChange={setCurrentProject}
@@ -134,7 +134,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             </div>
 
             {/* Custom Date Picker Popover */}
-            <div className="w-auto">
+            <div className="w-auto flex-shrink-0">
               <DatePicker
                 value={selectedDate}
                 onChange={setSelectedDate}
@@ -147,7 +147,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               <button
                 type="button"
                 onClick={() => setShowResetConfirm(true)}
-                className="p-1.5 text-neutral-muted hover:text-neutral-text rounded-lg hover:bg-neutral-sunk transition-colors"
+                className="p-1.5 text-neutral-muted hover:text-neutral-text rounded-lg hover:bg-neutral-sunk transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center"
                 title="Reset local demonstration data"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -216,56 +216,71 @@ export const AppShell: React.FC<AppShellProps> = ({
         )}
 
         {/* Dynamic Content Pane */}
-        <main className="flex-1 py-6 px-4 sm:px-6 overflow-y-auto">
+        <main className="flex-1 py-4 sm:py-6 px-3.5 sm:px-6 overflow-y-auto pb-safe-nav md:pb-6">
           {children}
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-neutral-surface border-t border-neutral-border flex items-center justify-around h-16 px-2 shadow-lift">
+      {/* Native Mobile Bottom Navigation (5 core tabs with Safe Area inset) */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-neutral-border flex items-center justify-around h-[calc(3.75rem+env(safe-area-inset-bottom,0px))] pb-[env(safe-area-inset-bottom,0px)] px-1 shadow-lift">
         <button
+          type="button"
           onClick={() => onTabChange('dashboard')}
-          className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] ${
-            currentTab === 'dashboard' ? 'text-blue-600 font-bold' : 'text-neutral-muted'
+          className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] active:scale-95 transition-transform ${
+            currentTab === 'dashboard' ? 'text-blue-600 font-extrabold' : 'text-neutral-muted'
           }`}
         >
-          <LayoutDashboard className="w-5 h-5" />
-          <span className="text-2xs mt-1">Home</span>
+          <LayoutDashboard className={`w-5 h-5 ${currentTab === 'dashboard' ? 'stroke-[2.5px]' : 'stroke-2'}`} />
+          <span className="text-3xs mt-1 font-semibold tracking-tight">Overview</span>
         </button>
 
         <button
+          type="button"
           onClick={() => onTabChange('labour')}
-          className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] ${
-            currentTab === 'labour' ? 'text-blue-600 font-bold' : 'text-neutral-muted'
+          className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] active:scale-95 transition-transform ${
+            currentTab === 'labour' ? 'text-blue-600 font-extrabold' : 'text-neutral-muted'
           }`}
         >
-          <Users className="w-5 h-5" />
-          <span className="text-2xs mt-1">Labour</span>
+          <Users className={`w-5 h-5 ${currentTab === 'labour' ? 'stroke-[2.5px]' : 'stroke-2'}`} />
+          <span className="text-3xs mt-1 font-semibold tracking-tight">Labour</span>
         </button>
 
         <button
+          type="button"
           onClick={() => onTabChange('materials')}
-          className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] ${
-            currentTab === 'materials' ? 'text-blue-600 font-bold' : 'text-neutral-muted'
+          className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] active:scale-95 transition-transform ${
+            currentTab === 'materials' ? 'text-blue-600 font-extrabold' : 'text-neutral-muted'
           }`}
         >
-          <Package className="w-5 h-5" />
-          <span className="text-2xs mt-1">Materials</span>
+          <Package className={`w-5 h-5 ${currentTab === 'materials' ? 'stroke-[2.5px]' : 'stroke-2'}`} />
+          <span className="text-3xs mt-1 font-semibold tracking-tight">Materials</span>
         </button>
 
         <button
-          onClick={() => onTabChange('reports')}
-          className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] ${
-            currentTab === 'reports' ? 'text-blue-600 font-bold' : 'text-neutral-muted'
+          type="button"
+          onClick={() => onTabChange('expenses')}
+          className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] active:scale-95 transition-transform ${
+            currentTab === 'expenses' ? 'text-blue-600 font-extrabold' : 'text-neutral-muted'
           }`}
         >
-          <FileSpreadsheet className="w-5 h-5" />
-          <span className="text-2xs mt-1">DPR</span>
+          <Receipt className={`w-5 h-5 ${currentTab === 'expenses' ? 'stroke-[2.5px]' : 'stroke-2'}`} />
+          <span className="text-3xs mt-1 font-semibold tracking-tight">Expenses</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onTabChange('reports')}
+          className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] active:scale-95 transition-transform ${
+            currentTab === 'reports' ? 'text-blue-600 font-extrabold' : 'text-neutral-muted'
+          }`}
+        >
+          <FileSpreadsheet className={`w-5 h-5 ${currentTab === 'reports' ? 'stroke-[2.5px]' : 'stroke-2'}`} />
+          <span className="text-3xs mt-1 font-semibold tracking-tight">DPR</span>
         </button>
       </nav>
 
-      {/* Floating Speed Dial Action Trigger (Supervisor Quick Mode) */}
-      <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 flex flex-col items-end">
+      {/* Floating Speed Dial Action Trigger (Positioned cleanly above safe bottom nav) */}
+      <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:bottom-6 right-4 md:right-6 z-40 flex flex-col items-end">
         <AnimatePresence>
           {speedDialOpen && (
             <motion.div

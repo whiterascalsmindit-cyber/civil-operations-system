@@ -268,7 +268,95 @@ export const FinanceView: React.FC = () => {
 
       {activeTab === 'expenses' ? (
         <div className="bg-neutral-surface rounded-card border border-neutral-border shadow-rest overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Mobile Card Layout (< sm) */}
+          <div className="sm:hidden divide-y divide-neutral-border">
+            {expenses.length === 0 ? (
+              <div className="p-8 text-center">
+                <EmptyState
+                  icon={Receipt}
+                  title="No expenses recorded"
+                  description="Record contractor, material, or site operational expenses."
+                  actionLabel="Record Expense"
+                  onAction={() => setShowExpenseModal(true)}
+                />
+              </div>
+            ) : (
+              expenses.map((exp) => {
+                const balancePaise = Math.max(0, exp.amountPaise - exp.paidAmountPaise);
+                let statusTone: 'idle' | 'attention' | 'done' = 'idle';
+
+                if (exp.paymentStatus === 'paid') {
+                  statusTone = 'done';
+                } else if (exp.paymentStatus === 'partially_paid') {
+                  statusTone = 'attention';
+                }
+
+                return (
+                  <div key={exp.id} className="p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-extrabold text-sm text-neutral-text">{exp.description}</div>
+                        <div className="text-2xs text-neutral-muted mt-0.5 flex items-center gap-1.5 font-mono">
+                          <span>{formatDateIN(exp.expenseDate)}</span>
+                          <span>•</span>
+                          <span className="font-semibold text-neutral-text">{exp.supplierName || 'Direct Expense'}</span>
+                        </div>
+                      </div>
+                      <StatusPill
+                        tone={statusTone}
+                        label={exp.paymentStatus.replace('_', ' ').toUpperCase()}
+                        size="sm"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 p-2.5 bg-neutral-ground rounded-xl text-xs">
+                      <div>
+                        <span className="text-3xs text-neutral-muted uppercase tracking-wider block font-bold">Incurred</span>
+                        <CurrencyDisplay paise={exp.amountPaise} size="sm" />
+                      </div>
+                      <div>
+                        <span className="text-3xs text-neutral-muted uppercase tracking-wider block font-bold">Paid</span>
+                        <span className="text-emerald-700 font-bold tabular-nums">
+                          <CurrencyDisplay paise={exp.paidAmountPaise} size="sm" />
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-3xs text-neutral-muted uppercase tracking-wider block font-bold">Balance</span>
+                        <span className="text-amber-700 font-bold tabular-nums">
+                          <CurrencyDisplay paise={balancePaise} size="sm" />
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1">
+                      {exp.billAttachmentUrl ? (
+                        <button
+                          type="button"
+                          onClick={() => setPreviewBillUrl(exp.billAttachmentUrl!)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 rounded-lg text-2xs font-bold min-h-[36px]"
+                        >
+                          <Camera className="w-3.5 h-3.5" />
+                          <span>View Bill</span>
+                        </button>
+                      ) : <div />}
+                      {balancePaise > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenPayment(exp)}
+                          className="px-3 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg text-2xs font-bold min-h-[36px]"
+                        >
+                          Disburse Payment
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop Table View (>= sm) */}
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-neutral-sunk border-b border-neutral-border text-neutral-muted uppercase tracking-wider text-2xs font-bold">
@@ -574,11 +662,12 @@ export const FinanceView: React.FC = () => {
             </label>
             <input
               type="number"
+              inputMode="decimal"
               step="0.01"
               required
               value={expenseAmountRupees}
               onChange={(e) => setExpenseAmountRupees(e.target.value)}
-              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-sm focus:outline-none focus:border-neutral-dark"
+              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-sm focus:outline-none focus:border-neutral-dark min-h-[44px]"
             />
           </div>
 
@@ -692,11 +781,12 @@ export const FinanceView: React.FC = () => {
             </label>
             <input
               type="number"
+              inputMode="decimal"
               step="0.01"
               required
               value={paymentAmountRupees}
               onChange={(e) => setPaymentAmountRupees(e.target.value)}
-              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-sm focus:outline-none focus:border-emerald-500"
+              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-sm focus:outline-none focus:border-emerald-500 min-h-[44px]"
             />
           </div>
 

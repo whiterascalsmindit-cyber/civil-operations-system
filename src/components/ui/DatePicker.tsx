@@ -142,29 +142,29 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             initial={{ opacity: 0, scale: 0.98, y: -4 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: -4 }}
-            transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute left-0 sm:right-auto z-50 mt-1.5 p-3.5 bg-white border border-neutral-border rounded-2xl shadow-lift w-72 text-neutral-text"
+            transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
+            className="absolute right-0 sm:right-auto sm:left-0 z-50 mt-1.5 p-3.5 bg-white border border-neutral-border rounded-2xl shadow-lift w-72 max-w-[calc(100vw-2rem)] text-neutral-text"
           >
             {/* Quick Presets */}
             <div className="flex items-center gap-1.5 pb-3 border-b border-neutral-border text-2xs">
               <button
                 type="button"
                 onClick={() => handleQuickPreset('today')}
-                className="flex-1 py-1 px-2 rounded-lg bg-neutral-sunk hover:bg-neutral-200 text-neutral-text font-bold text-center transition-colors"
+                className="flex-1 py-1.5 px-2 rounded-lg bg-neutral-sunk hover:bg-neutral-200 text-neutral-text font-bold text-center transition-colors min-h-[36px]"
               >
                 Today
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickPreset('yesterday')}
-                className="flex-1 py-1 px-2 rounded-lg bg-neutral-sunk hover:bg-neutral-200 text-neutral-text font-bold text-center transition-colors"
+                className="flex-1 py-1.5 px-2 rounded-lg bg-neutral-sunk hover:bg-neutral-200 text-neutral-text font-bold text-center transition-colors min-h-[36px]"
               >
                 Yesterday
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickPreset('tomorrow')}
-                className="flex-1 py-1 px-2 rounded-lg bg-neutral-sunk hover:bg-neutral-200 text-neutral-text font-bold text-center transition-colors"
+                className="flex-1 py-1.5 px-2 rounded-lg bg-neutral-sunk hover:bg-neutral-200 text-neutral-text font-bold text-center transition-colors min-h-[36px]"
               >
                 Tomorrow
               </button>
