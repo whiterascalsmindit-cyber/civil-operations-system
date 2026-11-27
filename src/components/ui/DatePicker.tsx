@@ -109,6 +109,17 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     });
   };
 
+  // Compact display for small phone screens (e.g. "27 Nov")
+  const formatShortDisplay = (isoStr: string) => {
+    if (!isoStr) return 'Date';
+    const d = new Date(isoStr + 'T00:00:00');
+    if (isNaN(d.getTime())) return isoStr;
+    return d.toLocaleDateString('en-US', {
+      day: 'numeric',
+      month: 'short',
+    });
+  };
+
   const sizeClasses = {
     sm: 'text-2xs py-1.5 px-2.5 min-h-[32px] rounded-lg',
     md: 'text-xs py-2 px-3 min-h-[38px] rounded-xl',
@@ -132,7 +143,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       >
         <CalendarIcon className="w-4 h-4 text-blue-600 flex-shrink-0" />
         <span className="font-semibold text-neutral-text tabular-nums whitespace-nowrap">
-          {formatDisplay(value)}
+          <span className="inline sm:hidden">{formatShortDisplay(value)}</span>
+          <span className="hidden sm:inline">{formatDisplay(value)}</span>
         </span>
       </button>
 

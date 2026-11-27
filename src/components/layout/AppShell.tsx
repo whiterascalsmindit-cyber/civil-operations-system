@@ -111,10 +111,10 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               type="button"
               onClick={() => setCommandBarOpen(true)}
-              className="p-2 sm:px-2.5 sm:py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs text-neutral-muted transition-colors min-h-[40px] min-w-[40px] sm:min-w-0 flex items-center justify-center gap-2"
+              className="hidden sm:flex px-2.5 py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs text-neutral-muted transition-colors min-h-[40px] items-center justify-center gap-2"
               title="Global search (Cmd+K)"
             >
-              <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+              <Search className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Search</span>
               <kbd className="hidden sm:inline font-mono text-3xs px-1 py-0.5 bg-white border border-neutral-border rounded text-neutral-muted">
                 ⌘K
@@ -138,15 +138,15 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               type="button"
               onClick={() => setShowCreateProjectModal(true)}
-              className="p-2 sm:px-2.5 sm:py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs font-bold text-neutral-text transition-colors min-h-[40px] flex items-center gap-1.5"
+              className="p-2 sm:px-2.5 sm:py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs font-bold text-neutral-text transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center gap-1.5"
               title="Create New Project Site"
             >
-              <Plus className="w-4 h-4 text-blue-600" />
+              <Plus className="w-4 h-4 text-blue-600 flex-shrink-0" />
               <span className="hidden lg:inline">New Site</span>
             </button>
 
             {/* Custom Project Selector Dropdown */}
-            <div className="w-28 xs:w-36 sm:w-56 flex-shrink">
+            <div className="w-28 sm:w-56 flex-shrink">
               <Select
                 value={currentProjectId}
                 onChange={setCurrentProject}
@@ -218,6 +218,21 @@ export const AppShell: React.FC<AppShellProps> = ({
         {/* Mobile Slide-down Drawer */}
         {mobileMenuOpen && (
           <div className="md:hidden bg-neutral-surface border-b border-neutral-border p-4 space-y-2 animate-fadeIn">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setCommandBarOpen(true);
+              }}
+              className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold bg-neutral-sunk text-neutral-muted mb-2 min-h-[44px]"
+            >
+              <div className="flex items-center gap-2.5">
+                <Search className="w-4 h-4 text-neutral-muted" />
+                <span>Quick Search...</span>
+              </div>
+              <span className="text-2xs font-mono bg-white px-2 py-0.5 rounded border border-neutral-border">Cmd+K</span>
+            </button>
+
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = currentTab === item.id;
