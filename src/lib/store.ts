@@ -97,6 +97,22 @@ class OperationsStore {
     return this.materials.filter((m) => m.projectId === projectId && m.isActive);
   }
 
+  public getProjectExpenses(projectId: string = this.currentProjectId): Expense[] {
+    return this.expenses.filter((e) => e.projectId === projectId);
+  }
+
+  public getProjectPayments(projectId: string = this.currentProjectId): Payment[] {
+    return this.payments.filter((p) => p.projectId === projectId);
+  }
+
+  public getProjectStockLedger(projectId: string = this.currentProjectId): StockLedgerEntry[] {
+    return this.stockLedger.filter((l) => l.projectId === projectId);
+  }
+
+  public getProjectActivityLogs(projectId: string = this.currentProjectId): ActivityLog[] {
+    return this.activityLogs.filter((l) => l.projectId === projectId);
+  }
+
   public getTodaySessions(projectId: string = this.currentProjectId, date: string = this.selectedDate): AttendanceSession[] {
     // Filter sessions matching worker IDs belonging to this project
     const projectWorkerIds = new Set(this.getProjectWorkers(projectId).map((w) => w.id));

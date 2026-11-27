@@ -96,11 +96,11 @@ export const LabourView: React.FC = () => {
       {/* Page Title & Context Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-text">
               Labour Attendance & Wages
             </h1>
-            <span className="text-xs bg-neutral-sunk border border-neutral-border px-2 py-0.5 rounded-full font-semibold text-neutral-muted">
+            <span className="text-xs bg-neutral-sunk border border-neutral-border px-2.5 py-0.5 rounded-md font-semibold text-neutral-muted whitespace-nowrap">
               {currentProject?.code}
             </span>
           </div>
@@ -114,7 +114,7 @@ export const LabourView: React.FC = () => {
           <button
             type="button"
             onClick={() => runExact84HourScenario(selectedDate)}
-            className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px]"
+            className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px] whitespace-nowrap"
           >
             <PlayCircle className="w-4 h-4" />
             <span>Run 84-Hour Shift Test</span>
@@ -174,11 +174,11 @@ export const LabourView: React.FC = () => {
 
       {/* Attendance Operational Action Bar */}
       <div className="bg-neutral-surface p-4 rounded-card border border-neutral-border shadow-rest space-y-4">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
           {/* Shift Time Configuration */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-neutral-muted uppercase tracking-wider text-2xs">
+              <span className="font-bold text-neutral-muted uppercase tracking-wider text-2xs whitespace-nowrap">
                 Check-In Time:
               </span>
               <input
@@ -190,7 +190,7 @@ export const LabourView: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-neutral-muted uppercase tracking-wider text-2xs">
+              <span className="font-bold text-neutral-muted uppercase tracking-wider text-2xs whitespace-nowrap">
                 Check-Out Time:
               </span>
               <input
@@ -202,7 +202,7 @@ export const LabourView: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-neutral-muted uppercase tracking-wider text-2xs">
+              <span className="font-bold text-neutral-muted uppercase tracking-wider text-2xs whitespace-nowrap">
                 Break (Mins):
               </span>
               <input
@@ -217,13 +217,13 @@ export const LabourView: React.FC = () => {
           </div>
 
           {/* High-Visibility Big Action Buttons for Site Supervisors */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleMarkAllPresent}
-              className="flex-1 sm:flex-none px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-tile text-xs sm:text-sm font-bold shadow-raise flex items-center justify-center gap-2 min-h-[44px]"
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-tile text-xs sm:text-sm font-bold shadow-raise flex items-center justify-center gap-2 min-h-[44px] whitespace-nowrap"
             >
-              <UserCheck className="w-4 h-4" />
+              <UserCheck className="w-4 h-4 flex-shrink-0" />
               <span>
                 {selectedWorkerIds.length > 0
                   ? `CHECK IN SELECTED (${selectedWorkerIds.length})`
@@ -235,13 +235,13 @@ export const LabourView: React.FC = () => {
               type="button"
               onClick={handleCheckOutSelected}
               disabled={selectedWorkerIds.length === 0}
-              className={`flex-1 sm:flex-none px-4 py-2.5 rounded-tile text-xs sm:text-sm font-bold shadow-rest flex items-center justify-center gap-2 min-h-[44px] ${
+              className={`px-4 py-2.5 rounded-tile text-xs sm:text-sm font-bold shadow-rest flex items-center justify-center gap-2 min-h-[44px] whitespace-nowrap ${
                 selectedWorkerIds.length > 0
                   ? 'bg-neutral-dark text-white hover:bg-neutral-800'
                   : 'bg-neutral-sunk text-neutral-muted cursor-not-allowed border border-neutral-border'
               }`}
             >
-              <UserX className="w-4 h-4" />
+              <UserX className="w-4 h-4 flex-shrink-0" />
               <span>CHECK OUT SELECTED ({selectedWorkerIds.length})</span>
             </button>
           </div>

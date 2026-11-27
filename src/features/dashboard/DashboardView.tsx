@@ -54,27 +54,27 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
       {/* Site Header & Quick Verification Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-neutral-surface p-5 rounded-card border border-neutral-border shadow-rest">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-text">
               {currentProject?.name}
             </h1>
-            <StatusPill tone="active" label="SITE ACTIVE" size="sm" />
+            <StatusPill tone="active" label="SITE ACTIVE" size="sm" className="whitespace-nowrap" />
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-muted mt-1 font-medium">
-            <span>Client: {currentProject?.clientName}</span>
-            <span>•</span>
-            <span>Location: {currentProject?.location}</span>
-            <span>•</span>
-            <span className="font-mono">Date: {selectedDate}</span>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-neutral-muted mt-1 font-medium">
+            <span className="whitespace-nowrap">Client: {currentProject?.clientName}</span>
+            <span className="hidden sm:inline">•</span>
+            <span className="whitespace-nowrap">Location: {currentProject?.location}</span>
+            <span className="hidden sm:inline">•</span>
+            <span className="font-mono whitespace-nowrap">Date: {selectedDate}</span>
           </div>
         </div>
 
         {/* Rapid Scenario Run Buttons */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => runExact84HourScenario(selectedDate)}
-            className="px-3.5 py-2 bg-blue-50 text-blue-800 hover:bg-blue-100 border border-blue-200 rounded-tile text-xs font-bold flex items-center gap-1.5 shadow-rest transition-all"
+            className="px-3.5 py-2 bg-blue-50 text-blue-800 hover:bg-blue-100 border border-blue-200 rounded-tile text-xs font-bold flex items-center gap-1.5 shadow-rest transition-all whitespace-nowrap"
           >
             <PlayCircle className="w-4 h-4 text-blue-600" />
             <span>Test 84h Shift</span>
@@ -83,7 +83,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
           <button
             type="button"
             onClick={runExactCementStockTest}
-            className="px-3.5 py-2 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 rounded-tile text-xs font-bold flex items-center gap-1.5 shadow-rest transition-all"
+            className="px-3.5 py-2 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 rounded-tile text-xs font-bold flex items-center gap-1.5 shadow-rest transition-all whitespace-nowrap"
           >
             <PlayCircle className="w-4 h-4 text-emerald-600" />
             <span>Test 100-35=65</span>
@@ -92,7 +92,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
       </div>
 
       {/* 3 Core Operational Pillars: Labour, Materials, Finance */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {/* Pillar 1: Labour Attendance */}
         <div className="bg-neutral-surface p-5 rounded-card border border-neutral-border shadow-rest flex flex-col justify-between">
           <div>

@@ -15,6 +15,10 @@ export function useOperations() {
   const projectWorkers = store.getProjectWorkers();
   const projectMaterials = store.getProjectMaterials();
   const todaySessions = store.getTodaySessions();
+  const projectExpenses = store.getProjectExpenses();
+  const projectPayments = store.getProjectPayments();
+  const projectStockLedger = store.getProjectStockLedger();
+  const projectActivityLogs = store.getProjectActivityLogs();
 
   return {
     store,
@@ -29,14 +33,17 @@ export function useOperations() {
     allMaterials: store.materials,
     sessions: todaySessions,
     allSessions: store.attendanceSessions,
-    materialReceipts: store.materialReceipts,
-    materialConsumptions: store.materialConsumptions,
-    stockLedger: store.stockLedger,
-    expenses: store.expenses,
-    payments: store.payments,
-    activityLogs: store.activityLogs,
-    workPackages: store.workPackages,
-    advances: store.advances,
+    materialReceipts: store.materialReceipts.filter(r => r.projectId === store.currentProjectId),
+    materialConsumptions: store.materialConsumptions.filter(c => c.projectId === store.currentProjectId),
+    stockLedger: projectStockLedger,
+    expenses: projectExpenses,
+    allExpenses: store.expenses,
+    payments: projectPayments,
+    allPayments: store.payments,
+    activityLogs: projectActivityLogs,
+    allActivityLogs: store.activityLogs,
+    workPackages: store.workPackages.filter(w => w.projectId === store.currentProjectId),
+    advances: store.advances.filter(a => a.projectId === store.currentProjectId),
     // Actions
     setCurrentProject: (id: string) => store.setCurrentProject(id),
     setSelectedDate: (date: string) => store.setSelectedDate(date),

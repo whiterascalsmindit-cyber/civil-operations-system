@@ -12,6 +12,7 @@ interface CurrencyDisplayProps {
 /**
  * CurrencyDisplay conforming to Design Knowledge Base:
  * "Numerals: tabular for all money, counts, times, quantities. Mandatory."
+ * Includes whitespace-nowrap to prevent currency symbol wrapping across lines.
  */
 export const CurrencyDisplay: React.FC<CurrencyDisplayProps> = ({
   paise,
@@ -32,7 +33,7 @@ export const CurrencyDisplay: React.FC<CurrencyDisplayProps> = ({
 
   return (
     <span
-      className={`tabular-nums font-mono tracking-tight text-neutral-text ${sizeClasses[size] || sizeClasses.base} ${className}`}
+      className={`tabular-nums font-mono tracking-tight text-neutral-text whitespace-nowrap inline-block ${sizeClasses[size] || sizeClasses.base} ${className}`}
     >
       {formatted}
     </span>

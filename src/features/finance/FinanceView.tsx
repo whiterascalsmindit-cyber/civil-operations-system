@@ -99,11 +99,11 @@ export const FinanceView: React.FC = () => {
       {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-text">
               Expenses & Vendor Payments
             </h1>
-            <span className="text-xs bg-neutral-sunk border border-neutral-border px-2 py-0.5 rounded-full font-semibold text-neutral-muted">
+            <span className="text-xs bg-neutral-sunk border border-neutral-border px-2.5 py-0.5 rounded-md font-semibold text-neutral-muted whitespace-nowrap">
               {currentProject?.code}
             </span>
           </div>
