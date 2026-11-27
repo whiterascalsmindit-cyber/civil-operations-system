@@ -187,20 +187,27 @@ class OperationsStore {
     }
   }
 
+  private persistTimer: any = null;
   private persist() {
-    saveDatabaseSnapshot({
-      projects: this.projects,
-      workers: this.workers,
-      materials: this.materials,
-      attendanceSessions: this.attendanceSessions,
-      stockLedger: this.stockLedger,
-      materialReceipts: this.materialReceipts,
-      materialConsumptions: this.materialConsumptions,
-      expenses: this.expenses,
-      payments: this.payments,
-      advances: this.advances,
-      activityLogs: this.activityLogs,
-    }).catch(console.warn);
+    if (this.persistTimer) {
+      clearTimeout(this.persistTimer);
+    }
+    this.persistTimer = setTimeout(() => {
+      this.persistTimer = null;
+      saveDatabaseSnapshot({
+        projects: this.projects,
+        workers: this.workers,
+        materials: this.materials,
+        attendanceSessions: this.attendanceSessions,
+        stockLedger: this.stockLedger,
+        materialReceipts: this.materialReceipts,
+        materialConsumptions: this.materialConsumptions,
+        expenses: this.expenses,
+        payments: this.payments,
+        advances: this.advances,
+        activityLogs: this.activityLogs,
+      }).catch(console.warn);
+    }, 50);
   }
 
   public addToast(
@@ -936,6 +943,9 @@ class OperationsStore {
    * Record Project Expense
    */
   public recordExpense(expenseData: Omit<Expense, 'id' | 'paidAmountPaise'>): Expense {
+    if (expenseData.amountPaise <= 0) {
+      throw new Error('Expense amount must be greater than zero.');
+    }
     const expense: Expense = {
       ...expenseData,
       id: `EXP-${Date.now()}`,
@@ -1027,6 +1037,9 @@ class OperationsStore {
    * Worker Advance
    */
   public recordWorkerAdvance(advanceData: Omit<WorkerAdvance, 'id' | 'settledAmountPaise' | 'isFullySettled' | 'createdAt'>): WorkerAdvance {
+    if (advanceData.amountPaise <= 0) {
+      throw new Error('Worker advance amount must be greater than zero.');
+    }
     const advance: WorkerAdvance = {
       ...advanceData,
       id: `ADV-${Date.now()}`,
@@ -1040,6 +1053,7 @@ class OperationsStore {
       title: 'Worker Cash Advance Recorded',
       message: `₹${(advance.amountPaise / 100).toLocaleString('en-IN')} disbursed.`,
     });
+    queueOfflineMutation('WORKER_ADVANCE', advance).catch(console.error);
     this.persist();
     cloudPushAdvance(advance);
     this.notify();

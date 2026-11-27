@@ -9,7 +9,8 @@ describe('Production Readiness & Hardening Audit Tests', () => {
     await store.resetToDefaults();
   });
 
-  it('1. Rejects zero or negative payment disbursements defensively', () => {
+  it('1. Rejects zero or negative payment, expense, and advance disbursements defensively', () => {
+    // Payment <= 0
     expect(() => {
       store.recordPayment({
         projectId: store.currentProjectId,
@@ -31,6 +32,31 @@ describe('Production Readiness & Hardening Audit Tests', () => {
         disbursedBy: 'Site Accountant',
       });
     }).toThrow('Payment disbursement amount must be greater than zero.');
+
+    // Expense <= 0
+    expect(() => {
+      store.recordExpense({
+        projectId: store.currentProjectId,
+        category: 'Equipment Rental',
+        description: 'Test rental',
+        amountPaise: 0,
+        expenseDate: '2026-11-28',
+        paymentStatus: 'unpaid',
+        recordedBy: 'Site Engineer',
+      });
+    }).toThrow('Expense amount must be greater than zero.');
+
+    // Advance <= 0
+    expect(() => {
+      store.recordWorkerAdvance({
+        workerId: store.workers[0].id,
+        projectId: store.currentProjectId,
+        amountPaise: 0,
+        date: '2026-11-28',
+        reason: 'Zero advance',
+        disbursedBy: 'Site Supervisor',
+      });
+    }).toThrow('Worker advance amount must be greater than zero.');
   });
 
   it('2. Preserves archived workers for historical DPR and wage reconciliation', () => {

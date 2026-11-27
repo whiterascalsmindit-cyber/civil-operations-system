@@ -609,6 +609,12 @@ export async function drainOutbox(): Promise<{ processed: number; failed: number
           }
           break;
         }
+        case 'WORKER_ADVANCE': {
+          if (payload) {
+            await supabase.from('worker_advances').upsert(mapAdvanceToRow(payload));
+          }
+          break;
+        }
         default:
           console.warn('Unknown outbox action ignored during replay:', action);
       }

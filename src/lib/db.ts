@@ -115,7 +115,13 @@ export async function markMutationSynced(id: string): Promise<void> {
 export async function markMutationFailed(id: string, errorMessage: string): Promise<void> {
   if (!localDB || typeof indexedDB === 'undefined') return;
   try {
-    await localDB.outbox.update(id, { status: 'failed', errorMessage });
+    const existing = await localDB.outbox.get(id);
+    const retries = (existing?.retryCount || 0) + 1;
+    await localDB.outbox.update(id, {
+      status: retries >= 5 ? 'failed' : 'pending',
+      retryCount: retries,
+      errorMessage,
+    });
   } catch {}
 }
 
