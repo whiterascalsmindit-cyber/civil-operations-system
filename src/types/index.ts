@@ -291,7 +291,21 @@ export interface ActivityLog {
 
 export interface OutboxMutation {
   id: string;
-  action: 'CHECK_IN' | 'CHECK_OUT' | 'STOCK_IN' | 'STOCK_OUT' | 'LOG_EXPENSE' | 'MAKE_PAYMENT' | 'WORKER_ADVANCE';
+  action:
+    | 'CHECK_IN'
+    | 'CHECK_OUT'
+    | 'UPDATE_SESSION'
+    | 'STOCK_IN'
+    | 'STOCK_OUT'
+    | 'UPDATE_MATERIAL'
+    | 'LOG_EXPENSE'
+    | 'MAKE_PAYMENT'
+    | 'WORKER_ADVANCE'
+    | 'CREATE_WORKER'
+    | 'UPDATE_WORKER'
+    | 'CREATE_PROJECT'
+    | 'UPDATE_PROJECT'
+    | 'CREATE_WORK_PACKAGE';
   payload: any;
   createdAt: string;
   status: 'pending' | 'synced' | 'failed';

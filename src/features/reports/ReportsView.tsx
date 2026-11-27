@@ -84,7 +84,11 @@ export const ReportsView: React.FC = () => {
     link.click();
     document.body.removeChild(link);
 
-    addToast('Report exported as CSV successfully!', 'success');
+    addToast({
+      type: 'success',
+      title: 'CSV Export Complete',
+      message: 'Report exported as CSV successfully!',
+    });
   };
 
   // Compile formatted WhatsApp text
@@ -123,7 +127,11 @@ _Generated via SBB Constructions Operations System_`
   const handleCopyWhatsApp = () => {
     const text = generateWhatsAppDPR();
     navigator.clipboard.writeText(text);
-    addToast('DPR copied to clipboard! Ready to paste into WhatsApp contractor group.', 'success');
+    addToast({
+      type: 'success',
+      title: 'DPR Copied to Clipboard',
+      message: 'Ready to paste into WhatsApp contractor group.',
+    });
   };
 
   const handleOpenWhatsApp = () => {

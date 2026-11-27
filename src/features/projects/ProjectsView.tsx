@@ -28,6 +28,7 @@ export const ProjectsView: React.FC = () => {
     expenses,
     workers,
     materials,
+    addWorkPackage,
     addToast,
   } = useOperations();
 
@@ -50,6 +51,7 @@ export const ProjectsView: React.FC = () => {
   const handleAddPackage = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPackageName.trim()) return;
+    addWorkPackage(newPackageName.trim());
     setPackages((prev) => [
       ...prev,
       {
@@ -59,12 +61,26 @@ export const ProjectsView: React.FC = () => {
         assignedContractor: newPackageContractor.trim() || 'Direct Labour',
       },
     ]);
-    addToast(`Added work package: ${newPackageName.trim()}`, 'success');
+    addToast({
+      type: 'success',
+      title: 'Work Package Created',
+      message: `Added work package: ${newPackageName.trim()}`,
+    });
     setNewPackageName('');
     setShowAddPackageModal(false);
   };
 
-  const currentProject = projects.find((p) => p.id === currentProjectId) || projects[0];
+  const currentProject = projects.find((p) => p.id === currentProjectId) || projects[0] || {
+    id: 'prj-default',
+    name: 'SBB Construction Site',
+    code: 'SBB-01',
+    clientName: 'SBB Constructions',
+    location: 'Bangalore, India',
+    startDate: '2026-01-01',
+    budgetPaise: 3500000000,
+    isActive: true,
+    companyId: 'comp-01',
+  };
 
   // Incurred expenses for this project
   const totalIncurredPaise = expenses.reduce((sum, e) => sum + e.amountPaise, 0);
@@ -73,9 +89,10 @@ export const ProjectsView: React.FC = () => {
     Math.round((totalIncurredPaise / (currentProject.budgetPaise || 1)) * 100)
   );
 
-  const overallCompletionPct = Math.round(
-    packages.reduce((sum, p) => sum + p.pct, 0) / packages.length
-  );
+  const overallCompletionPct =
+    packages.length > 0
+      ? Math.round(packages.reduce((sum, p) => sum + p.pct, 0) / packages.length)
+      : 0;
 
   const handleUpdateProgress = (index: number, newPct: number) => {
     const clamped = Math.max(0, Math.min(100, newPct));
@@ -88,7 +105,11 @@ export const ProjectsView: React.FC = () => {
       };
       return copy;
     });
-    addToast(`Updated ${packages[index].name} progress to ${clamped}%`, 'info');
+    addToast({
+      type: 'info',
+      title: 'Package Progress Updated',
+      message: `Updated ${packages[index].name} progress to ${clamped}%`,
+    });
   };
 
   return (

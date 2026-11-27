@@ -57,7 +57,11 @@ export const FinanceView: React.FC = () => {
   // Metrics
   const totalIncurredPaise = expenses.reduce((sum, e) => sum + e.amountPaise, 0);
   const totalPaidPaise = payments.reduce((sum, p) => sum + p.amountPaise, 0);
-  const totalOutstandingPaise = Math.max(0, totalIncurredPaise - totalPaidPaise);
+  // Outstanding payables across bills
+  const totalOutstandingPaise = expenses.reduce(
+    (sum, e) => sum + Math.max(0, e.amountPaise - (e.paidAmountPaise || 0)),
+    0
+  );
 
   // Site Petty Cash Wallet Metrics (Indian Construction Imprest)
   const cashPaymentsPaise = payments

@@ -575,7 +575,8 @@ export async function drainOutbox(): Promise<{ processed: number; failed: number
       const { action, payload } = mutation;
       switch (action) {
         case 'CHECK_IN':
-        case 'CHECK_OUT': {
+        case 'CHECK_OUT':
+        case 'UPDATE_SESSION': {
           if (Array.isArray(payload)) {
             for (const s of payload) {
               await supabase.from('attendance_sessions').upsert(mapSessionToRow(s));
@@ -594,6 +595,32 @@ export async function drainOutbox(): Promise<{ processed: number; failed: number
         case 'STOCK_OUT': {
           if (payload) {
             await supabase.from('material_consumptions').upsert(mapConsumptionToRow(payload));
+          }
+          break;
+        }
+        case 'UPDATE_MATERIAL': {
+          if (payload) {
+            await supabase.from('materials').upsert(mapMaterialToRow(payload));
+          }
+          break;
+        }
+        case 'CREATE_WORKER':
+        case 'UPDATE_WORKER': {
+          if (payload) {
+            await supabase.from('workers').upsert(mapWorkerToRow(payload));
+          }
+          break;
+        }
+        case 'CREATE_PROJECT':
+        case 'UPDATE_PROJECT': {
+          if (payload) {
+            await supabase.from('projects').upsert(mapProjectToRow(payload));
+          }
+          break;
+        }
+        case 'CREATE_WORK_PACKAGE': {
+          if (payload) {
+            await supabase.from('work_packages').upsert(mapWorkPackageToRow(payload));
           }
           break;
         }

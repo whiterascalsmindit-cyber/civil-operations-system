@@ -33,6 +33,7 @@ import { calculateSessionHours } from './attendance';
 import { applyStockReceipt, applyStockConsumption } from './stock';
 import {
   queueOfflineMutation,
+  getPendingOutboxMutations,
   saveDatabaseSnapshot,
   loadDatabaseSnapshot,
   clearAllLocalData,
@@ -118,17 +119,97 @@ class OperationsStore {
       // 1. Drain pending offline mutations first to prevent overwriting local offline work
       await drainOutbox();
 
+      // Check if any mutations remain pending (e.g. transient network interruption during drain)
+      const pendingMutations = await getPendingOutboxMutations();
+      const pendingIds = new Set<string>();
+      for (const m of pendingMutations) {
+        if (m.status === 'pending' && m.payload?.id) {
+          pendingIds.add(m.payload.id);
+        }
+      }
+
       // 2. Hydrate cloud state
       const cloud = await fetchEntireCloudState();
       if (cloud && cloud.projects && cloud.projects.length > 0) {
         const validProjects = cloud.projects;
         this.projects = validProjects.length > 0 ? validProjects : [...INITIAL_PROJECTS];
-        if (cloud.workers.length > 0) this.workers = cloud.workers.filter((w) => validProjects.some((p) => p.id === w.assignedProjectId));
-        if (cloud.materials.length > 0) this.materials = cloud.materials.filter((m) => validProjects.some((p) => p.id === m.projectId));
-        if (cloud.attendanceSessions.length > 0) this.attendanceSessions = cloud.attendanceSessions;
+
+        // Merge cloud workers while preserving any local worker with pending un-drained mutations
+        if (cloud.workers.length > 0) {
+          const cloudWorkerMap = new Map(cloud.workers.map((w) => [w.id, w]));
+          const mergedWorkers: Worker[] = [];
+          for (const lw of this.workers) {
+            if (pendingIds.has(lw.id) || !cloudWorkerMap.has(lw.id)) {
+              if (validProjects.some((p) => p.id === lw.assignedProjectId)) {
+                mergedWorkers.push(lw);
+              }
+            }
+          }
+          for (const cw of cloud.workers) {
+            if (!pendingIds.has(cw.id) && validProjects.some((p) => p.id === cw.assignedProjectId)) {
+              mergedWorkers.push(cw);
+            }
+          }
+          this.workers = mergedWorkers;
+        }
+
+        // Merge cloud materials while preserving any local material with pending un-drained mutations
+        if (cloud.materials.length > 0) {
+          const cloudMatMap = new Map(cloud.materials.map((m) => [m.id, m]));
+          const mergedMaterials: Material[] = [];
+          for (const lm of this.materials) {
+            if (pendingIds.has(lm.id) || !cloudMatMap.has(lm.id)) {
+              if (validProjects.some((p) => p.id === lm.projectId)) {
+                mergedMaterials.push(lm);
+              }
+            }
+          }
+          for (const cm of cloud.materials) {
+            if (!pendingIds.has(cm.id) && validProjects.some((p) => p.id === cm.projectId)) {
+              mergedMaterials.push(cm);
+            }
+          }
+          this.materials = mergedMaterials;
+        }
+
+        // Merge attendance sessions
+        if (cloud.attendanceSessions.length > 0) {
+          const cloudSessionMap = new Map(cloud.attendanceSessions.map((s) => [s.id, s]));
+          const mergedSessions: AttendanceSession[] = [];
+          for (const ls of this.attendanceSessions) {
+            if (pendingIds.has(ls.id) || !cloudSessionMap.has(ls.id)) {
+              mergedSessions.push(ls);
+            }
+          }
+          for (const cs of cloud.attendanceSessions) {
+            if (!pendingIds.has(cs.id)) {
+              mergedSessions.push(cs);
+            }
+          }
+          this.attendanceSessions = mergedSessions;
+        }
+
+        // Merge expenses
+        if (cloud.expenses.length > 0) {
+          const cloudExpMap = new Map(cloud.expenses.map((e) => [e.id, e]));
+          const mergedExpenses: Expense[] = [];
+          for (const le of this.expenses) {
+            if (pendingIds.has(le.id) || !cloudExpMap.has(le.id)) {
+              if (validProjects.some((p) => p.id === le.projectId)) {
+                mergedExpenses.push(le);
+              }
+            }
+          }
+          for (const ce of cloud.expenses) {
+            if (!pendingIds.has(ce.id) && validProjects.some((p) => p.id === ce.projectId)) {
+              mergedExpenses.push(ce);
+            }
+          }
+          this.expenses = mergedExpenses;
+        }
+
         if (cloud.materialReceipts.length > 0) this.materialReceipts = cloud.materialReceipts;
         if (cloud.materialConsumptions.length > 0) this.materialConsumptions = cloud.materialConsumptions;
-        if (cloud.expenses.length > 0) this.expenses = cloud.expenses.filter((e) => validProjects.some((p) => p.id === e.projectId));
         if (cloud.payments.length > 0) this.payments = cloud.payments.filter((p) => validProjects.some((proj) => proj.id === p.projectId));
         if (cloud.advances.length > 0) this.advances = cloud.advances;
         if (cloud.workPackages.length > 0) this.workPackages = cloud.workPackages;
@@ -221,7 +302,7 @@ class OperationsStore {
       typeof toast === 'string'
         ? { id, type, title: toast }
         : { ...toast, id };
-    this.toasts = [...this.toasts, toastObj];
+    this.toasts = [...this.toasts.slice(-19), toastObj];
 
     // Trigger Sonner for Emil Kowalski micro-interaction physics
     if (typeof window !== 'undefined') {
@@ -287,6 +368,9 @@ class OperationsStore {
     this.materials = [...defaultMaterials, ...this.materials];
 
     this.persist();
+    queueOfflineMutation('CREATE_PROJECT', newProject).catch(console.error);
+    newPackages.forEach((wp) => queueOfflineMutation('CREATE_WORK_PACKAGE', wp).catch(console.error));
+    defaultMaterials.forEach((mat) => queueOfflineMutation('UPDATE_MATERIAL', mat).catch(console.error));
     cloudPushProject(newProject);
     newPackages.forEach(cloudPushWorkPackage);
     defaultMaterials.forEach(cloudPushMaterial);
@@ -322,6 +406,7 @@ class OperationsStore {
     };
     this.workPackages = [...this.workPackages, newWp];
     this.persist();
+    queueOfflineMutation('CREATE_WORK_PACKAGE', newWp).catch(console.error);
     cloudPushWorkPackage(newWp);
     this.notify();
     return newWp;
@@ -369,6 +454,7 @@ class OperationsStore {
     });
 
     this.persist();
+    queueOfflineMutation('CREATE_WORKER', newWorker).catch(console.error);
     cloudPushWorker(newWorker);
     this.notify();
     return newWorker;
@@ -398,6 +484,7 @@ class OperationsStore {
     });
 
     this.persist();
+    queueOfflineMutation('UPDATE_WORKER', this.workers[index]).catch(console.error);
     cloudPushWorker(this.workers[index]);
     this.notify();
     return this.workers[index];
@@ -446,6 +533,7 @@ class OperationsStore {
     });
 
     this.persist();
+    queueOfflineMutation('UPDATE_WORKER', worker).catch(console.error);
     cloudPushWorker(worker);
     this.notify();
   }
@@ -476,6 +564,7 @@ class OperationsStore {
     });
 
     this.persist();
+    queueOfflineMutation('UPDATE_WORKER', worker).catch(console.error);
     cloudPushWorker(worker);
     this.notify();
   }
@@ -521,6 +610,7 @@ class OperationsStore {
     });
 
     this.persist();
+    queueOfflineMutation('UPDATE_MATERIAL', newMaterial).catch(console.error);
     cloudPushMaterial(newMaterial);
     this.notify();
     return newMaterial;
@@ -574,8 +664,8 @@ class OperationsStore {
   }
 
   public getTodaySessions(projectId: string = this.currentProjectId, date: string = this.selectedDate): AttendanceSession[] {
-    // Filter sessions matching worker IDs belonging to this project
-    const projectWorkerIds = new Set(this.getProjectWorkers(projectId).map((w) => w.id));
+    // Filter sessions matching worker IDs belonging to this project (including archived workers on past shifts)
+    const projectWorkerIds = new Set(this.getProjectWorkers(projectId, true).map((w) => w.id));
     return this.attendanceSessions.filter(
       (s) => projectWorkerIds.has(s.workerId) && s.checkInTime.startsWith(date)
     );
@@ -804,6 +894,8 @@ class OperationsStore {
     });
 
     this.persist();
+    queueOfflineMutation('UPDATE_SESSION', session).catch(console.error);
+    cloudPushSession(session);
     this.notify();
     return session;
   }
@@ -869,6 +961,8 @@ class OperationsStore {
     });
 
     queueOfflineMutation('STOCK_IN', fullReceipt).catch(console.error);
+    queueOfflineMutation('UPDATE_MATERIAL', updatedMaterial).catch(console.error);
+    queueOfflineMutation('LOG_EXPENSE', linkedExpense).catch(console.error);
 
     this.addToast({
       type: 'success',
@@ -879,6 +973,7 @@ class OperationsStore {
     this.persist();
     cloudPushReceipt(fullReceipt);
     cloudPushMaterial(updatedMaterial);
+    cloudPushExpense(linkedExpense);
     this.notify();
     return fullReceipt;
   }
@@ -925,6 +1020,7 @@ class OperationsStore {
     });
 
     queueOfflineMutation('STOCK_OUT', fullConsumption).catch(console.error);
+    queueOfflineMutation('UPDATE_MATERIAL', updatedMaterial).catch(console.error);
 
     this.addToast({
       type: 'info',
@@ -1027,7 +1123,10 @@ class OperationsStore {
     cloudPushPayment(payment);
     if (payment.expenseId) {
       const exp = this.expenses.find((e) => e.id === payment.expenseId);
-      if (exp) cloudPushExpense(exp);
+      if (exp) {
+        queueOfflineMutation('LOG_EXPENSE', exp).catch(console.error);
+        cloudPushExpense(exp);
+      }
     }
     this.notify();
     return payment;
