@@ -1,0 +1,594 @@
+/**
+ * CivilOS Reactive Data Store & State Engine
+ * 
+ * Provides reactive in-memory state with synchronous read/writes and
+ * asynchronous IndexedDB persistence & outbox sync.
+ */
+
+import {
+  Project,
+  Worker,
+  Material,
+  AttendanceSession,
+  StockLedgerEntry,
+  MaterialReceipt,
+  MaterialConsumption,
+  Expense,
+  Payment,
+  WorkerAdvance,
+  ActivityLog,
+} from '../types';
+import {
+  INITIAL_PROJECTS,
+  INITIAL_WORKERS,
+  INITIAL_MATERIALS,
+  INITIAL_EXPENSES,
+  INITIAL_PAYMENTS,
+  INITIAL_WORK_PACKAGES,
+  INITIAL_ACTIVITY_LOGS,
+} from './mockData';
+import { calculateSessionHours } from './attendance';
+import { applyStockReceipt, applyStockConsumption } from './stock';
+import { queueOfflineMutation } from './db';
+
+type Listener = () => void;
+
+class OperationsStore {
+  private listeners: Set<Listener> = new Set();
+
+  public projects: Project[] = [...INITIAL_PROJECTS];
+  public currentProjectId: string = INITIAL_PROJECTS[0].id;
+  public workPackages = [...INITIAL_WORK_PACKAGES];
+  public workers: Worker[] = [...INITIAL_WORKERS];
+  public attendanceSessions: AttendanceSession[] = [];
+  public materials: Material[] = [...INITIAL_MATERIALS];
+  public materialReceipts: MaterialReceipt[] = [];
+  public materialConsumptions: MaterialConsumption[] = [];
+  public stockLedger: StockLedgerEntry[] = [];
+  public expenses: Expense[] = [...INITIAL_EXPENSES];
+  public payments: Payment[] = [...INITIAL_PAYMENTS];
+  public advances: WorkerAdvance[] = [];
+  public activityLogs: ActivityLog[] = [...INITIAL_ACTIVITY_LOGS];
+  public selectedDate: string = new Date().toISOString().split('T')[0];
+  public isOnline: boolean = navigator.onLine;
+
+  constructor() {
+    // Listen for network connectivity changes
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', () => {
+        this.isOnline = true;
+        this.notify();
+      });
+      window.addEventListener('offline', () => {
+        this.isOnline = false;
+        this.notify();
+      });
+    }
+  }
+
+  public subscribe(listener: Listener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  private notify() {
+    this.listeners.forEach((listener) => listener());
+  }
+
+  public setCurrentProject(projectId: string) {
+    this.currentProjectId = projectId;
+    this.notify();
+  }
+
+  public setSelectedDate(date: string) {
+    this.selectedDate = date;
+    this.notify();
+  }
+
+  public getCurrentProject(): Project | undefined {
+    return this.projects.find((p) => p.id === this.currentProjectId);
+  }
+
+  public getProjectWorkers(projectId: string = this.currentProjectId): Worker[] {
+    return this.workers.filter((w) => w.assignedProjectId === projectId && w.isActive);
+  }
+
+  public getProjectMaterials(projectId: string = this.currentProjectId): Material[] {
+    return this.materials.filter((m) => m.projectId === projectId && m.isActive);
+  }
+
+  public getTodaySessions(projectId: string = this.currentProjectId, date: string = this.selectedDate): AttendanceSession[] {
+    // Filter sessions matching worker IDs belonging to this project
+    const projectWorkerIds = new Set(this.getProjectWorkers(projectId).map((w) => w.id));
+    return this.attendanceSessions.filter(
+      (s) => projectWorkerIds.has(s.workerId) && s.checkInTime.startsWith(date)
+    );
+  }
+
+  /**
+   * Check in workers (Morning Attendance)
+   */
+  public checkInWorkers(
+    workerIds: string[],
+    checkInTimeISO: string = new Date().toISOString(),
+    supervisorName: string = 'Site Supervisor'
+  ): void {
+    const today = checkInTimeISO.split('T')[0];
+    const newSessions: AttendanceSession[] = [];
+
+    for (const workerId of workerIds) {
+      // Check if already checked in and not checked out
+      const existingActive = this.attendanceSessions.find(
+        (s) => s.workerId === workerId && s.status === 'checked_in' && s.checkInTime.startsWith(today)
+      );
+
+      if (existingActive) continue; // Already on site
+
+      const session: AttendanceSession = {
+        id: `ATT-${Date.now()}-${workerId}`,
+        attendanceDayId: `DAY-${today}`,
+        workerId,
+        checkInTime: checkInTimeISO,
+        breakMinutes: 0,
+        regularHours: 0,
+        overtimeHours: 0,
+        totalHours: 0,
+        earnedWagePaise: 0,
+        status: 'checked_in',
+      };
+
+      this.attendanceSessions.push(session);
+      newSessions.push(session);
+    }
+
+    // Log Activity
+    this.activityLogs.unshift({
+      id: `LOG-${Date.now()}`,
+      projectId: this.currentProjectId,
+      action: 'ATTENDANCE_CHECK_IN',
+      entityType: 'attendance',
+      entityId: `bulk-${workerIds.length}`,
+      details: `Checked in ${workerIds.length} worker(s) at ${checkInTimeISO.substring(11, 16)}`,
+      userName: supervisorName,
+      createdAt: new Date().toISOString(),
+    });
+
+    // Queue in Dexie offline outbox
+    queueOfflineMutation('CHECK_IN', { workerIds, checkInTimeISO, supervisorName }).catch(console.error);
+
+    this.notify();
+  }
+
+  /**
+   * Check out workers (Afternoon / Evening Checkout)
+   */
+  public checkOutWorkers(
+    workerIds: string[],
+    checkOutTimeISO: string = new Date().toISOString(),
+    breakMinutes: number = 0,
+    supervisorName: string = 'Site Supervisor'
+  ): void {
+    const workerMap = new Map(this.workers.map((w) => [w.id, w]));
+
+    for (const workerId of workerIds) {
+      const activeSession = this.attendanceSessions.find(
+        (s) => s.workerId === workerId && s.status === 'checked_in'
+      );
+
+      if (!activeSession) continue;
+
+      const worker = workerMap.get(workerId);
+      if (!worker) continue;
+
+      const breakdown = calculateSessionHours(
+        activeSession.checkInTime,
+        checkOutTimeISO,
+        breakMinutes,
+        worker
+      );
+
+      activeSession.checkOutTime = checkOutTimeISO;
+      activeSession.breakMinutes = breakMinutes;
+      activeSession.regularHours = breakdown.regularHours;
+      activeSession.overtimeHours = breakdown.overtimeHours;
+      activeSession.totalHours = breakdown.netHours;
+      activeSession.earnedWagePaise = breakdown.earnedWagePaise;
+      activeSession.status = 'checked_out';
+    }
+
+    this.activityLogs.unshift({
+      id: `LOG-${Date.now()}`,
+      projectId: this.currentProjectId,
+      action: 'ATTENDANCE_CHECK_OUT',
+      entityType: 'attendance',
+      entityId: `bulk-checkout-${workerIds.length}`,
+      details: `Checked out ${workerIds.length} worker(s) at ${checkOutTimeISO.substring(11, 16)}`,
+      userName: supervisorName,
+      createdAt: new Date().toISOString(),
+    });
+
+    queueOfflineMutation('CHECK_OUT', { workerIds, checkOutTimeISO, breakMinutes, supervisorName }).catch(console.error);
+
+    this.notify();
+  }
+
+  /**
+   * Record Material Receipt (Goods Receipt Note)
+   */
+  public recordMaterialReceipt(receipt: Omit<MaterialReceipt, 'id' | 'receiptNumber'>): MaterialReceipt {
+    const material = this.materials.find((m) => m.id === receipt.materialId);
+    if (!material) throw new Error('Material not found');
+
+    const receiptNumber = `GRN-${Date.now().toString().slice(-6)}`;
+    const fullReceipt: MaterialReceipt = {
+      ...receipt,
+      id: `REC-${Date.now()}`,
+      receiptNumber,
+    };
+
+    // Apply stock increase & update average price
+    const { updatedMaterial, ledgerEntry } = applyStockReceipt(
+      material,
+      receipt.quantity,
+      receipt.unitPricePaise,
+      fullReceipt.id,
+      receipt.receivedBy,
+      receipt.receiptDate
+    );
+
+    // Update material in store
+    const matIndex = this.materials.findIndex((m) => m.id === material.id);
+    this.materials[matIndex] = updatedMaterial;
+
+    // Add to receipts & stock ledger
+    this.materialReceipts.unshift(fullReceipt);
+    this.stockLedger.unshift(ledgerEntry);
+
+    // Automatically create a linked expense to prevent double counting
+    const linkedExpense: Expense = {
+      id: `EXP-MAT-${fullReceipt.id}`,
+      projectId: receipt.projectId,
+      category: 'Materials',
+      supplierName: receipt.supplierName,
+      materialReceiptId: fullReceipt.id,
+      description: `Material Receipt ${receiptNumber}: ${receipt.quantity} ${receipt.uom} ${receipt.materialName}`,
+      amountPaise: receipt.totalAmountPaise,
+      expenseDate: receipt.receiptDate,
+      paymentStatus: 'unpaid',
+      paidAmountPaise: 0,
+      recordedBy: receipt.receivedBy,
+    };
+    this.expenses.unshift(linkedExpense);
+
+    // Log Activity
+    this.activityLogs.unshift({
+      id: `LOG-${Date.now()}`,
+      projectId: receipt.projectId,
+      action: 'MATERIAL_RECEIPT',
+      entityType: 'material',
+      entityId: fullReceipt.id,
+      details: `Received ${receipt.quantity} ${receipt.uom} ${receipt.materialName} from ${receipt.supplierName} (GRN ${receiptNumber})`,
+      userName: receipt.receivedBy,
+      createdAt: new Date().toISOString(),
+    });
+
+    queueOfflineMutation('STOCK_IN', fullReceipt).catch(console.error);
+
+    this.notify();
+    return fullReceipt;
+  }
+
+  /**
+   * Record Material Consumption
+   */
+  public recordMaterialConsumption(
+    consumption: Omit<MaterialConsumption, 'id'>
+  ): MaterialConsumption {
+    const material = this.materials.find((m) => m.id === consumption.materialId);
+    if (!material) throw new Error('Material not found');
+
+    const fullConsumption: MaterialConsumption = {
+      ...consumption,
+      id: `CON-${Date.now()}`,
+    };
+
+    // Apply stock decrease (throws InsufficientStockError if quantity > currentStock)
+    const { updatedMaterial, ledgerEntry } = applyStockConsumption(
+      material,
+      consumption.quantity,
+      consumption.workPackageName || 'Site Works',
+      consumption.recordedBy,
+      consumption.consumptionDate
+    );
+
+    const matIndex = this.materials.findIndex((m) => m.id === material.id);
+    this.materials[matIndex] = updatedMaterial;
+
+    this.materialConsumptions.unshift(fullConsumption);
+    this.stockLedger.unshift(ledgerEntry);
+
+    // Log Activity
+    this.activityLogs.unshift({
+      id: `LOG-${Date.now()}`,
+      projectId: consumption.projectId,
+      action: 'MATERIAL_CONSUMPTION',
+      entityType: 'material',
+      entityId: fullConsumption.id,
+      details: `Consumed ${consumption.quantity} ${consumption.uom} ${consumption.materialName} for ${consumption.workPackageName || 'Works'}`,
+      userName: consumption.recordedBy,
+      createdAt: new Date().toISOString(),
+    });
+
+    queueOfflineMutation('STOCK_OUT', fullConsumption).catch(console.error);
+
+    this.notify();
+    return fullConsumption;
+  }
+
+  /**
+   * Record Project Expense
+   */
+  public recordExpense(expenseData: Omit<Expense, 'id' | 'paidAmountPaise'>): Expense {
+    const expense: Expense = {
+      ...expenseData,
+      id: `EXP-${Date.now()}`,
+      paidAmountPaise: 0,
+    };
+    this.expenses.unshift(expense);
+
+    this.activityLogs.unshift({
+      id: `LOG-${Date.now()}`,
+      projectId: expense.projectId,
+      action: 'EXPENSE_RECORDED',
+      entityType: 'expense',
+      entityId: expense.id,
+      details: `${expense.category}: ${expense.description}`,
+      userName: expense.recordedBy,
+      createdAt: new Date().toISOString(),
+    });
+
+    queueOfflineMutation('LOG_EXPENSE', expense).catch(console.error);
+    this.notify();
+    return expense;
+  }
+
+  /**
+   * Record Supplier / Subcontractor Payment
+   */
+  public recordPayment(paymentData: Omit<Payment, 'id'>): Payment {
+    const payment: Payment = {
+      ...paymentData,
+      id: `PAY-${Date.now()}`,
+    };
+    this.payments.unshift(payment);
+
+    // If linked to an expense, update its paidAmountPaise & status
+    if (payment.expenseId) {
+      const exp = this.expenses.find((e) => e.id === payment.expenseId);
+      if (exp) {
+        exp.paidAmountPaise += payment.amountPaise;
+        if (exp.paidAmountPaise >= exp.amountPaise) {
+          exp.paymentStatus = 'paid';
+        } else {
+          exp.paymentStatus = 'partially_paid';
+        }
+      }
+    }
+
+    this.activityLogs.unshift({
+      id: `LOG-${Date.now()}`,
+      projectId: payment.projectId,
+      action: 'PAYMENT_DISBURSED',
+      entityType: 'payment',
+      entityId: payment.id,
+      details: `Paid ${payment.supplierName || 'Payee'} via ${payment.paymentMode.toUpperCase()}`,
+      userName: payment.disbursedBy,
+      createdAt: new Date().toISOString(),
+    });
+
+    queueOfflineMutation('MAKE_PAYMENT', payment).catch(console.error);
+    this.notify();
+    return payment;
+  }
+
+  /**
+   * Worker Advance
+   */
+  public recordWorkerAdvance(advanceData: Omit<WorkerAdvance, 'id' | 'settledAmountPaise' | 'isFullySettled' | 'createdAt'>): WorkerAdvance {
+    const advance: WorkerAdvance = {
+      ...advanceData,
+      id: `ADV-${Date.now()}`,
+      settledAmountPaise: 0,
+      isFullySettled: false,
+      createdAt: new Date().toISOString(),
+    };
+    this.advances.unshift(advance);
+    this.notify();
+    return advance;
+  }
+
+  /**
+   * THE EXACT 84-HOUR LABOUR SCENARIO RUNNER
+   * Required by Specification:
+   * 10 workers arrive at 08:00 AM.
+   * 6 workers check out at 02:00 PM (6 hours each = 36 hours).
+   * 4 workers check out at 08:00 PM (12 hours each = 48 hours).
+   * Total Site Labour Hours = 84 Hours!
+   */
+  public runExact84HourScenario(date: string = this.selectedDate): {
+    totalHours: number;
+    earlyDeparturesHours: number;
+    overtimeWorkersHours: number;
+    totalWagesPaise: number;
+  } {
+    // Clear today's existing sessions to test cleanly
+    this.attendanceSessions = this.attendanceSessions.filter(
+      (s) => !s.checkInTime.startsWith(date)
+    );
+
+    const workers = this.getProjectWorkers(this.currentProjectId);
+    if (workers.length < 10) {
+      throw new Error('Need at least 10 workers to execute 84-hour scenario');
+    }
+
+    const first6Workers = workers.slice(0, 6);
+    const last4Workers = workers.slice(6, 10);
+
+    const checkInTimeISO = `${date}T08:00:00.000Z`;
+    const checkOutEarlyISO = `${date}T14:00:00.000Z`; // 6 hours
+    const checkOutLateISO = `${date}T20:00:00.000Z`;  // 12 hours
+
+    let totalHours = 0;
+    let earlyDeparturesHours = 0;
+    let overtimeWorkersHours = 0;
+    let totalWagesPaise = 0;
+
+    // 1. Process 6 early workers (08:00 to 14:00 = 6 hours each)
+    for (const w of first6Workers) {
+      const breakdown = calculateSessionHours(checkInTimeISO, checkOutEarlyISO, 0, w);
+      this.attendanceSessions.push({
+        id: `ATT-84-${date}-${w.id}`,
+        attendanceDayId: `DAY-${date}`,
+        workerId: w.id,
+        checkInTime: checkInTimeISO,
+        checkOutTime: checkOutEarlyISO,
+        breakMinutes: 0,
+        regularHours: breakdown.regularHours,
+        overtimeHours: breakdown.overtimeHours,
+        totalHours: breakdown.netHours,
+        earnedWagePaise: breakdown.earnedWagePaise,
+        status: 'checked_out',
+      });
+      totalHours += breakdown.netHours;
+      earlyDeparturesHours += breakdown.netHours;
+      totalWagesPaise += breakdown.earnedWagePaise;
+    }
+
+    // 2. Process 4 overtime workers (08:00 to 20:00 = 12 hours each)
+    for (const w of last4Workers) {
+      const breakdown = calculateSessionHours(checkInTimeISO, checkOutLateISO, 0, w);
+      this.attendanceSessions.push({
+        id: `ATT-84-${date}-${w.id}`,
+        attendanceDayId: `DAY-${date}`,
+        workerId: w.id,
+        checkInTime: checkInTimeISO,
+        checkOutTime: checkOutLateISO,
+        breakMinutes: 0,
+        regularHours: breakdown.regularHours,
+        overtimeHours: breakdown.overtimeHours,
+        totalHours: breakdown.netHours,
+        earnedWagePaise: breakdown.earnedWagePaise,
+        status: 'checked_out',
+      });
+      totalHours += breakdown.netHours;
+      overtimeWorkersHours += breakdown.netHours;
+      totalWagesPaise += breakdown.earnedWagePaise;
+    }
+
+    this.activityLogs.unshift({
+      id: `LOG-84-${Date.now()}`,
+      projectId: this.currentProjectId,
+      action: 'SCENARIO_84_HOURS_COMPLETED',
+      entityType: 'attendance',
+      entityId: `scenario-84h`,
+      details: `Completed 84-Hour Labour Attendance Scenario: 6 workers worked 6h (36h), 4 workers worked 12h (48h). Total = 84h.`,
+      userName: 'QA Verification Engine',
+      createdAt: new Date().toISOString(),
+    });
+
+    this.notify();
+
+    return {
+      totalHours,
+      earlyDeparturesHours,
+      overtimeWorkersHours,
+      totalWagesPaise,
+    };
+  }
+
+  /**
+   * THE EXACT 100 - 35 = 65 CEMENT INVENTORY TEST
+   * Required by Specification:
+   * Opening Stock = 0
+   * Receive 100 cement bags from supplier.
+   * Consume 35 bags for RCC Slab.
+   * Remaining Stock = 65 bags.
+   * Verify stock ledger reconciles.
+   */
+  public runExactCementStockTest(): {
+    openingStock: number;
+    receivedQty: number;
+    consumedQty: number;
+    closingStock: number;
+    ledgerEntriesCount: number;
+  } {
+    const cement = this.materials.find((m) => m.name.includes('Cement'));
+    if (!cement) throw new Error('Cement material not found');
+
+    const openingStock = 0;
+    cement.currentStock = openingStock;
+
+    // 1. Receive 100 bags
+    this.recordMaterialReceipt({
+      projectId: cement.projectId,
+      supplierId: 'sup-ultratech',
+      supplierName: 'UltraTech Cement Depot',
+      materialId: cement.id,
+      materialName: cement.name,
+      quantity: 100,
+      uom: cement.uom,
+      unitPricePaise: 38500, // ₹ 385/bag
+      totalAmountPaise: 38500 * 100, // ₹ 38,500
+      receiptDate: this.selectedDate,
+      invoiceNumber: 'INV-UTC-8921',
+      receivedBy: 'Site Engineer',
+      notes: 'Delivered via 10-wheeler truck',
+    });
+
+    // 2. Consume 35 bags
+    this.recordMaterialConsumption({
+      projectId: cement.projectId,
+      materialId: cement.id,
+      materialName: cement.name,
+      workPackageId: 'wp-01',
+      workPackageName: 'RCC Superstructure & Columns',
+      quantity: 35,
+      uom: cement.uom,
+      consumptionDate: this.selectedDate,
+      recordedBy: 'Site Supervisor',
+      purposeNotes: 'Columns Grid B1-B4 Concreting',
+    });
+
+    const updatedCement = this.materials.find((m) => m.id === cement.id)!;
+    const closingStock = updatedCement.currentStock;
+    const materialLedger = this.stockLedger.filter((l) => l.materialId === cement.id);
+
+    return {
+      openingStock,
+      receivedQty: 100,
+      consumedQty: 35,
+      closingStock,
+      ledgerEntriesCount: materialLedger.length,
+    };
+  }
+
+  /**
+   * Reset store to initial seed state
+   */
+  public resetToDefaults(): void {
+    this.projects = JSON.parse(JSON.stringify(INITIAL_PROJECTS));
+    this.currentProjectId = INITIAL_PROJECTS[0].id;
+    this.workers = JSON.parse(JSON.stringify(INITIAL_WORKERS));
+    this.materials = JSON.parse(JSON.stringify(INITIAL_MATERIALS));
+    this.expenses = JSON.parse(JSON.stringify(INITIAL_EXPENSES));
+    this.payments = JSON.parse(JSON.stringify(INITIAL_PAYMENTS));
+    this.attendanceSessions = [];
+    this.materialReceipts = [];
+    this.materialConsumptions = [];
+    this.stockLedger = [];
+    this.activityLogs = JSON.parse(JSON.stringify(INITIAL_ACTIVITY_LOGS));
+    this.notify();
+  }
+}
+
+export const store = new OperationsStore();
