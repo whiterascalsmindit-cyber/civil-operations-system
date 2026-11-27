@@ -76,8 +76,8 @@ export const Modal: React.FC<ModalProps> = ({
             className={`relative bg-white rounded-t-3xl sm:rounded-2xl border-t sm:border border-neutral-border shadow-lift w-full ${maxWClasses[maxWidth]} max-h-[92dvh] sm:max-h-[85vh] flex flex-col overflow-hidden z-10 pb-[env(safe-area-inset-bottom,12px)] sm:pb-0`}
           >
             {/* Mobile Grab Pill / Pull Indicator */}
-            <div className="sm:hidden pt-2.5 pb-1 flex justify-center flex-shrink-0 cursor-grab">
-              <div className="w-10 h-1.25 bg-neutral-300 rounded-full" />
+            <div className="sm:hidden pt-3 pb-1 flex justify-center flex-shrink-0 cursor-grab">
+              <div className="w-12 h-1 bg-neutral-muted/40 rounded-full" />
             </div>
 
             {/* Header */}
