@@ -109,4 +109,117 @@ describe('Labour Management & Attendance Engine', () => {
     expect(earlySessions.length).toBe(6);
     expect(lateSessions.length).toBe(4);
   });
+
+  it('6. Rejects duplicate worker phone registration', () => {
+    const existing = store.workers[0];
+    expect(() => {
+      store.addWorker({
+        assignedProjectId: existing.assignedProjectId,
+        workerCode: 'WRK-DUP',
+        fullName: 'Duplicate Number Candidate',
+        phone: existing.phone,
+        categoryId: existing.categoryId,
+        categoryName: existing.categoryName,
+        dailyWagePaise: 80000,
+        standardHoursPerDay: 8,
+        overtimeMultiplier: 1.0,
+        isActive: true,
+        dateOfJoining: '2026-11-27',
+      });
+    }).toThrow(/already exists/i);
+  });
+
+  it('7. Deactivates worker while strictly preserving historical attendance sessions', () => {
+    // Run scenario first to create history
+    store.runExact84HourScenario('2026-11-27');
+    const targetWorker = store.workers[0];
+    const historicalSessionsBefore = store.attendanceSessions.filter(
+      (s) => s.workerId === targetWorker.id
+    );
+    expect(historicalSessionsBefore.length).toBeGreaterThan(0);
+
+    // Deactivate worker
+    store.deactivateWorker(targetWorker.id, 'Moved to Hyderabad commercial site');
+
+    // Worker should now be inactive
+    const updatedWorker = store.workers.find((w) => w.id === targetWorker.id);
+    expect(updatedWorker?.isActive).toBe(false);
+    expect(updatedWorker?.deactivationReason).toBe('Moved to Hyderabad commercial site');
+    expect(updatedWorker?.deactivatedAt).toBeDefined();
+
+    // Active roster should no longer include this worker
+    const activeWorkers = store.getProjectWorkers(targetWorker.assignedProjectId, false);
+    expect(activeWorkers.some((w) => w.id === targetWorker.id)).toBe(false);
+
+    // Historical attendance sessions must remain 100% intact
+    const historicalSessionsAfter = store.attendanceSessions.filter(
+      (s) => s.workerId === targetWorker.id
+    );
+    expect(historicalSessionsAfter.length).toBe(historicalSessionsBefore.length);
+  });
+
+  it('8. Reactivates worker and restores them to active roster', () => {
+    const targetWorker = store.workers[0];
+    store.deactivateWorker(targetWorker.id, 'Seasonal break');
+    expect(store.getProjectWorkers(targetWorker.assignedProjectId, false).some(w => w.id === targetWorker.id)).toBe(false);
+
+    // Reactivate
+    store.reactivateWorker(targetWorker.id);
+    const updated = store.workers.find(w => w.id === targetWorker.id);
+    expect(updated?.isActive).toBe(true);
+    expect(updated?.deactivatedAt).toBeUndefined();
+    expect(store.getProjectWorkers(targetWorker.assignedProjectId, false).some(w => w.id === targetWorker.id)).toBe(true);
+  });
+
+  it('9. Idempotent check-in skips already checked-in workers', () => {
+    const targetWorker = store.workers[0];
+    const initialResult = store.checkInWorkers([targetWorker.id], '2026-11-27T08:00:00.000Z');
+    expect(initialResult.checkedInCount).toBe(1);
+
+    // Second check-in on the same worker should be cleanly skipped
+    const secondResult = store.checkInWorkers([targetWorker.id], '2026-11-27T08:30:00.000Z');
+    expect(secondResult.checkedInCount).toBe(0);
+    expect(secondResult.skippedCount).toBe(1);
+
+    // Worker should still only have 1 active session
+    const sessions = store.attendanceSessions.filter(
+      (s) => s.workerId === targetWorker.id && s.checkInTime.startsWith('2026-11-27')
+    );
+    expect(sessions.length).toBe(1);
+    expect(sessions[0].checkInTime).toBe('2026-11-27T08:00:00.000Z');
+  });
+
+  it('10. Shift correction establishes immutable audit trail and recalculates wage', () => {
+    const targetWorker = store.workers[0];
+    const baseWage = targetWorker.dailyWagePaise;
+    store.checkInWorkers([targetWorker.id], '2026-11-27T08:00:00.000Z');
+    store.checkOutWorkers([targetWorker.id], '2026-11-27T16:00:00.000Z', 0); // 8h standard
+
+    const session = store.attendanceSessions.find(
+      (s) => s.workerId === targetWorker.id && s.checkInTime.startsWith('2026-11-27')
+    )!;
+    expect(session).toBeDefined();
+    expect(session.totalHours).toBe(8.0);
+    expect(session.earnedWagePaise).toBe(baseWage);
+
+    // Correct to 12 hours (until 20:00) with overtime
+    store.correctAttendanceSession(session.id, {
+      checkInTime: '2026-11-27T08:00:00.000Z',
+      checkOutTime: '2026-11-27T20:00:00.000Z',
+      breakMinutes: 0,
+      reason: 'Supervisor omitted evening slab pouring overtime',
+      supervisorName: 'K. S. Rao',
+    });
+
+    const corrected = store.attendanceSessions.find((s) => s.id === session.id)!;
+    expect(corrected.isCorrected).toBe(true);
+    expect(corrected.correctedBy).toBe('K. S. Rao');
+    expect(corrected.correctionReason).toBe('Supervisor omitted evening slab pouring overtime');
+    expect(corrected.originalCheckOutTime).toBe('2026-11-27T16:00:00.000Z');
+    expect(corrected.totalHours).toBe(12.0);
+    expect(corrected.overtimeHours).toBe(4.0);
+    // Base 8h + OT 4h (1.5x of 8h standard = 142500 paise for ₹950 rate)
+    const expectedOtWage = Math.round((baseWage / targetWorker.standardHoursPerDay) * 4);
+    expect(corrected.earnedWagePaise).toBe(baseWage + expectedOtWage);
+  });
 });

@@ -4,37 +4,53 @@ import {
   UserCheck,
   UserX,
   Clock,
-  Search,
   Banknote,
-  PlayCircle,
   Plus,
   LayoutGrid,
   List,
   Phone,
   FileText,
   Printer,
+  Pencil,
+  UserMinus,
+  RotateCw,
+  AlertCircle,
+  ShieldAlert,
+  CheckCircle2,
+  Edit3,
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
 import { StatusPill } from '../../components/shared/StatusPill';
 import { CurrencyDisplay } from '../../components/shared/CurrencyDisplay';
-import { Worker } from '../../types';
+import { SearchInput } from '../../components/ui/SearchInput';
+import { Select } from '../../components/ui/Select';
+import { Modal } from '../../components/ui/Modal';
+import { ConfirmationModal } from '../../components/ui/ConfirmationModal';
+import { EmptyState } from '../../components/shared/EmptyState';
+import { formatDateIN } from '../../lib/dateFormat';
+import { Worker, AttendanceSession } from '../../types';
 
 export const LabourView: React.FC = () => {
   const {
     workers,
+    allProjectWorkers,
     sessions,
     advances,
     selectedDate,
-    currentProject,
     currentProjectId,
     checkInWorkers,
     checkOutWorkers,
     recordWorkerAdvance,
     addWorker,
-    runExact84HourScenario,
+    updateWorker,
+    deactivateWorker,
+    reactivateWorker,
+    correctAttendanceSession,
+    addToast,
   } = useOperations();
 
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+  const [rosterTab, setRosterTab] = useState<'active' | 'inactive' | 'all'>('active');
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [selectedWorkerIds, setSelectedWorkerIds] = useState<string[]>([]);
@@ -42,12 +58,34 @@ export const LabourView: React.FC = () => {
   const [checkinTimeInput, setCheckinTimeInput] = useState('08:00');
   const [breakMinutesInput, setBreakMinutesInput] = useState('0');
 
+  // Deactivation confirmation modal state
+  const [deactivateModalWorker, setDeactivateModalWorker] = useState<Worker | null>(null);
+  const [deactivationReason, setDeactivationReason] = useState('Left site / seasonal turnover');
+
+  // Attendance correction modal state
+  const [showCorrectionModal, setShowCorrectionModal] = useState(false);
+  const [sessionToCorrect, setSessionToCorrect] = useState<AttendanceSession | null>(null);
+  const [workerToCorrect, setWorkerToCorrect] = useState<Worker | null>(null);
+  const [correctCheckInTime, setCorrectCheckInTime] = useState('08:00');
+  const [correctCheckOutTime, setCorrectCheckOutTime] = useState('17:00');
+  const [correctBreakMinutes, setCorrectBreakMinutes] = useState('0');
+  const [correctionReasonText, setCorrectionReasonText] = useState('');
+
   // Modals state
   const [showAddWorkerModal, setShowAddWorkerModal] = useState(false);
+  const [addWorkerError, setAddWorkerError] = useState<string | null>(null);
+  const [showEditWorkerModal, setShowEditWorkerModal] = useState(false);
+  const [selectedWorkerForEdit, setSelectedWorkerForEdit] = useState<Worker | null>(null);
+  const [editWorkerName, setEditWorkerName] = useState('');
+  const [editWorkerPhone, setEditWorkerPhone] = useState('');
+  const [editWorkerTrade, setEditWorkerTrade] = useState('Mason');
+  const [editWorkerWageRupees, setEditWorkerWageRupees] = useState('850');
+  const [editWorkerStdHours, setEditWorkerStdHours] = useState('8');
+
   const [showAdvanceModal, setShowAdvanceModal] = useState(false);
   const [selectedWorkerForAdvance, setSelectedWorkerForAdvance] = useState<Worker | null>(null);
   const [advanceAmountRupees, setAdvanceAmountRupees] = useState('500');
-  const [advanceReason, setAdvanceReason] = useState('Weekly food allowance (Kharcha)');
+  const [advanceReason, setAdvanceReason] = useState('Weekly food allowance / living advance');
   const [showWorkerSlipModal, setShowWorkerSlipModal] = useState(false);
   const [selectedWorkerForSlip, setSelectedWorkerForSlip] = useState<Worker | null>(null);
 
@@ -58,14 +96,22 @@ export const LabourView: React.FC = () => {
   const [newWorkerWageRupees, setNewWorkerWageRupees] = useState('850');
   const [newWorkerStdHours, setNewWorkerStdHours] = useState('8');
 
-  // Categories list
-  const categories = ['ALL', ...Array.from(new Set(workers.map((w) => w.categoryName)))];
+  // Pool according to roster tab
+  const rosterPool =
+    rosterTab === 'active'
+      ? workers
+      : rosterTab === 'inactive'
+      ? allProjectWorkers.filter((w) => !w.isActive)
+      : allProjectWorkers;
+
+  // Categories list based on all project workers
+  const categories = ['ALL', ...Array.from(new Set(allProjectWorkers.map((w) => w.categoryName)))];
 
   // Map worker to today's active session
   const sessionMap = new Map(sessions.map((s) => [s.workerId, s]));
 
   // Filtering
-  const filteredWorkers = workers.filter((w) => {
+  const filteredWorkers = rosterPool.filter((w) => {
     const matchesSearch =
       w.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       w.workerCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -74,12 +120,22 @@ export const LabourView: React.FC = () => {
     return matchesSearch && matchesCategory;
   });
 
-  // Today's stats
-  const totalRegistered = workers.length;
+  // Headcounts
+  const totalActiveRegistered = workers.length;
+  const totalInactiveCount = allProjectWorkers.filter((w) => !w.isActive).length;
   const onSiteCount = sessions.filter((s) => s.status === 'checked_in').length;
   const checkedOutCount = sessions.filter((s) => s.status === 'checked_out').length;
   const totalHoursToday = sessions.reduce((sum, s) => sum + s.totalHours, 0);
   const totalWageLiabilityToday = sessions.reduce((sum, s) => sum + s.earnedWagePaise, 0);
+
+  // Selected Workers Evaluation
+  const selectedWorkers = filteredWorkers.filter((w) => selectedWorkerIds.includes(w.id));
+  const canCheckInSelected = selectedWorkers.filter((w) => w.isActive && !sessionMap.has(w.id));
+  const canCheckOutSelected = selectedWorkers.filter(
+    (w) => sessionMap.get(w.id)?.status === 'checked_in'
+  );
+  const canCheckInCount = canCheckInSelected.length;
+  const canCheckOutCount = canCheckOutSelected.length;
 
   // Selection handlers
   const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -96,65 +152,189 @@ export const LabourView: React.FC = () => {
     );
   };
 
-  // Bulk Actions
-  const handleMarkAllPresent = () => {
+  // Check-In
+  const handlePerformCheckIn = (targetWorkerIds: string[]) => {
+    if (targetWorkerIds.length === 0) return;
     const checkInISO = `${selectedDate}T${checkinTimeInput}:00.000Z`;
-    const targetIds =
-      selectedWorkerIds.length > 0 ? selectedWorkerIds : workers.map((w) => w.id);
-    checkInWorkers(targetIds, checkInISO);
+    checkInWorkers(targetWorkerIds, checkInISO, 'Site Supervisor');
     setSelectedWorkerIds([]);
+    addToast({
+      type: 'success',
+      title: 'Check-In Confirmed',
+      message: `Successfully checked in ${targetWorkerIds.length} worker(s).`,
+    });
   };
 
+  // Bulk Check-In
+  const handleMarkAllPresent = () => {
+    const eligibleIds =
+      selectedWorkerIds.length > 0
+        ? canCheckInSelected.map((w) => w.id)
+        : workers.filter((w) => !sessionMap.has(w.id)).map((w) => w.id);
+
+    if (eligibleIds.length === 0) {
+      addToast({
+        type: 'info',
+        title: 'No Workers to Check In',
+        message: 'All selected workers are already checked in or have finished their shifts today.',
+      });
+      return;
+    }
+    handlePerformCheckIn(eligibleIds);
+  };
+
+  // Bulk Check-Out
   const handleCheckOutSelected = () => {
-    if (selectedWorkerIds.length === 0) {
-      alert('Please select workers to check out');
+    if (canCheckOutCount === 0) {
+      addToast({
+        type: 'warning',
+        title: 'Cannot Check Out',
+        message: 'None of the selected workers are currently on site (checked in).',
+      });
       return;
     }
     const checkOutISO = `${selectedDate}T${checkoutTimeInput}:00.000Z`;
     checkOutWorkers(
-      selectedWorkerIds,
+      canCheckOutSelected.map((w) => w.id),
       checkOutISO,
       parseInt(breakMinutesInput) || 0
     );
     setSelectedWorkerIds([]);
   };
 
+  // Shift Correction
+  const handleOpenCorrection = (session: AttendanceSession, worker: Worker) => {
+    setSessionToCorrect(session);
+    setWorkerToCorrect(worker);
+    const inDate = new Date(session.checkInTime);
+    const inHours = inDate.getUTCHours().toString().padStart(2, '0');
+    const inMins = inDate.getUTCMinutes().toString().padStart(2, '0');
+    setCorrectCheckInTime(`${inHours}:${inMins}`);
+
+    if (session.checkOutTime) {
+      const outDate = new Date(session.checkOutTime);
+      const outHours = outDate.getUTCHours().toString().padStart(2, '0');
+      const outMins = outDate.getUTCMinutes().toString().padStart(2, '0');
+      setCorrectCheckOutTime(`${outHours}:${outMins}`);
+    } else {
+      setCorrectCheckOutTime(checkoutTimeInput);
+    }
+    setCorrectBreakMinutes(session.breakMinutes?.toString() || '0');
+    setCorrectionReasonText(session.correctionReason || '');
+    setShowCorrectionModal(true);
+  };
+
+  const handleSaveCorrection = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!sessionToCorrect) return;
+    if (!correctionReasonText.trim()) {
+      addToast({
+        type: 'error',
+        title: 'Correction Reason Required',
+        message: 'Audit regulations require an operational explanation for correcting shift attendance.',
+      });
+      return;
+    }
+
+    const checkInISO = `${selectedDate}T${correctCheckInTime}:00.000Z`;
+    const checkOutISO = correctCheckOutTime
+      ? `${selectedDate}T${correctCheckOutTime}:00.000Z`
+      : undefined;
+
+    correctAttendanceSession(sessionToCorrect.id, {
+      checkInTime: checkInISO,
+      checkOutTime: checkOutISO,
+      breakMinutes: parseInt(correctBreakMinutes) || 0,
+      reason: correctionReasonText.trim(),
+      supervisorName: 'Site Supervisor',
+    });
+
+    setShowCorrectionModal(false);
+    setSessionToCorrect(null);
+    setWorkerToCorrect(null);
+  };
+
   // Add Worker Submit
   const handleCreateWorker = (e: React.FormEvent) => {
     e.preventDefault();
+    setAddWorkerError(null);
     if (!newWorkerName.trim()) return;
 
-    const code = `WRK-${(workers.length + 1).toString().padStart(3, '0')}`;
+    const code = `WRK-${(allProjectWorkers.length + 1).toString().padStart(3, '0')}`;
     const wagePaise = Math.round((parseFloat(newWorkerWageRupees) || 800) * 100);
 
-    addWorker({
-      assignedProjectId: currentProjectId,
-      workerCode: code,
-      fullName: newWorkerName.trim(),
-      phone: newWorkerPhone.trim(),
-      categoryId: `cat-${newWorkerTrade.toLowerCase().replace(/\s+/g, '-')}`,
-      categoryName: newWorkerTrade,
-      dailyWagePaise: wagePaise,
-      standardHoursPerDay: parseFloat(newWorkerStdHours) || 8.0,
-      overtimeMultiplier: 1.0,
-      isActive: true,
-      dateOfJoining: selectedDate,
-    });
+    try {
+      addWorker({
+        assignedProjectId: currentProjectId,
+        workerCode: code,
+        fullName: newWorkerName.trim(),
+        phone: newWorkerPhone.trim(),
+        categoryId: `cat-${newWorkerTrade.toLowerCase().replace(/\s+/g, '-')}`,
+        categoryName: newWorkerTrade,
+        dailyWagePaise: wagePaise,
+        standardHoursPerDay: parseFloat(newWorkerStdHours) || 8.0,
+        overtimeMultiplier: 1.0,
+        isActive: true,
+        dateOfJoining: selectedDate,
+      });
 
-    setNewWorkerName('');
-    setNewWorkerPhone('+91 ');
-    setShowAddWorkerModal(false);
+      setNewWorkerName('');
+      setNewWorkerPhone('+91 ');
+      setShowAddWorkerModal(false);
+    } catch (err: any) {
+      setAddWorkerError(err.message || 'Worker with this phone already exists');
+    }
   };
 
-  // Open Kharcha Advance Modal
+  // Edit Worker Handlers
+  const handleOpenEditWorker = (worker: Worker) => {
+    setSelectedWorkerForEdit(worker);
+    setEditWorkerName(worker.fullName);
+    setEditWorkerPhone(worker.phone);
+    setEditWorkerTrade(worker.categoryName);
+    setEditWorkerWageRupees((worker.dailyWagePaise / 100).toString());
+    setEditWorkerStdHours(worker.standardHoursPerDay.toString());
+    setShowEditWorkerModal(true);
+  };
+
+  const handleSaveEditWorker = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedWorkerForEdit || !editWorkerName.trim()) return;
+
+    updateWorker(selectedWorkerForEdit.id, {
+      fullName: editWorkerName.trim(),
+      phone: editWorkerPhone.trim(),
+      categoryName: editWorkerTrade,
+      categoryId: `cat-${editWorkerTrade.toLowerCase().replace(/\s+/g, '-')}`,
+      dailyWagePaise: Math.round((parseFloat(editWorkerWageRupees) || 800) * 100),
+      standardHoursPerDay: parseFloat(editWorkerStdHours) || 8.0,
+    });
+
+    setShowEditWorkerModal(false);
+  };
+
+  // Deactivate Worker Confirmed
+  const handleConfirmDeactivate = () => {
+    if (!deactivateModalWorker) return;
+    deactivateWorker(deactivateModalWorker.id, deactivationReason);
+    setDeactivateModalWorker(null);
+    setShowEditWorkerModal(false);
+  };
+
+  // Reactivate Worker
+  const handleReactivateWorker = (workerId: string) => {
+    reactivateWorker(workerId);
+  };
+
+  // Open Advance Modal
   const handleOpenAdvance = (worker: Worker) => {
     setSelectedWorkerForAdvance(worker);
     setAdvanceAmountRupees('500');
-    setAdvanceReason('Weekly food allowance (Kharcha)');
+    setAdvanceReason('Weekly food allowance / living advance');
     setShowAdvanceModal(true);
   };
 
-  // Save Kharcha Advance
+  // Save Advance
   const handleSaveAdvance = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedWorkerForAdvance) return;
@@ -174,7 +354,7 @@ export const LabourView: React.FC = () => {
     setShowAdvanceModal(false);
   };
 
-  // Open Worker Slip Modal
+  // Open Slip Modal
   const handleOpenSlip = (worker: Worker) => {
     setSelectedWorkerForSlip(worker);
     setShowWorkerSlipModal(true);
@@ -182,70 +362,61 @@ export const LabourView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Page Title & Context Header */}
+      {/* Title & Top Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-text">
-              Labour Attendance & Wages
-            </h1>
-            <span className="text-xs bg-neutral-sunk border border-neutral-border px-2.5 py-0.5 rounded-md font-semibold text-neutral-muted whitespace-nowrap">
-              {currentProject?.code}
-            </span>
-          </div>
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-text">
+            Labour Attendance & Shift Management
+          </h1>
           <p className="text-xs sm:text-sm text-neutral-muted mt-0.5">
-            Event-based shift attendance, worker muster, daily overtime, and cash advances (kharcha).
+            Event-based attendance, shift tracking, overtime calculations, and wage reconciliation.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setShowAddWorkerModal(true)}
-            className="px-3.5 py-2 bg-neutral-dark hover:bg-neutral-800 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-1.5 min-h-[44px] whitespace-nowrap"
+            onClick={() => {
+              setAddWorkerError(null);
+              setShowAddWorkerModal(true);
+            }}
+            className="px-4 py-2 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl text-xs font-bold shadow-raise flex items-center gap-2 min-h-[40px] transition-all"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Worker</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => runExact84HourScenario(selectedDate)}
-            className="px-3.5 py-2 bg-blue-50 text-blue-800 hover:bg-blue-100 border border-blue-200 rounded-tile text-xs font-bold shadow-rest flex items-center gap-1.5 min-h-[44px] whitespace-nowrap"
-          >
-            <PlayCircle className="w-4 h-4 text-blue-600" />
-            <span>Run 84h Shift Test</span>
+            <span>Add Worker Profile</span>
           </button>
         </div>
       </div>
 
-      {/* 4 Summary KPI Cards */}
+      {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
+        <div className="bg-neutral-surface p-4 rounded-xl border border-neutral-border shadow-rest">
           <div className="text-2xs font-bold uppercase tracking-wider text-neutral-muted flex items-center justify-between">
-            <span>Registered Workers</span>
+            <span>Roster Headcount</span>
             <Users className="w-4 h-4 text-neutral-muted" />
           </div>
           <div className="mt-2 text-2xl font-extrabold tabular-nums text-neutral-text">
-            {totalRegistered}
+            {totalActiveRegistered}
           </div>
-          <div className="text-2xs text-neutral-muted mt-1">Available in active roster</div>
+          <div className="text-2xs text-neutral-muted mt-1">
+            Active workers ({totalInactiveCount} archived)
+          </div>
         </div>
 
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
+        <div className="bg-neutral-surface p-4 rounded-xl border border-neutral-border shadow-rest">
           <div className="text-2xs font-bold uppercase tracking-wider text-tone-active-text flex items-center justify-between">
-            <span>Currently Working</span>
+            <span>Currently on Site</span>
             <UserCheck className="w-4 h-4 text-blue-600" />
           </div>
           <div className="mt-2 text-2xl font-extrabold tabular-nums text-blue-700">
             {onSiteCount}
           </div>
-          <div className="text-2xs text-neutral-muted mt-1">Checked in, on site</div>
+          <div className="text-2xs text-neutral-muted mt-1">Checked in, actively working</div>
         </div>
 
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
+        <div className="bg-neutral-surface p-4 rounded-xl border border-neutral-border shadow-rest">
           <div className="text-2xs font-bold uppercase tracking-wider text-neutral-muted flex items-center justify-between">
-            <span>Total Labour Hours</span>
+            <span>Total Shift Hours</span>
             <Clock className="w-4 h-4 text-neutral-muted" />
           </div>
           <div className="mt-2 text-2xl font-extrabold tabular-nums text-neutral-text">
@@ -253,11 +424,11 @@ export const LabourView: React.FC = () => {
             <span className="text-xs font-semibold text-neutral-muted">hrs</span>
           </div>
           <div className="text-2xs text-neutral-muted mt-1">
-            {checkedOutCount} worker(s) checked out
+            {checkedOutCount} worker(s) completed shift
           </div>
         </div>
 
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
+        <div className="bg-neutral-surface p-4 rounded-xl border border-neutral-border shadow-rest">
           <div className="text-2xs font-bold uppercase tracking-wider text-neutral-muted flex items-center justify-between">
             <span>Estimated Wage Cost</span>
             <Banknote className="w-4 h-4 text-emerald-600" />
@@ -269,106 +440,172 @@ export const LabourView: React.FC = () => {
         </div>
       </div>
 
-      {/* Attendance Operational Action Bar */}
-      <div className="bg-neutral-surface p-4 rounded-card border border-neutral-border shadow-rest space-y-4">
-        <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
-          {/* Shift Time Configuration */}
-          <div className="flex flex-wrap items-center gap-3">
+      {/* Enterprise Operational Action Bar */}
+      <div className="bg-neutral-surface p-4 sm:p-5 rounded-2xl border border-neutral-border shadow-rest space-y-4">
+        {/* Row 1: Time parameters on left, Side-by-Side Action Buttons on right */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          {/* Shift Time Parameters Group */}
+          <div className="flex flex-wrap items-center gap-3 bg-neutral-ground p-2.5 rounded-xl border border-neutral-border">
             <div className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-neutral-muted uppercase tracking-wider text-2xs whitespace-nowrap">
-                Check-In:
+              <span className="font-bold text-neutral-muted uppercase tracking-wider text-3xs whitespace-nowrap">
+                Check-In Time:
               </span>
               <input
                 type="time"
                 value={checkinTimeInput}
                 onChange={(e) => setCheckinTimeInput(e.target.value)}
-                className="bg-neutral-sunk border border-neutral-border rounded-lg px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                className="bg-white border border-neutral-border rounded-lg px-2.5 py-1 text-xs font-bold tabular-nums focus:outline-none focus:border-blue-500"
               />
             </div>
 
+            <span className="text-neutral-border hidden sm:inline">|</span>
+
             <div className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-neutral-muted uppercase tracking-wider text-2xs whitespace-nowrap">
-                Check-Out:
+              <span className="font-bold text-neutral-muted uppercase tracking-wider text-3xs whitespace-nowrap">
+                Check-Out Time:
               </span>
               <input
                 type="time"
                 value={checkoutTimeInput}
                 onChange={(e) => setCheckoutTimeInput(e.target.value)}
-                className="bg-neutral-sunk border border-neutral-border rounded-lg px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                className="bg-white border border-neutral-border rounded-lg px-2.5 py-1 text-xs font-bold tabular-nums focus:outline-none focus:border-blue-500"
               />
             </div>
 
+            <span className="text-neutral-border hidden sm:inline">|</span>
+
             <div className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-neutral-muted uppercase tracking-wider text-2xs whitespace-nowrap">
-                Break (Mins):
+              <span className="font-bold text-neutral-muted uppercase tracking-wider text-3xs whitespace-nowrap">
+                Break:
               </span>
-              <input
-                type="number"
-                min="0"
-                step="15"
+              <Select
                 value={breakMinutesInput}
-                onChange={(e) => setBreakMinutesInput(e.target.value)}
-                className="w-16 bg-neutral-sunk border border-neutral-border rounded-lg px-2 py-1.5 text-xs font-bold tabular-nums"
+                onChange={(val) => setBreakMinutesInput(val)}
+                size="sm"
+                options={[
+                  { value: '0', label: '0 min' },
+                  { value: '30', label: '30 min' },
+                  { value: '60', label: '1 hr' },
+                  { value: '90', label: '1.5 hr' },
+                ]}
+                className="w-24"
               />
             </div>
           </div>
 
-          {/* High-Visibility Big Action Buttons for Site Supervisors */}
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Primary Operations: Strictly Side-by-Side in Horizontal Layout */}
+          <div className="flex flex-row items-center gap-2.5 flex-shrink-0">
             <button
               type="button"
               onClick={handleMarkAllPresent}
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-tile text-xs sm:text-sm font-bold shadow-raise flex items-center justify-center gap-2 min-h-[44px] whitespace-nowrap"
+              disabled={selectedWorkerIds.length > 0 && canCheckInCount === 0}
+              className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-raise flex items-center justify-center gap-2 min-h-[42px] whitespace-nowrap transition-all ${
+                selectedWorkerIds.length > 0 && canCheckInCount === 0
+                  ? 'bg-neutral-sunk text-neutral-muted border border-neutral-border cursor-not-allowed'
+                  : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+              }`}
             >
               <UserCheck className="w-4 h-4 flex-shrink-0" />
               <span>
                 {selectedWorkerIds.length > 0
-                  ? `CHECK IN SELECTED (${selectedWorkerIds.length})`
-                  : 'MARK ALL PRESENT (08:00)'}
+                  ? canCheckInCount > 0
+                    ? `Check In Selected (${canCheckInCount})`
+                    : 'Selected Already Checked In'
+                  : 'Mark All Present (08:00)'}
               </span>
             </button>
 
             <button
               type="button"
               onClick={handleCheckOutSelected}
-              disabled={selectedWorkerIds.length === 0}
-              className={`px-4 py-2.5 rounded-tile text-xs sm:text-sm font-bold shadow-rest flex items-center justify-center gap-2 min-h-[44px] whitespace-nowrap ${
-                selectedWorkerIds.length > 0
+              disabled={canCheckOutCount === 0}
+              className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-rest flex items-center justify-center gap-2 min-h-[42px] whitespace-nowrap transition-all ${
+                canCheckOutCount > 0
                   ? 'bg-neutral-dark text-white hover:bg-neutral-800'
                   : 'bg-neutral-sunk text-neutral-muted cursor-not-allowed border border-neutral-border'
               }`}
             >
               <UserX className="w-4 h-4 flex-shrink-0" />
-              <span>CHECK OUT SELECTED ({selectedWorkerIds.length})</span>
+              <span>
+                {canCheckOutCount > 0
+                  ? `Check Out Selected (${canCheckOutCount})`
+                  : selectedWorkerIds.length > 0
+                  ? 'No Selected On Site'
+                  : 'Check Out Selected (0)'}
+              </span>
             </button>
           </div>
         </div>
 
-        {/* Search, Filter Pills & View Mode Switcher */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-neutral-border">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 text-neutral-muted absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search by worker name, ID, or phone..."
+        {/* Row 2: Roster Status Tabs, Search, Category Filters & View Toggle */}
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-3 border-t border-neutral-border">
+          {/* Roster Filter Tabs */}
+          <div className="flex items-center gap-1 bg-neutral-ground p-1 rounded-xl border border-neutral-border flex-shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setRosterTab('active');
+                setSelectedWorkerIds([]);
+              }}
+              className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all ${
+                rosterTab === 'active'
+                  ? 'bg-white text-neutral-text shadow-rest'
+                  : 'text-neutral-muted hover:text-neutral-text'
+              }`}
+            >
+              Active ({totalActiveRegistered})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setRosterTab('inactive');
+                setSelectedWorkerIds([]);
+              }}
+              className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all ${
+                rosterTab === 'inactive'
+                  ? 'bg-white text-neutral-text shadow-rest'
+                  : 'text-neutral-muted hover:text-neutral-text'
+              }`}
+            >
+              Archived ({totalInactiveCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setRosterTab('all');
+                setSelectedWorkerIds([]);
+              }}
+              className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all ${
+                rosterTab === 'all'
+                  ? 'bg-white text-neutral-text shadow-rest'
+                  : 'text-neutral-muted hover:text-neutral-text'
+              }`}
+            >
+              All ({allProjectWorkers.length})
+            </button>
+          </div>
+
+          <div className="flex-1 max-w-sm">
+            <SearchInput
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-neutral-sunk border border-neutral-border rounded-xl pl-9 pr-3 py-2 text-xs font-medium text-neutral-text focus:outline-none focus:border-blue-500"
+              onChange={setSearchQuery}
+              placeholder="Search by worker name, code, or phone..."
+              size="sm"
             />
           </div>
 
-          <div className="flex items-center gap-2 justify-between sm:justify-end">
+          <div className="flex items-center gap-2 justify-between md:justify-end overflow-x-auto pb-1 md:pb-0">
             {/* Category Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+            <div className="flex items-center gap-1.5 overflow-x-auto">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setCategoryFilter(cat)}
-                  className={`px-3 py-1.5 rounded-pill text-xs font-semibold whitespace-nowrap transition-colors min-h-[36px] ${
+                  className={`px-3 py-1.5 rounded-lg text-2xs font-semibold whitespace-nowrap transition-colors min-h-[32px] ${
                     categoryFilter === cat
-                      ? 'bg-neutral-text text-white'
-                      : 'bg-neutral-sunk text-neutral-muted hover:text-neutral-text'
+                      ? 'bg-neutral-text text-white shadow-sm'
+                      : 'bg-neutral-sunk text-neutral-muted hover:text-neutral-text hover:bg-neutral-200'
                   }`}
                 >
                   {cat}
@@ -386,7 +623,7 @@ export const LabourView: React.FC = () => {
                     ? 'bg-white text-neutral-text shadow-rest font-bold'
                     : 'text-neutral-muted hover:text-neutral-text'
                 }`}
-                title="Card View (Mobile/Touch Friendly)"
+                title="Card View"
               >
                 <LayoutGrid className="w-4 h-4" />
               </button>
@@ -408,30 +645,60 @@ export const LabourView: React.FC = () => {
       </div>
 
       {/* View Mode 1: Touch-First Worker Cards Grid */}
-      {viewMode === 'cards' ? (
+      {filteredWorkers.length === 0 ? (
+        <div className="bg-neutral-surface rounded-2xl border border-neutral-border p-8 shadow-rest">
+          <EmptyState
+            icon={Users}
+            title={
+              rosterTab === 'inactive'
+                ? 'No archived workers'
+                : 'No workers found'
+            }
+            description={
+              rosterTab === 'inactive'
+                ? 'There are currently no deactivated or archived workers for this project site.'
+                : 'No workers match the current search query or trade filter.'
+            }
+            actionLabel={rosterTab === 'inactive' ? undefined : 'Register Worker'}
+            onAction={
+              rosterTab === 'inactive'
+                ? undefined
+                : () => {
+                    setAddWorkerError(null);
+                    setShowAddWorkerModal(true);
+                  }
+            }
+          />
+        </div>
+      ) : viewMode === 'cards' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredWorkers.map((w) => {
             const isSelected = selectedWorkerIds.includes(w.id);
             const session = sessionMap.get(w.id);
 
-            let statusTone: 'idle' | 'active' | 'done' = 'idle';
+            let statusTone: 'idle' | 'active' | 'done' | 'attention' = 'idle';
             let statusLabel = 'OFF SITE';
 
-            if (session) {
+            if (!w.isActive) {
+              statusTone = 'attention';
+              statusLabel = 'ARCHIVED';
+            } else if (session) {
               if (session.status === 'checked_in') {
                 statusTone = 'active';
                 statusLabel = 'ON SITE';
               } else if (session.status === 'checked_out') {
                 statusTone = 'done';
-                statusLabel = 'CHECKED OUT';
+                statusLabel = 'COMPLETED';
               }
             }
 
             return (
               <div
                 key={w.id}
-                className={`p-4 rounded-card border transition-all bg-neutral-surface flex flex-col justify-between ${
-                  isSelected
+                className={`p-4 rounded-2xl border transition-all bg-neutral-surface flex flex-col justify-between ${
+                  !w.isActive
+                    ? 'border-neutral-border opacity-80 bg-neutral-ground/50'
+                    : isSelected
                     ? 'border-blue-500 shadow-raise ring-2 ring-blue-500/20'
                     : 'border-neutral-border shadow-rest hover:border-neutral-muted'
                 }`}
@@ -439,12 +706,21 @@ export const LabourView: React.FC = () => {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-neutral-dark text-white font-extrabold flex items-center justify-center text-sm shadow-rest flex-shrink-0">
+                      <div
+                        className={`w-10 h-10 rounded-full text-white font-extrabold flex items-center justify-center text-sm shadow-rest flex-shrink-0 ${
+                          !w.isActive ? 'bg-neutral-muted' : 'bg-neutral-dark'
+                        }`}
+                      >
                         {w.fullName.charAt(0)}
                       </div>
                       <div>
-                        <div className="font-extrabold text-sm text-neutral-text">
-                          {w.fullName}
+                        <div className="font-extrabold text-sm text-neutral-text flex items-center gap-1.5">
+                          <span>{w.fullName}</span>
+                          {!w.isActive && (
+                            <span className="px-1.5 py-0.2 rounded text-3xs font-bold uppercase bg-amber-100 text-amber-800">
+                              Inactive
+                            </span>
+                          )}
                         </div>
                         <div className="flex items-center gap-1.5 text-2xs text-neutral-muted font-mono mt-0.5">
                           <span>{w.workerCode}</span>
@@ -475,10 +751,11 @@ export const LabourView: React.FC = () => {
                     <StatusPill tone={statusTone} label={statusLabel} size="sm" />
                   </div>
 
+                  {/* Wage & Hours Breakdown */}
                   <div className="mt-3 grid grid-cols-2 gap-2 text-xs p-2.5 bg-neutral-ground rounded-xl">
                     <div>
                       <span className="text-2xs text-neutral-muted uppercase tracking-wider block font-bold">
-                        Daily Wage
+                        Daily Wage Rate
                       </span>
                       <CurrencyDisplay paise={w.dailyWagePaise} size="sm" />
                       <span className="text-2xs text-neutral-muted ml-1">/ 8h</span>
@@ -486,7 +763,7 @@ export const LabourView: React.FC = () => {
 
                     <div>
                       <span className="text-2xs text-neutral-muted uppercase tracking-wider block font-bold">
-                        Today's Payout
+                        Today's Earned
                       </span>
                       <span className="font-bold text-emerald-700">
                         <CurrencyDisplay paise={session?.earnedWagePaise || 0} size="sm" />
@@ -498,49 +775,99 @@ export const LabourView: React.FC = () => {
                       ) : null}
                     </div>
                   </div>
+
+                  {session?.isCorrected && (
+                    <div className="mt-2 text-3xs text-amber-800 bg-amber-50 px-2 py-1 rounded border border-amber-200 flex items-center gap-1">
+                      <ShieldAlert className="w-3 h-3 flex-shrink-0 text-amber-600" />
+                      <span className="truncate">Shift adjusted by supervisor</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Direct Action Buttons on Card */}
                 <div className="mt-4 pt-3 border-t border-neutral-border flex items-center gap-2">
-                  {!session || session.status === 'checked_out' ? (
+                  {!w.isActive ? (
                     <button
                       type="button"
-                      onClick={() =>
-                        checkInWorkers([w.id], `${selectedDate}T${checkinTimeInput}:00.000Z`)
-                      }
-                      className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-rest min-h-[40px]"
+                      onClick={() => handleReactivateWorker(w.id)}
+                      className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-all shadow-rest min-h-[40px] flex items-center justify-center gap-1.5"
                     >
-                      Check In (08:00)
+                      <RotateCw className="w-3.5 h-3.5" />
+                      <span>Reactivate</span>
                     </button>
-                  ) : (
+                  ) : !session ? (
                     <button
                       type="button"
-                      onClick={() =>
-                        checkOutWorkers(
-                          [w.id],
-                          `${selectedDate}T${checkoutTimeInput}:00.000Z`,
-                          parseInt(breakMinutesInput) || 0
-                        )
-                      }
-                      className="flex-1 py-2 bg-neutral-dark text-white hover:bg-neutral-800 rounded-lg text-xs font-bold transition-all shadow-rest min-h-[40px]"
+                      onClick={() => handlePerformCheckIn([w.id])}
+                      className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-rest min-h-[40px] flex items-center justify-center gap-1.5"
                     >
-                      Check Out ({checkoutTimeInput})
+                      <UserCheck className="w-3.5 h-3.5" />
+                      <span>Check In ({checkinTimeInput})</span>
+                    </button>
+                  ) : session.status === 'checked_in' ? (
+                    <div className="flex-1 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const checkOutISO = `${selectedDate}T${checkoutTimeInput}:00.000Z`;
+                          checkOutWorkers([w.id], checkOutISO, parseInt(breakMinutesInput) || 0);
+                        }}
+                        className="flex-1 py-2 px-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-lg text-xs font-bold transition-all shadow-rest min-h-[40px] flex items-center justify-center gap-1.5 whitespace-nowrap"
+                      >
+                        <UserX className="w-3.5 h-3.5 flex-shrink-0" />
+                        <span>Check Out</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenCorrection(session, w)}
+                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg min-h-[40px] flex items-center justify-center border border-blue-200 flex-shrink-0"
+                        title="Audit & Correct Shift"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex-1 flex items-center gap-1.5">
+                      <div className="flex-1 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-bold flex items-center justify-center gap-1 min-h-[40px]">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Shift Done ({session.totalHours.toFixed(1)}h)</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenCorrection(session, w)}
+                        className="px-2 py-2 text-blue-600 hover:bg-blue-50 rounded-lg text-xs font-bold border border-blue-200 min-h-[40px] flex items-center gap-1"
+                        title="Audit & Correct Completed Shift"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Correct</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {w.isActive && (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenAdvance(w)}
+                      className="px-2.5 py-2 bg-neutral-sunk hover:bg-neutral-200 text-neutral-text rounded-lg text-xs font-bold border border-neutral-border min-h-[40px]"
+                      title="Issue Cash Advance"
+                    >
+                      + Adv
                     </button>
                   )}
 
                   <button
                     type="button"
-                    onClick={() => handleOpenAdvance(w)}
-                    className="px-2.5 py-2 bg-neutral-sunk hover:bg-neutral-200 text-neutral-text rounded-lg text-xs font-bold border border-neutral-border min-h-[40px]"
-                    title="Give Cash Advance (Kharcha)"
+                    onClick={() => handleOpenEditWorker(w)}
+                    className="p-2 text-neutral-muted hover:text-neutral-text rounded-lg hover:bg-neutral-sunk min-h-[40px] flex items-center justify-center border border-neutral-border"
+                    title="Edit Worker Profile"
                   >
-                    + Kharcha
+                    <Pencil className="w-4 h-4" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handleOpenSlip(w)}
-                    className="p-2 text-neutral-muted hover:text-neutral-text rounded-lg hover:bg-neutral-sunk min-h-[40px] flex items-center justify-center"
+                    className="p-2 text-neutral-muted hover:text-neutral-text rounded-lg hover:bg-neutral-sunk min-h-[40px] flex items-center justify-center border border-neutral-border"
                     title="View Worker Wage Slip & History"
                   >
                     <FileText className="w-4 h-4" />
@@ -552,7 +879,7 @@ export const LabourView: React.FC = () => {
         </div>
       ) : (
         /* View Mode 2: Dense Muster Roll Table */
-        <div className="bg-neutral-surface rounded-card border border-neutral-border shadow-rest overflow-hidden">
+        <div className="bg-neutral-surface rounded-2xl border border-neutral-border shadow-rest overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
@@ -561,20 +888,21 @@ export const LabourView: React.FC = () => {
                     <input
                       type="checkbox"
                       checked={
-                        selectedWorkerIds.length === filteredWorkers.length &&
-                        filteredWorkers.length > 0
+                        filteredWorkers.length > 0 &&
+                        selectedWorkerIds.length === filteredWorkers.length
                       }
                       onChange={handleSelectAll}
                       className="w-4 h-4 rounded text-blue-600 focus:ring-0 cursor-pointer"
                     />
                   </th>
-                  <th className="p-3">Worker ID & Name</th>
-                  <th className="p-3">Trade / Skill</th>
-                  <th className="p-3">Daily Wage Rate</th>
-                  <th className="p-3">Today Status</th>
-                  <th className="p-3">Shift Hours</th>
-                  <th className="p-3 text-right">Earned Wage</th>
-                  <th className="p-3 text-center">Quick Action</th>
+                  <th className="p-3">Worker ID</th>
+                  <th className="p-3">Worker Name</th>
+                  <th className="p-3">Trade</th>
+                  <th className="p-3 font-mono">Daily Rate</th>
+                  <th className="p-3">Status</th>
+                  <th className="p-3 font-mono text-center">Hours Worked</th>
+                  <th className="p-3 font-mono text-right">Earned Wage</th>
+                  <th className="p-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-border">
@@ -582,16 +910,19 @@ export const LabourView: React.FC = () => {
                   const isSelected = selectedWorkerIds.includes(w.id);
                   const session = sessionMap.get(w.id);
 
-                  let statusTone: 'idle' | 'active' | 'done' = 'idle';
+                  let statusTone: 'idle' | 'active' | 'done' | 'attention' = 'idle';
                   let statusLabel = 'OFF SITE';
 
-                  if (session) {
+                  if (!w.isActive) {
+                    statusTone = 'attention';
+                    statusLabel = 'ARCHIVED';
+                  } else if (session) {
                     if (session.status === 'checked_in') {
                       statusTone = 'active';
-                      statusLabel = 'WORKING ON SITE';
+                      statusLabel = 'ON SITE';
                     } else if (session.status === 'checked_out') {
                       statusTone = 'done';
-                      statusLabel = 'CHECKED OUT';
+                      statusLabel = 'COMPLETED';
                     }
                   }
 
@@ -599,7 +930,7 @@ export const LabourView: React.FC = () => {
                     <tr
                       key={w.id}
                       className={`hover:bg-neutral-ground transition-colors ${
-                        isSelected ? 'bg-blue-50/40' : ''
+                        !w.isActive ? 'opacity-70 bg-neutral-ground/40' : isSelected ? 'bg-blue-50/40' : ''
                       }`}
                     >
                       <td className="p-3 text-center">
@@ -610,96 +941,78 @@ export const LabourView: React.FC = () => {
                           className="w-4 h-4 rounded text-blue-600 focus:ring-0 cursor-pointer"
                         />
                       </td>
-
-                      <td className="p-3">
-                        <div className="font-bold text-neutral-text text-sm">{w.fullName}</div>
-                        <div className="flex items-center gap-2 text-2xs text-neutral-muted mt-0.5">
-                          <span className="font-mono">{w.workerCode}</span>
-                          <span>•</span>
-                          <span>{w.phone}</span>
+                      <td className="p-3 font-mono text-neutral-muted text-2xs">{w.workerCode}</td>
+                      <td className="p-3 font-bold text-neutral-text">
+                        <div className="flex items-center gap-1.5">
+                          <span>{w.fullName}</span>
+                          {!w.isActive && (
+                            <span className="px-1.5 py-0.2 rounded text-3xs font-bold uppercase bg-amber-100 text-amber-800">
+                              Archived
+                            </span>
+                          )}
                         </div>
+                        <div className="text-3xs text-neutral-muted font-mono">{w.phone}</div>
                       </td>
-
-                      <td className="p-3">
-                        <span className="inline-block px-2.5 py-1 rounded-md bg-neutral-sunk border border-neutral-border text-xs font-semibold text-neutral-text">
-                          {w.categoryName}
-                        </span>
-                      </td>
-
-                      <td className="p-3 font-mono tabular-nums">
+                      <td className="p-3">{w.categoryName}</td>
+                      <td className="p-3 font-mono">
                         <CurrencyDisplay paise={w.dailyWagePaise} />
-                        <span className="text-2xs text-neutral-muted ml-1">/ 8h</span>
                       </td>
-
                       <td className="p-3">
                         <StatusPill tone={statusTone} label={statusLabel} size="sm" />
-                        {session?.checkInTime && (
-                          <div className="text-2xs text-neutral-muted font-mono mt-1">
-                            In: {session.checkInTime.substring(11, 16)}
-                            {session.checkOutTime && ` | Out: ${session.checkOutTime.substring(11, 16)}`}
-                          </div>
-                        )}
                       </td>
-
-                      <td className="p-3 font-mono tabular-nums">
-                        {session ? (
-                          <div>
-                            <span className="font-bold text-sm text-neutral-text">
-                              {session.totalHours.toFixed(1)} hrs
-                            </span>
-                            {session.overtimeHours > 0 && (
-                              <div className="text-2xs font-semibold text-amber-700">
-                                +{session.overtimeHours.toFixed(1)}h Overtime
-                              </div>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-neutral-muted">—</span>
-                        )}
+                      <td className="p-3 font-mono text-center tabular-nums font-bold">
+                        {session?.totalHours ? `${session.totalHours.toFixed(1)} h` : '—'}
                       </td>
-
-                      <td className="p-3 text-right font-mono tabular-nums font-bold">
-                        {session?.earnedWagePaise ? (
-                          <CurrencyDisplay paise={session.earnedWagePaise} />
-                        ) : (
-                          <span className="text-neutral-muted">₹ 0</span>
-                        )}
+                      <td className="p-3 font-mono text-right tabular-nums font-bold text-emerald-700">
+                        <CurrencyDisplay paise={session?.earnedWagePaise || 0} />
                       </td>
-
-                      <td className="p-3 text-center">
-                        <div className="flex items-center justify-center gap-1.5">
-                          {!session || session.status === 'checked_out' ? (
+                      <td className="p-3 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {!w.isActive ? (
                             <button
                               type="button"
-                              onClick={() =>
-                                checkInWorkers([w.id], `${selectedDate}T${checkinTimeInput}:00.000Z`)
-                              }
-                              className="px-2.5 py-1.5 bg-neutral-surface border border-neutral-border hover:bg-neutral-sunk rounded-lg text-xs font-semibold text-neutral-text transition-colors min-h-[36px]"
+                              onClick={() => handleReactivateWorker(w.id)}
+                              className="px-2 py-1 bg-blue-600 text-white rounded-md text-2xs font-bold flex items-center gap-1"
                             >
-                              Check In
+                              <RotateCw className="w-3 h-3" />
+                              <span>Reactivate</span>
                             </button>
                           ) : (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                checkOutWorkers(
-                                  [w.id],
-                                  `${selectedDate}T${checkoutTimeInput}:00.000Z`,
-                                  parseInt(breakMinutesInput) || 0
-                                )
-                              }
-                              className="px-2.5 py-1.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-lg text-xs font-semibold transition-colors min-h-[36px]"
-                            >
-                              Check Out
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenAdvance(w)}
+                                className="px-2 py-1 bg-neutral-sunk hover:bg-neutral-200 text-neutral-text rounded-md text-2xs font-bold border border-neutral-border"
+                              >
+                                + Adv
+                              </button>
+                              {session && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenCorrection(session, w)}
+                                  className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                                  title="Correct Shift"
+                                >
+                                  <Edit3 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </>
                           )}
                           <button
                             type="button"
-                            onClick={() => handleOpenAdvance(w)}
-                            className="px-2 py-1 bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 rounded-lg text-2xs font-bold"
-                            title="Disburse Cash Advance (Kharcha)"
+                            onClick={() => handleOpenEditWorker(w)}
+                            className="p-1 text-neutral-muted hover:text-neutral-text rounded hover:bg-neutral-sunk"
+                            title="Edit Worker Profile"
                           >
-                            + Kharcha
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenSlip(w)}
+                            className="p-1 text-neutral-muted hover:text-neutral-text rounded hover:bg-neutral-sunk"
+                            title="Statement"
+                          >
+                            <FileText className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </td>
@@ -712,328 +1025,575 @@ export const LabourView: React.FC = () => {
         </div>
       )}
 
-      {/* Modal 1: Add New Worker */}
-      {showAddWorkerModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-neutral-surface rounded-card border border-neutral-border shadow-lift max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-neutral-border pb-3">
-              <h3 className="font-extrabold text-base text-neutral-text">Register New Worker</h3>
-              <button
-                onClick={() => setShowAddWorkerModal(false)}
-                className="text-neutral-muted hover:text-neutral-text"
-              >
-                ✕
-              </button>
+      {/* Modal 1: Register New Worker */}
+      <Modal
+        isOpen={showAddWorkerModal}
+        onClose={() => setShowAddWorkerModal(false)}
+        title="Register New Worker"
+        subtitle="Add a skilled trade worker to this project site roster"
+        maxWidth="md"
+      >
+        <form onSubmit={handleCreateWorker} className="space-y-4 text-xs">
+          {addWorkerError && (
+            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
+              <span>{addWorkerError}</span>
+            </div>
+          )}
+
+          <div>
+            <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+              Worker Full Name
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Anand Kumar"
+              value={newWorkerName}
+              onChange={(e) => setNewWorkerName(e.target.value)}
+              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-bold text-sm focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+              Mobile Contact Number (Unique 10 Digits)
+            </label>
+            <input
+              type="text"
+              required
+              value={newWorkerPhone}
+              onChange={(e) => setNewWorkerPhone(e.target.value)}
+              placeholder="+91 9876543210"
+              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono text-xs focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5">
+            <div>
+              <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                Trade Skill
+              </label>
+              <Select
+                value={newWorkerTrade}
+                onChange={(val) => setNewWorkerTrade(val)}
+                options={[
+                  { value: 'Mason', label: 'Mason' },
+                  { value: 'Mason Helper', label: 'Mason Helper' },
+                  { value: 'Bar Bender', label: 'Bar Bender' },
+                  { value: 'Shuttering Carpenter', label: 'Shuttering Carpenter' },
+                  { value: 'General Labour', label: 'General Labour' },
+                  { value: 'Electrician', label: 'Electrician' },
+                  { value: 'Plumber', label: 'Plumber' },
+                  { value: 'Machine Operator', label: 'Machine Operator' },
+                  { value: 'Supervisor', label: 'Supervisor' },
+                ]}
+                placeholder="Trade Skill"
+              />
             </div>
 
-            <form onSubmit={handleCreateWorker} className="space-y-3.5 text-xs">
-              <div>
-                <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
-                  Worker Full Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Anand Kumar"
-                  value={newWorkerName}
-                  onChange={(e) => setNewWorkerName(e.target.value)}
-                  className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-bold text-sm focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
-                  Mobile Number
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newWorkerPhone}
-                  onChange={(e) => setNewWorkerPhone(e.target.value)}
-                  className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono text-xs focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-2.5">
-                <div>
-                  <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
-                    Trade
-                  </label>
-                  <select
-                    value={newWorkerTrade}
-                    onChange={(e) => setNewWorkerTrade(e.target.value)}
-                    className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-semibold text-xs focus:outline-none"
-                  >
-                    <option value="Mason">Mason</option>
-                    <option value="Mason Helper">Mason Helper</option>
-                    <option value="Bar Bender">Bar Bender</option>
-                    <option value="Shuttering Carpenter">Shuttering Carpenter</option>
-                    <option value="General Labour">General Labour</option>
-                    <option value="Electrician">Electrician</option>
-                    <option value="Plumber">Plumber</option>
-                    <option value="Machine Operator">Machine Operator</option>
-                    <option value="Supervisor">Supervisor</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
-                    Daily Wage (₹)
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    value={newWorkerWageRupees}
-                    onChange={(e) => setNewWorkerWageRupees(e.target.value)}
-                    className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-xs focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
-                    Std Hours
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="1"
-                    max="16"
-                    value={newWorkerStdHours}
-                    onChange={(e) => setNewWorkerStdHours(e.target.value)}
-                    className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-xs focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddWorkerModal(false)}
-                  className="px-4 py-2 border border-neutral-border rounded-tile font-semibold text-neutral-muted hover:bg-neutral-sunk min-h-[44px]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-neutral-dark hover:bg-neutral-800 text-white rounded-tile font-bold shadow-raise min-h-[44px]"
-                >
-                  Save Worker Profile
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Modal 2: Cash Advance (Kharcha) */}
-      {showAdvanceModal && selectedWorkerForAdvance && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-neutral-surface rounded-card border border-neutral-border shadow-lift max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-neutral-border pb-3">
-              <div>
-                <h3 className="font-extrabold text-base text-neutral-text">
-                  Disburse Cash Advance (Kharcha)
-                </h3>
-                <p className="text-2xs text-neutral-muted">
-                  For: {selectedWorkerForAdvance.fullName} ({selectedWorkerForAdvance.workerCode})
-                </p>
-              </div>
-              <button
-                onClick={() => setShowAdvanceModal(false)}
-                className="text-neutral-muted hover:text-neutral-text"
-              >
-                ✕
-              </button>
+            <div>
+              <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                Daily Wage (₹)
+              </label>
+              <input
+                type="number"
+                required
+                value={newWorkerWageRupees}
+                onChange={(e) => setNewWorkerWageRupees(e.target.value)}
+                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-xs focus:outline-none focus:border-blue-500"
+              />
             </div>
 
-            <form onSubmit={handleSaveAdvance} className="space-y-3.5 text-xs">
-              <div>
-                <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
-                  Quick Amount Presets
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {['500', '1000', '2000'].map((amt) => (
-                    <button
-                      key={amt}
-                      type="button"
-                      onClick={() => setAdvanceAmountRupees(amt)}
-                      className={`py-2 rounded-xl border text-xs font-bold transition-all ${
-                        advanceAmountRupees === amt
-                          ? 'bg-amber-600 text-white border-amber-600'
-                          : 'bg-neutral-sunk border-neutral-border hover:bg-neutral-200 text-neutral-text'
-                      }`}
-                    >
-                      ₹ {amt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
-                  Advance Amount (₹)
-                </label>
-                <input
-                  type="number"
-                  required
-                  value={advanceAmountRupees}
-                  onChange={(e) => setAdvanceAmountRupees(e.target.value)}
-                  className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-base focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
-                  Purpose / Notes
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={advanceReason}
-                  onChange={(e) => setAdvanceReason(e.target.value)}
-                  className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-medium text-xs focus:outline-none"
-                />
-              </div>
-
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-2xs text-amber-900 font-medium">
-                Note: This advance will be logged in the worker's payroll ledger and automatically settled against their weekly wage bill.
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAdvanceModal(false)}
-                  className="px-4 py-2 border border-neutral-border rounded-tile font-semibold text-neutral-muted hover:bg-neutral-sunk min-h-[44px]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-tile font-bold shadow-raise min-h-[44px]"
-                >
-                  Disburse Cash Advance
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                Standard Hours
+              </label>
+              <input
+                type="number"
+                required
+                min="1"
+                max="16"
+                value={newWorkerStdHours}
+                onChange={(e) => setNewWorkerStdHours(e.target.value)}
+                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-xs focus:outline-none focus:border-blue-500"
+              />
+            </div>
           </div>
-        </div>
-      )}
 
-      {/* Modal 3: Worker Pay Slip & Muster History */}
-      {showWorkerSlipModal && selectedWorkerForSlip && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-neutral-surface rounded-card border border-neutral-border shadow-lift max-w-lg w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-neutral-border pb-3">
+          <div className="pt-3 border-t border-neutral-border flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowAddWorkerModal(false)}
+              className="px-4 py-2 border border-neutral-border rounded-xl font-semibold text-neutral-muted hover:bg-neutral-sunk min-h-[40px]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 bg-neutral-dark hover:bg-neutral-800 text-white rounded-xl font-bold shadow-raise min-h-[40px]"
+            >
+              Save Worker Profile
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal 2: Worker Cash Advance */}
+      <Modal
+        isOpen={showAdvanceModal && !!selectedWorkerForAdvance}
+        onClose={() => setShowAdvanceModal(false)}
+        title="Issue Worker Cash Advance"
+        subtitle={
+          selectedWorkerForAdvance
+            ? `Worker: ${selectedWorkerForAdvance.fullName} (${selectedWorkerForAdvance.workerCode})`
+            : undefined
+        }
+        maxWidth="md"
+      >
+        <form onSubmit={handleSaveAdvance} className="space-y-4 text-xs">
+          <div>
+            <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1.5">
+              Quick Preset Amount
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {['500', '1000', '2000'].map((amt) => (
+                <button
+                  key={amt}
+                  type="button"
+                  onClick={() => setAdvanceAmountRupees(amt)}
+                  className={`py-2 rounded-xl border text-xs font-bold transition-all ${
+                    advanceAmountRupees === amt
+                      ? 'bg-amber-600 text-white border-amber-600'
+                      : 'bg-neutral-sunk border-neutral-border hover:bg-neutral-200 text-neutral-text'
+                  }`}
+                >
+                  ₹ {amt}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+              Advance Amount (₹)
+            </label>
+            <input
+              type="number"
+              required
+              value={advanceAmountRupees}
+              onChange={(e) => setAdvanceAmountRupees(e.target.value)}
+              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-base focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+              Purpose & Ledger Notes
+            </label>
+            <input
+              type="text"
+              required
+              value={advanceReason}
+              onChange={(e) => setAdvanceReason(e.target.value)}
+              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-medium text-xs focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-2xs text-amber-900 font-medium">
+            Note: This advance will be logged in the worker&apos;s payroll ledger and automatically settled against their weekly wage bill.
+          </div>
+
+          <div className="pt-3 border-t border-neutral-border flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowAdvanceModal(false)}
+              className="px-4 py-2 border border-neutral-border rounded-xl font-semibold text-neutral-muted hover:bg-neutral-sunk min-h-[40px]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold shadow-raise min-h-[40px]"
+            >
+              Disburse Cash Advance
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal 3: Worker Pay Slip & Statement */}
+      <Modal
+        isOpen={showWorkerSlipModal && !!selectedWorkerForSlip}
+        onClose={() => setShowWorkerSlipModal(false)}
+        title="Worker Wage Statement & Muster Audit"
+        subtitle={
+          selectedWorkerForSlip
+            ? `${selectedWorkerForSlip.fullName} (${selectedWorkerForSlip.workerCode})`
+            : undefined
+        }
+        maxWidth="lg"
+      >
+        {selectedWorkerForSlip && (
+          <div className="space-y-4 text-xs">
+            <div className="grid grid-cols-2 gap-3 p-3 bg-neutral-sunk rounded-xl">
               <div>
-                <h3 className="font-extrabold text-base text-neutral-text">
-                  Worker Muster Slip & Statement
-                </h3>
-                <p className="text-2xs text-neutral-muted">
-                  {selectedWorkerForSlip.fullName} ({selectedWorkerForSlip.workerCode})
-                </p>
+                <span className="text-2xs text-neutral-muted uppercase tracking-wider block font-bold">
+                  Trade / Skill
+                </span>
+                <span className="font-bold text-neutral-text">
+                  {selectedWorkerForSlip.categoryName}
+                </span>
               </div>
+              <div>
+                <span className="text-2xs text-neutral-muted uppercase tracking-wider block font-bold">
+                  Standard Rate
+                </span>
+                <span className="font-mono font-bold text-neutral-text">
+                  <CurrencyDisplay paise={selectedWorkerForSlip.dailyWagePaise} /> / 8h
+                </span>
+              </div>
+            </div>
+
+            {/* Advance History */}
+            <div>
+              <div className="font-bold text-xs uppercase tracking-wider text-neutral-muted mb-2">
+                Recent Cash Advances
+              </div>
+              {advances.filter((a) => a.workerId === selectedWorkerForSlip.id).length === 0 ? (
+                <div className="text-2xs text-neutral-muted p-3 bg-neutral-ground rounded-xl text-center">
+                  No advances recorded for this worker.
+                </div>
+              ) : (
+                <div className="border border-neutral-border rounded-xl overflow-hidden">
+                  <table className="w-full text-left text-2xs">
+                    <thead className="bg-neutral-ground uppercase font-bold text-neutral-muted">
+                      <tr>
+                        <th className="p-2">Date</th>
+                        <th className="p-2 font-mono">Amount</th>
+                        <th className="p-2">Purpose</th>
+                        <th className="p-2">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-neutral-border">
+                      {advances
+                        .filter((a) => a.workerId === selectedWorkerForSlip.id)
+                        .map((adv) => (
+                          <tr key={adv.id}>
+                            <td className="p-2 font-mono">{formatDateIN(adv.date)}</td>
+                            <td className="p-2 font-mono font-bold text-amber-700">
+                              <CurrencyDisplay paise={adv.amountPaise} />
+                            </td>
+                            <td className="p-2">{adv.reason || 'Cash Advance'}</td>
+                            <td className="p-2">
+                              <StatusPill
+                                tone={adv.isFullySettled ? 'done' : 'attention'}
+                                label={adv.isFullySettled ? 'SETTLED' : 'OUTSTANDING'}
+                                size="sm"
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-neutral-border flex justify-between items-center">
               <button
+                type="button"
+                onClick={() => window.print()}
+                className="px-3.5 py-2 bg-neutral-sunk hover:bg-neutral-200 border border-neutral-border rounded-xl text-xs font-bold flex items-center gap-1.5"
+              >
+                <Printer className="w-4 h-4 text-neutral-muted" />
+                <span>Print Statement</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setShowWorkerSlipModal(false)}
-                className="text-neutral-muted hover:text-neutral-text"
+                className="px-4 py-2 bg-neutral-dark text-white rounded-xl text-xs font-bold"
               >
-                ✕
+                Close
               </button>
             </div>
+          </div>
+        )}
+      </Modal>
 
-            <div className="space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3 p-3 bg-neutral-sunk rounded-xl">
-                <div>
-                  <span className="text-2xs text-neutral-muted uppercase tracking-wider block font-bold">
-                    Trade / Skill
-                  </span>
-                  <span className="font-bold text-neutral-text">
-                    {selectedWorkerForSlip.categoryName}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-2xs text-neutral-muted uppercase tracking-wider block font-bold">
-                    Daily Wage Rate
-                  </span>
-                  <CurrencyDisplay paise={selectedWorkerForSlip.dailyWagePaise} size="sm" />
-                </div>
-              </div>
+      {/* Modal 4: Edit Worker Profile */}
+      <Modal
+        isOpen={showEditWorkerModal && !!selectedWorkerForEdit}
+        onClose={() => setShowEditWorkerModal(false)}
+        title="Edit Worker Profile"
+        subtitle={
+          selectedWorkerForEdit
+            ? `Editing ${selectedWorkerForEdit.fullName} (${selectedWorkerForEdit.workerCode})`
+            : undefined
+        }
+        maxWidth="md"
+      >
+        <form onSubmit={handleSaveEditWorker} className="space-y-4 text-xs">
+          <div>
+            <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+              Worker Full Name
+            </label>
+            <input
+              type="text"
+              required
+              value={editWorkerName}
+              onChange={(e) => setEditWorkerName(e.target.value)}
+              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-bold text-sm focus:outline-none focus:border-blue-500"
+            />
+          </div>
 
-              {/* Today's Shift Breakdown */}
-              <div className="border border-neutral-border rounded-xl p-3 space-y-2">
-                <div className="font-bold text-2xs uppercase tracking-wider text-neutral-muted">
-                  Today's Shift Hours ({selectedDate})
-                </div>
-                {sessionMap.get(selectedWorkerForSlip.id) ? (
-                  <div className="space-y-1.5 font-mono">
-                    <div className="flex justify-between">
-                      <span className="text-neutral-muted">Check In:</span>
-                      <span className="font-bold">
-                        {sessionMap.get(selectedWorkerForSlip.id)?.checkInTime.substring(11, 16)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-neutral-muted">Check Out:</span>
-                      <span className="font-bold">
-                        {sessionMap.get(selectedWorkerForSlip.id)?.checkOutTime?.substring(11, 16) || 'Still Working'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-neutral-muted">Total Net Hours:</span>
-                      <span className="font-bold text-blue-700">
-                        {sessionMap.get(selectedWorkerForSlip.id)?.totalHours.toFixed(1)} hrs
-                      </span>
-                    </div>
-                    <div className="flex justify-between pt-1 border-t border-neutral-border">
-                      <span className="font-bold text-neutral-text">Today's Gross Wage:</span>
-                      <span className="font-bold text-emerald-700">
-                        <CurrencyDisplay paise={sessionMap.get(selectedWorkerForSlip.id)?.earnedWagePaise || 0} />
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="text-neutral-muted text-2xs py-2">
-                    No attendance recorded yet today.
-                  </div>
-                )}
-              </div>
+          <div>
+            <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+              Mobile Contact Number
+            </label>
+            <input
+              type="text"
+              required
+              value={editWorkerPhone}
+              onChange={(e) => setEditWorkerPhone(e.target.value)}
+              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono text-xs focus:outline-none focus:border-blue-500"
+            />
+          </div>
 
-              {/* Advances History for Worker */}
-              <div className="border border-neutral-border rounded-xl p-3 space-y-2">
-                <div className="font-bold text-2xs uppercase tracking-wider text-neutral-muted">
-                  Advances Drawn (Kharcha)
-                </div>
-                {advances.filter((a) => a.workerId === selectedWorkerForSlip.id).length === 0 ? (
-                  <div className="text-neutral-muted text-2xs">No active advances drawn.</div>
-                ) : (
-                  <div className="space-y-1">
-                    {advances
-                      .filter((a) => a.workerId === selectedWorkerForSlip.id)
-                      .map((adv) => (
-                        <div key={adv.id} className="flex justify-between font-mono text-2xs">
-                          <span>{adv.date}: {adv.reason}</span>
-                          <span className="font-bold text-amber-800">
-                            <CurrencyDisplay paise={adv.amountPaise} size="sm" />
-                          </span>
-                        </div>
-                      ))}
-                  </div>
-                )}
-              </div>
+          <div className="grid grid-cols-3 gap-2.5">
+            <div>
+              <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                Trade Skill
+              </label>
+              <Select
+                value={editWorkerTrade}
+                onChange={(val) => setEditWorkerTrade(val)}
+                options={[
+                  { value: 'Mason', label: 'Mason' },
+                  { value: 'Mason Helper', label: 'Mason Helper' },
+                  { value: 'Bar Bender', label: 'Bar Bender' },
+                  { value: 'Shuttering Carpenter', label: 'Shuttering Carpenter' },
+                  { value: 'General Labour', label: 'General Labour' },
+                  { value: 'Electrician', label: 'Electrician' },
+                  { value: 'Plumber', label: 'Plumber' },
+                  { value: 'Machine Operator', label: 'Machine Operator' },
+                  { value: 'Supervisor', label: 'Supervisor' },
+                ]}
+                placeholder="Trade Skill"
+              />
+            </div>
 
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="px-4 py-2 bg-neutral-dark text-white rounded-tile font-bold flex items-center gap-1.5 shadow-rest min-h-[44px]"
-                >
-                  <Printer className="w-4 h-4" />
-                  <span>Print Slip</span>
-                </button>
-              </div>
+            <div>
+              <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                Daily Wage (₹)
+              </label>
+              <input
+                type="number"
+                required
+                value={editWorkerWageRupees}
+                onChange={(e) => setEditWorkerWageRupees(e.target.value)}
+                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-xs focus:outline-none focus:border-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                Standard Hours
+              </label>
+              <input
+                type="number"
+                required
+                min="1"
+                max="16"
+                value={editWorkerStdHours}
+                onChange={(e) => setEditWorkerStdHours(e.target.value)}
+                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-xs focus:outline-none focus:border-blue-500"
+              />
             </div>
           </div>
+
+          <div className="pt-3 border-t border-neutral-border flex items-center justify-between">
+            {selectedWorkerForEdit?.isActive ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (selectedWorkerForEdit) {
+                    setDeactivateModalWorker(selectedWorkerForEdit);
+                  }
+                }}
+                className="px-3 py-2 text-rose-700 hover:bg-rose-50 rounded-xl font-semibold text-xs border border-rose-200 flex items-center gap-1.5"
+              >
+                <UserMinus className="w-3.5 h-3.5" />
+                <span>Deactivate Worker</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  if (selectedWorkerForEdit) {
+                    handleReactivateWorker(selectedWorkerForEdit.id);
+                    setShowEditWorkerModal(false);
+                  }
+                }}
+                className="px-3 py-2 text-blue-700 hover:bg-blue-50 rounded-xl font-semibold text-xs border border-blue-200 flex items-center gap-1.5"
+              >
+                <RotateCw className="w-3.5 h-3.5" />
+                <span>Reactivate Worker</span>
+              </button>
+            )}
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowEditWorkerModal(false)}
+                className="px-4 py-2 border border-neutral-border rounded-xl font-semibold text-neutral-muted hover:bg-neutral-sunk min-h-[40px]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 bg-neutral-dark hover:bg-neutral-800 text-white rounded-xl font-bold shadow-raise min-h-[40px]"
+              >
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal 5: Deactivate Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={!!deactivateModalWorker}
+        onClose={() => setDeactivateModalWorker(null)}
+        onConfirm={handleConfirmDeactivate}
+        title={`Deactivate ${deactivateModalWorker?.fullName}`}
+        message={`Are you sure you want to archive ${deactivateModalWorker?.fullName} (${deactivateModalWorker?.workerCode})? They will be removed from daily muster rolls. All past attendance sessions, work hours, and wage bills will remain permanently intact for audit compliance.`}
+        confirmLabel="Deactivate Worker"
+        cancelLabel="Keep Active"
+        severity="warning"
+      >
+        <div className="mt-3">
+          <label className="block text-2xs font-bold uppercase tracking-wider text-neutral-muted mb-1">
+            Reason / Operational Note
+          </label>
+          <input
+            type="text"
+            value={deactivationReason}
+            onChange={(e) => setDeactivationReason(e.target.value)}
+            placeholder="e.g. Moved to another project site / seasonal turnover"
+            className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 text-xs font-medium focus:outline-none focus:border-blue-500"
+          />
         </div>
-      )}
+      </ConfirmationModal>
+
+      {/* Modal 6: Shift Correction Modal */}
+      <Modal
+        isOpen={showCorrectionModal && !!sessionToCorrect}
+        onClose={() => setShowCorrectionModal(false)}
+        title="Audit & Correct Shift Record"
+        subtitle={
+          workerToCorrect
+            ? `${workerToCorrect.fullName} (${workerToCorrect.workerCode}) — ${formatDateIN(
+                selectedDate
+              )}`
+            : undefined
+        }
+        maxWidth="md"
+      >
+        <form onSubmit={handleSaveCorrection} className="space-y-4 text-xs">
+          {sessionToCorrect?.isCorrected && (
+            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2">
+              <ShieldAlert className="w-4 h-4 flex-shrink-0 text-amber-700 mt-0.5" />
+              <div>
+                <span className="font-bold">Prior Correction Audit:</span> Corrected on{' '}
+                {sessionToCorrect.correctedAt
+                  ? formatDateIN(sessionToCorrect.correctedAt)
+                  : 'earlier date'}{' '}
+                by {sessionToCorrect.correctedBy || 'Supervisor'}.
+                <div className="text-2xs italic text-amber-800 mt-0.5">
+                  &ldquo;{sessionToCorrect.correctionReason}&rdquo;
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                Check-In Time
+              </label>
+              <input
+                type="time"
+                required
+                value={correctCheckInTime}
+                onChange={(e) => setCorrectCheckInTime(e.target.value)}
+                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-bold font-mono text-sm focus:outline-none focus:border-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                Check-Out Time
+              </label>
+              <input
+                type="time"
+                value={correctCheckOutTime}
+                onChange={(e) => setCorrectCheckOutTime(e.target.value)}
+                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-bold font-mono text-sm focus:outline-none focus:border-blue-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+              Break Duration
+            </label>
+            <Select
+              value={correctBreakMinutes}
+              onChange={(val) => setCorrectBreakMinutes(val)}
+              options={[
+                { value: '0', label: '0 min (No Break)' },
+                { value: '30', label: '30 min' },
+                { value: '60', label: '1 hr Lunch' },
+                { value: '90', label: '1.5 hr' },
+              ]}
+            />
+          </div>
+
+          <div>
+            <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+              Mandatory Audit Reason <span className="text-rose-500">*</span>
+            </label>
+            <textarea
+              required
+              rows={2}
+              value={correctionReasonText}
+              onChange={(e) => setCorrectionReasonText(e.target.value)}
+              placeholder="e.g. Supervisor forgot to checkout at 17:00 / Worker stayed for 2 hours approved overtime."
+              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 text-xs focus:outline-none focus:border-blue-500 font-sans"
+            />
+            <div className="text-3xs text-neutral-muted mt-1">
+              This explanation is permanently logged in the DPR and audit ledger.
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-neutral-border flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowCorrectionModal(false)}
+              className="px-4 py-2 border border-neutral-border rounded-xl font-semibold text-neutral-muted hover:bg-neutral-sunk min-h-[40px]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-raise min-h-[40px]"
+            >
+              Save Shift Correction
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

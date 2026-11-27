@@ -30,7 +30,12 @@ import {
 } from './mockData';
 import { calculateSessionHours } from './attendance';
 import { applyStockReceipt, applyStockConsumption } from './stock';
-import { queueOfflineMutation } from './db';
+import {
+  queueOfflineMutation,
+  saveDatabaseSnapshot,
+  loadDatabaseSnapshot,
+  clearAllLocalData,
+} from './db';
 
 export type ToastItem = {
   id: string;
@@ -82,7 +87,52 @@ class OperationsStore {
         });
         this.notify();
       });
+      this.initPersistence();
     }
+  }
+
+  private async initPersistence() {
+    if (typeof window === 'undefined') return;
+    try {
+      const snapshot = await loadDatabaseSnapshot();
+      if (snapshot && snapshot.projects && snapshot.projects.length > 0) {
+        this.projects = snapshot.projects;
+        this.workers = snapshot.workers;
+        this.materials = snapshot.materials;
+        this.attendanceSessions = snapshot.attendanceSessions;
+        this.stockLedger = snapshot.stockLedger;
+        this.materialReceipts = snapshot.materialReceipts;
+        this.materialConsumptions = snapshot.materialConsumptions;
+        this.expenses = snapshot.expenses;
+        this.payments = snapshot.payments;
+        this.advances = snapshot.advances;
+        this.activityLogs = snapshot.activityLogs;
+        if (!this.projects.some((p) => p.id === this.currentProjectId)) {
+          this.currentProjectId = this.projects[0]?.id || INITIAL_PROJECTS[0].id;
+        }
+        this.notify();
+      } else {
+        this.persist();
+      }
+    } catch (e) {
+      console.warn('Could not hydrate from IndexedDB:', e);
+    }
+  }
+
+  private persist() {
+    saveDatabaseSnapshot({
+      projects: this.projects,
+      workers: this.workers,
+      materials: this.materials,
+      attendanceSessions: this.attendanceSessions,
+      stockLedger: this.stockLedger,
+      materialReceipts: this.materialReceipts,
+      materialConsumptions: this.materialConsumptions,
+      expenses: this.expenses,
+      payments: this.payments,
+      advances: this.advances,
+      activityLogs: this.activityLogs,
+    }).catch(console.warn);
   }
 
   public addToast(
@@ -124,6 +174,22 @@ class OperationsStore {
   }
 
   public addWorker(workerData: Omit<Worker, 'id' | 'companyId'>): Worker {
+    // 1. Prevent accidental duplicate worker registration by mobile number
+    const cleanPhone = workerData.phone.replace(/[^0-9]/g, '');
+    if (cleanPhone.length >= 10) {
+      const duplicate = this.workers.find(
+        (w) => w.phone.replace(/[^0-9]/g, '').endsWith(cleanPhone.slice(-10))
+      );
+      if (duplicate) {
+        this.addToast({
+          type: 'error',
+          title: 'Duplicate Worker Detected',
+          message: `Worker with mobile ${workerData.phone} already exists (${duplicate.fullName} - ${duplicate.workerCode}).`,
+        });
+        throw new Error(`Worker with mobile ${workerData.phone} already exists (${duplicate.fullName}).`);
+      }
+    }
+
     const newWorker: Worker = {
       ...workerData,
       id: `w-${Date.now()}`,
@@ -148,8 +214,128 @@ class OperationsStore {
       message: `${newWorker.fullName} added to project roster.`,
     });
 
+    this.persist();
     this.notify();
     return newWorker;
+  }
+
+  public updateWorker(workerId: string, updates: Partial<Worker>): Worker | undefined {
+    const index = this.workers.findIndex((w) => w.id === workerId);
+    if (index === -1) return undefined;
+
+    this.workers[index] = { ...this.workers[index], ...updates };
+
+    this.activityLogs.unshift({
+      id: `LOG-${Date.now()}`,
+      projectId: this.workers[index].assignedProjectId,
+      action: 'WORKER_UPDATED',
+      entityType: 'attendance',
+      entityId: workerId,
+      details: `Updated details for ${this.workers[index].fullName}`,
+      userName: 'Site Supervisor',
+      createdAt: new Date().toISOString(),
+    });
+
+    this.addToast({
+      type: 'success',
+      title: 'Worker Profile Updated',
+      message: `Changes to ${this.workers[index].fullName} saved successfully.`,
+    });
+
+    this.persist();
+    this.notify();
+    return this.workers[index];
+  }
+
+  public deactivateWorker(workerId: string, reason: string = 'Left project / resigned'): void {
+    const worker = this.workers.find((w) => w.id === workerId);
+    if (!worker) return;
+
+    // If currently checked in, close their shift first so no hanging shifts exist
+    const today = this.selectedDate;
+    const activeSession = this.attendanceSessions.find(
+      (s) => s.workerId === workerId && s.status === 'checked_in' && s.checkInTime.startsWith(today)
+    );
+    if (activeSession) {
+      const checkOutISO = `${today}T17:00:00.000Z`;
+      const breakdown = calculateSessionHours(activeSession.checkInTime, checkOutISO, 0, worker);
+      activeSession.checkOutTime = checkOutISO;
+      activeSession.regularHours = breakdown.regularHours;
+      activeSession.overtimeHours = breakdown.overtimeHours;
+      activeSession.totalHours = breakdown.netHours;
+      activeSession.earnedWagePaise = breakdown.earnedWagePaise;
+      activeSession.status = 'checked_out';
+      activeSession.checkOutSupervisorName = 'System Auto-Checkout';
+    }
+
+    worker.isActive = false;
+    worker.deactivatedAt = new Date().toISOString();
+    worker.deactivationReason = reason;
+
+    this.activityLogs.unshift({
+      id: `LOG-${Date.now()}`,
+      projectId: worker.assignedProjectId,
+      action: 'WORKER_DEACTIVATED',
+      entityType: 'attendance',
+      entityId: workerId,
+      details: `Deactivated worker ${worker.fullName} (${worker.workerCode}): ${reason}. Historical records preserved.`,
+      userName: 'Site Supervisor',
+      createdAt: new Date().toISOString(),
+    });
+
+    this.addToast({
+      type: 'warning',
+      title: 'Worker Deactivated',
+      message: `${worker.fullName} deactivated. Historical attendance and wage data preserved.`,
+    });
+
+    this.persist();
+    this.notify();
+  }
+
+  public reactivateWorker(workerId: string): void {
+    const worker = this.workers.find((w) => w.id === workerId);
+    if (!worker) return;
+
+    worker.isActive = true;
+    worker.deactivatedAt = undefined;
+    worker.deactivationReason = undefined;
+
+    this.activityLogs.unshift({
+      id: `LOG-${Date.now()}`,
+      projectId: worker.assignedProjectId,
+      action: 'WORKER_REACTIVATED',
+      entityType: 'attendance',
+      entityId: workerId,
+      details: `Reactivated worker ${worker.fullName} (${worker.workerCode}) on active roster.`,
+      userName: 'Site Supervisor',
+      createdAt: new Date().toISOString(),
+    });
+
+    this.addToast({
+      type: 'success',
+      title: 'Worker Reactivated',
+      message: `${worker.fullName} restored to active muster roster.`,
+    });
+
+    this.persist();
+    this.notify();
+  }
+
+  public toggleWorkerActive(workerId: string): void {
+    const worker = this.workers.find((w) => w.id === workerId);
+    if (!worker) return;
+
+    if (worker.isActive) {
+      this.deactivateWorker(workerId);
+    } else {
+      this.reactivateWorker(workerId);
+    }
+  }
+
+  public deleteWorker(workerId: string): void {
+    // Instead of destroying historical records, archive/deactivate
+    this.deactivateWorker(workerId, 'Removed from active project site roster');
   }
 
   public addMaterial(materialData: Omit<Material, 'id'>): Material {
@@ -176,6 +362,7 @@ class OperationsStore {
       message: `${newMaterial.name} added to site inventory.`,
     });
 
+    this.persist();
     this.notify();
     return newMaterial;
   }
@@ -203,8 +390,8 @@ class OperationsStore {
     return this.projects.find((p) => p.id === this.currentProjectId);
   }
 
-  public getProjectWorkers(projectId: string = this.currentProjectId): Worker[] {
-    return this.workers.filter((w) => w.assignedProjectId === projectId && w.isActive);
+  public getProjectWorkers(projectId: string = this.currentProjectId, includeInactive: boolean = false): Worker[] {
+    return this.workers.filter((w) => w.assignedProjectId === projectId && (includeInactive || w.isActive));
   }
 
   public getProjectMaterials(projectId: string = this.currentProjectId): Material[] {
@@ -237,22 +424,35 @@ class OperationsStore {
 
   /**
    * Check in workers (Morning Attendance)
+   * Strictly enforces:
+   * - Cannot check in already checked-in workers (idempotent guard)
+   * - Inactive workers are excluded
    */
   public checkInWorkers(
     workerIds: string[],
     checkInTimeISO: string = new Date().toISOString(),
     supervisorName: string = 'Site Supervisor'
-  ): void {
+  ): { checkedInCount: number; skippedCount: number } {
     const today = checkInTimeISO.split('T')[0];
     const newSessions: AttendanceSession[] = [];
+    let skippedCount = 0;
 
     for (const workerId of workerIds) {
-      // Check if already checked in and not checked out
+      const worker = this.workers.find((w) => w.id === workerId);
+      if (!worker || !worker.isActive) {
+        skippedCount++;
+        continue;
+      }
+
+      // Check if already checked in today and not checked out
       const existingActive = this.attendanceSessions.find(
         (s) => s.workerId === workerId && s.status === 'checked_in' && s.checkInTime.startsWith(today)
       );
 
-      if (existingActive) continue; // Already on site
+      if (existingActive) {
+        skippedCount++;
+        continue; // Strictly reject duplicate check-in
+      }
 
       const session: AttendanceSession = {
         id: `ATT-${Date.now()}-${workerId}`,
@@ -265,46 +465,59 @@ class OperationsStore {
         totalHours: 0,
         earnedWagePaise: 0,
         status: 'checked_in',
+        checkInSupervisorName: supervisorName,
       };
 
       this.attendanceSessions.push(session);
       newSessions.push(session);
     }
 
-    // Log Activity
-    this.activityLogs.unshift({
-      id: `LOG-${Date.now()}`,
-      projectId: this.currentProjectId,
-      action: 'ATTENDANCE_CHECK_IN',
-      entityType: 'attendance',
-      entityId: `bulk-${workerIds.length}`,
-      details: `Checked in ${workerIds.length} worker(s) at ${checkInTimeISO.substring(11, 16)}`,
-      userName: supervisorName,
-      createdAt: new Date().toISOString(),
-    });
+    if (newSessions.length > 0) {
+      this.activityLogs.unshift({
+        id: `LOG-${Date.now()}`,
+        projectId: this.currentProjectId,
+        action: 'ATTENDANCE_CHECK_IN',
+        entityType: 'attendance',
+        entityId: `bulk-${newSessions.length}`,
+        details: `Checked in ${newSessions.length} worker(s) at ${checkInTimeISO.substring(11, 16)}`,
+        userName: supervisorName,
+        createdAt: new Date().toISOString(),
+      });
 
-    // Queue in Dexie offline outbox
-    queueOfflineMutation('CHECK_IN', { workerIds, checkInTimeISO, supervisorName }).catch(console.error);
+      queueOfflineMutation('CHECK_IN', { workerIds, checkInTimeISO, supervisorName }).catch(console.error);
 
-    this.addToast({
-      type: 'success',
-      title: 'Attendance Marked (Check-In)',
-      message: `${workerIds.length} worker(s) checked in at ${checkInTimeISO.substring(11, 16)}.`,
-    });
+      this.addToast({
+        type: 'success',
+        title: 'Attendance Marked (Check-In)',
+        message: `${newSessions.length} worker(s) checked in at ${checkInTimeISO.substring(11, 16)}.${skippedCount > 0 ? ` (${skippedCount} already on site / skipped)` : ''}`,
+      });
+    } else if (skippedCount > 0) {
+      this.addToast({
+        type: 'warning',
+        title: 'Already Checked In',
+        message: 'Selected worker(s) are already actively checked in on site today.',
+      });
+    }
 
+    this.persist();
     this.notify();
+    return { checkedInCount: newSessions.length, skippedCount };
   }
 
   /**
    * Check out workers (Afternoon / Evening Checkout)
+   * Strictly enforces:
+   * - Only checks out workers who are currently checked in
+   * - Computes exact regular & overtime hours and wage liability
    */
   public checkOutWorkers(
     workerIds: string[],
     checkOutTimeISO: string = new Date().toISOString(),
     breakMinutes: number = 0,
     supervisorName: string = 'Site Supervisor'
-  ): void {
+  ): { checkedOutCount: number } {
     const workerMap = new Map(this.workers.map((w) => [w.id, w]));
+    let count = 0;
 
     for (const workerId of workerIds) {
       const activeSession = this.attendanceSessions.find(
@@ -330,28 +543,102 @@ class OperationsStore {
       activeSession.totalHours = breakdown.netHours;
       activeSession.earnedWagePaise = breakdown.earnedWagePaise;
       activeSession.status = 'checked_out';
+      activeSession.checkOutSupervisorName = supervisorName;
+      count++;
     }
 
+    if (count > 0) {
+      this.activityLogs.unshift({
+        id: `LOG-${Date.now()}`,
+        projectId: this.currentProjectId,
+        action: 'ATTENDANCE_CHECK_OUT',
+        entityType: 'attendance',
+        entityId: `bulk-checkout-${count}`,
+        details: `Checked out ${count} worker(s) at ${checkOutTimeISO.substring(11, 16)}`,
+        userName: supervisorName,
+        createdAt: new Date().toISOString(),
+      });
+
+      queueOfflineMutation('CHECK_OUT', { workerIds, checkOutTimeISO, breakMinutes, supervisorName }).catch(console.error);
+
+      this.addToast({
+        type: 'info',
+        title: 'Check-Out Recorded',
+        message: `${count} worker(s) checked out at ${checkOutTimeISO.substring(11, 16)}. Hours & wages calculated.`,
+      });
+    }
+
+    this.persist();
+    this.notify();
+    return { checkedOutCount: count };
+  }
+
+  /**
+   * Correct an attendance session record with full audit trail
+   */
+  public correctAttendanceSession(
+    sessionId: string,
+    corrections: {
+      checkInTime?: string;
+      checkOutTime?: string;
+      breakMinutes?: number;
+      reason: string;
+      supervisorName: string;
+    }
+  ): AttendanceSession | undefined {
+    const session = this.attendanceSessions.find((s) => s.id === sessionId);
+    if (!session) return undefined;
+
+    const worker = this.workers.find((w) => w.id === session.workerId);
+    if (!worker) return undefined;
+
+    // Preserve originals
+    if (!session.originalCheckInTime) session.originalCheckInTime = session.checkInTime;
+    if (!session.originalCheckOutTime && session.checkOutTime) session.originalCheckOutTime = session.checkOutTime;
+
+    if (corrections.checkInTime) session.checkInTime = corrections.checkInTime;
+    if (corrections.checkOutTime) session.checkOutTime = corrections.checkOutTime;
+    if (typeof corrections.breakMinutes === 'number') session.breakMinutes = corrections.breakMinutes;
+
+    if (session.checkOutTime) {
+      const breakdown = calculateSessionHours(
+        session.checkInTime,
+        session.checkOutTime,
+        session.breakMinutes || 0,
+        worker
+      );
+      session.regularHours = breakdown.regularHours;
+      session.overtimeHours = breakdown.overtimeHours;
+      session.totalHours = breakdown.netHours;
+      session.earnedWagePaise = breakdown.earnedWagePaise;
+      session.status = 'checked_out';
+    }
+
+    session.isCorrected = true;
+    session.correctionReason = corrections.reason;
+    session.correctedBy = corrections.supervisorName;
+    session.correctedAt = new Date().toISOString();
+
     this.activityLogs.unshift({
-      id: `LOG-${Date.now()}`,
+      id: `LOG-CORR-${Date.now()}`,
       projectId: this.currentProjectId,
-      action: 'ATTENDANCE_CHECK_OUT',
+      action: 'ATTENDANCE_CORRECTED',
       entityType: 'attendance',
-      entityId: `bulk-checkout-${workerIds.length}`,
-      details: `Checked out ${workerIds.length} worker(s) at ${checkOutTimeISO.substring(11, 16)}`,
-      userName: supervisorName,
+      entityId: sessionId,
+      details: `Corrected shift for ${worker.fullName}: ${session.totalHours} hrs (₹${(session.earnedWagePaise / 100).toLocaleString('en-IN')}). Reason: ${corrections.reason}`,
+      userName: corrections.supervisorName,
       createdAt: new Date().toISOString(),
     });
 
-    queueOfflineMutation('CHECK_OUT', { workerIds, checkOutTimeISO, breakMinutes, supervisorName }).catch(console.error);
-
     this.addToast({
-      type: 'info',
-      title: 'Check-Out Recorded',
-      message: `${workerIds.length} worker(s) checked out at ${checkOutTimeISO.substring(11, 16)}. Hours updated.`,
+      type: 'warning',
+      title: 'Shift Attendance Corrected',
+      message: `Audit correction applied for ${worker.fullName}: ${session.totalHours} hrs recalculation stored.`,
     });
 
+    this.persist();
     this.notify();
+    return session;
   }
 
   /**
@@ -422,6 +709,7 @@ class OperationsStore {
       message: `${receipt.quantity} ${receipt.uom} ${receipt.materialName} recorded (${receiptNumber}).`,
     });
 
+    this.persist();
     this.notify();
     return fullReceipt;
   }
@@ -475,6 +763,7 @@ class OperationsStore {
       message: `Used ${consumption.quantity} ${consumption.uom} ${consumption.materialName} for ${consumption.workPackageName || 'Works'}.`,
     });
 
+    this.persist();
     this.notify();
     return fullConsumption;
   }
@@ -509,6 +798,7 @@ class OperationsStore {
       message: `${expense.category}: ₹${(expense.amountPaise / 100).toLocaleString('en-IN')}`,
     });
 
+    this.persist();
     this.notify();
     return expense;
   }
@@ -555,6 +845,7 @@ class OperationsStore {
       message: `Paid ₹${(payment.amountPaise / 100).toLocaleString('en-IN')} via ${payment.paymentMode.toUpperCase()}`,
     });
 
+    this.persist();
     this.notify();
     return payment;
   }
@@ -573,9 +864,10 @@ class OperationsStore {
     this.advances.unshift(advance);
     this.addToast({
       type: 'success',
-      title: 'Cash Advance (Kharcha) Recorded',
+      title: 'Worker Cash Advance Recorded',
       message: `₹${(advance.amountPaise / 100).toLocaleString('en-IN')} disbursed.`,
     });
+    this.persist();
     this.notify();
     return advance;
   }
@@ -669,6 +961,7 @@ class OperationsStore {
       createdAt: new Date().toISOString(),
     });
 
+    this.persist();
     this.notify();
 
     return {
@@ -748,7 +1041,8 @@ class OperationsStore {
   /**
    * Reset store to initial seed state
    */
-  public resetToDefaults(): void {
+  public async resetToDefaults(): Promise<void> {
+    await clearAllLocalData();
     this.projects = JSON.parse(JSON.stringify(INITIAL_PROJECTS));
     this.currentProjectId = INITIAL_PROJECTS[0].id;
     this.workers = JSON.parse(JSON.stringify(INITIAL_WORKERS));
@@ -760,6 +1054,7 @@ class OperationsStore {
     this.materialConsumptions = [];
     this.stockLedger = [];
     this.activityLogs = JSON.parse(JSON.stringify(INITIAL_ACTIVITY_LOGS));
+    this.persist();
     this.notify();
   }
 }

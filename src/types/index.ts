@@ -93,9 +93,12 @@ export interface Worker {
   standardHoursPerDay: number; // default 8.0
   overtimeMultiplier: number; // default 1.0 or 1.5
   isActive: boolean;
+  deactivatedAt?: string;
+  deactivationReason?: string;
   dateOfJoining: string;
   photoUrl?: string;
   notes?: string;
+  emergencyContact?: string;
 }
 
 export interface AttendanceEvent {
@@ -125,6 +128,14 @@ export interface AttendanceSession {
   totalHours: number;
   earnedWagePaise: number;
   status: 'checked_in' | 'checked_out' | 'corrected';
+  checkInSupervisorName?: string;
+  checkOutSupervisorName?: string;
+  isCorrected?: boolean;
+  correctionReason?: string;
+  correctedBy?: string;
+  correctedAt?: string;
+  originalCheckInTime?: string;
+  originalCheckOutTime?: string;
 }
 
 export interface WorkerAdvance {

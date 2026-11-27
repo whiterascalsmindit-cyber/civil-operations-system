@@ -4,10 +4,13 @@ import {
   TrendingUp,
   Clock,
   Layers,
+  Plus,
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
 import { StatusPill } from '../../components/shared/StatusPill';
 import { CurrencyDisplay } from '../../components/shared/CurrencyDisplay';
+import { Modal } from '../../components/ui/Modal';
+import { formatDateIN } from '../../lib/dateFormat';
 
 interface WorkPackageProgress {
   name: string;
@@ -37,6 +40,27 @@ export const ProjectsView: React.FC = () => {
     { name: 'Flooring & Tiling', pct: 0, status: 'not_started', assignedContractor: 'Venkateshwara Tiles' },
     { name: 'Painting & Finishing', pct: 0, status: 'not_started', assignedContractor: 'Asian Paints Pro' },
   ]);
+
+  const [showAddPackageModal, setShowAddPackageModal] = useState(false);
+  const [newPackageName, setNewPackageName] = useState('');
+  const [newPackageContractor, setNewPackageContractor] = useState('Direct Labour');
+
+  const handleAddPackage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPackageName.trim()) return;
+    setPackages((prev) => [
+      ...prev,
+      {
+        name: newPackageName.trim(),
+        pct: 0,
+        status: 'not_started',
+        assignedContractor: newPackageContractor.trim() || 'Direct Labour',
+      },
+    ]);
+    addToast(`Added work package: ${newPackageName.trim()}`, 'success');
+    setNewPackageName('');
+    setShowAddPackageModal(false);
+  };
 
   const currentProject = projects.find((p) => p.id === currentProjectId) || projects[0];
 
@@ -141,7 +165,7 @@ export const ProjectsView: React.FC = () => {
                   <span className="text-neutral-muted block text-2xs uppercase tracking-wider font-bold">
                     Start Date
                   </span>
-                  <span className="font-mono text-neutral-muted">{p.startDate}</span>
+                  <span className="font-mono text-neutral-muted">{formatDateIN(p.startDate)}</span>
                 </div>
               </div>
             </div>
@@ -221,9 +245,16 @@ export const ProjectsView: React.FC = () => {
               Supervisors can update progress milestones directly from the site.
             </p>
           </div>
-          <span className="text-2xs text-neutral-muted">
-            Tap +10% or -10% to record progress
-          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowAddPackageModal(true)}
+              className="px-3 py-1.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl text-xs font-bold shadow-raise flex items-center gap-1.5 min-h-[36px]"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Package</span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -256,17 +287,17 @@ export const ProjectsView: React.FC = () => {
               </div>
 
               <div className="flex items-center justify-between text-2xs pt-1">
-                <span
-                  className={`px-2 py-0.5 rounded font-bold uppercase tracking-wider text-2xs ${
+                <StatusPill
+                  tone={
                     wp.status === 'completed'
-                      ? 'bg-emerald-100 text-emerald-800'
+                      ? 'done'
                       : wp.status === 'in_progress'
-                      ? 'bg-blue-100 text-blue-800'
-                      : 'bg-neutral-200 text-neutral-700'
-                  }`}
-                >
-                  {wp.status.replace('_', ' ')}
-                </span>
+                      ? 'active'
+                      : 'idle'
+                  }
+                  label={wp.status.replace('_', ' ').toUpperCase()}
+                  size="sm"
+                />
 
                 {/* Supervisor quick increment buttons */}
                 <div className="flex items-center gap-1.5">
@@ -274,27 +305,27 @@ export const ProjectsView: React.FC = () => {
                     type="button"
                     onClick={() => handleUpdateProgress(idx, wp.pct - 10)}
                     disabled={wp.pct <= 0}
-                    className="w-7 h-7 rounded-lg bg-neutral-surface border border-neutral-border hover:bg-neutral-sunk font-bold text-xs disabled:opacity-40 flex items-center justify-center"
+                    className="px-2 h-7 rounded-lg bg-neutral-surface border border-neutral-border hover:bg-neutral-sunk font-bold text-xs disabled:opacity-40 flex items-center justify-center transition-all active:scale-95"
                     title="Decrease 10%"
                   >
-                    -
+                    -10%
                   </button>
                   <button
                     type="button"
                     onClick={() => handleUpdateProgress(idx, wp.pct + 10)}
                     disabled={wp.pct >= 100}
-                    className="w-7 h-7 rounded-lg bg-neutral-surface border border-neutral-border hover:bg-neutral-sunk font-bold text-xs disabled:opacity-40 flex items-center justify-center text-blue-600"
+                    className="px-2 h-7 rounded-lg bg-neutral-surface border border-neutral-border hover:bg-neutral-sunk font-bold text-xs disabled:opacity-40 flex items-center justify-center text-blue-600 transition-all active:scale-95"
                     title="Advance 10%"
                   >
-                    +
+                    +10%
                   </button>
                   {wp.pct < 100 && (
                     <button
                       type="button"
                       onClick={() => handleUpdateProgress(idx, 100)}
-                      className="px-2 h-7 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 font-bold text-2xs"
+                      className="px-2.5 h-7 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 font-bold text-2xs transition-all active:scale-95"
                     >
-                      Done
+                      Mark 100%
                     </button>
                   )}
                 </div>
@@ -303,6 +334,61 @@ export const ProjectsView: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {/* Add Work Package Modal */}
+      <Modal
+        isOpen={showAddPackageModal}
+        onClose={() => setShowAddPackageModal(false)}
+        title="Add Work Package"
+        subtitle="Create a new milestone or work package for this project site"
+        maxWidth="md"
+      >
+        <form onSubmit={handleAddPackage} className="space-y-4 text-xs">
+          <div>
+            <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+              Work Package Name
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Waterproofing & Sunken Slabs"
+              value={newPackageName}
+              onChange={(e) => setNewPackageName(e.target.value)}
+              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-bold text-sm focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+              Assigned Subcontractor / Agency
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Dr. Fixit Authorized Agency"
+              value={newPackageContractor}
+              onChange={(e) => setNewPackageContractor(e.target.value)}
+              className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-medium text-xs focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div className="pt-3 border-t border-neutral-border flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowAddPackageModal(false)}
+              className="px-4 py-2 border border-neutral-border rounded-xl font-semibold text-neutral-muted hover:bg-neutral-sunk min-h-[40px]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 bg-neutral-dark hover:bg-neutral-800 text-white rounded-xl font-bold shadow-raise min-h-[40px]"
+            >
+              Create Package
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

@@ -12,7 +12,8 @@ export function useOperations() {
   }, []);
 
   const currentProject = store.getCurrentProject();
-  const projectWorkers = store.getProjectWorkers();
+  const projectWorkers = store.getProjectWorkers(store.currentProjectId, false);
+  const allProjectWorkers = store.getProjectWorkers(store.currentProjectId, true);
   const projectMaterials = store.getProjectMaterials();
   const todaySessions = store.getTodaySessions();
   const projectExpenses = store.getProjectExpenses();
@@ -28,6 +29,7 @@ export function useOperations() {
     selectedDate: store.selectedDate,
     isOnline: store.isOnline,
     workers: projectWorkers,
+    allProjectWorkers,
     allWorkers: store.workers,
     materials: projectMaterials,
     allMaterials: store.materials,
@@ -48,6 +50,12 @@ export function useOperations() {
     addToast: store.addToast.bind(store),
     dismissToast: store.dismissToast.bind(store),
     addWorker: store.addWorker.bind(store),
+    updateWorker: store.updateWorker.bind(store),
+    deactivateWorker: store.deactivateWorker.bind(store),
+    reactivateWorker: store.reactivateWorker.bind(store),
+    toggleWorkerActive: store.toggleWorkerActive.bind(store),
+    deleteWorker: store.deleteWorker.bind(store),
+    correctAttendanceSession: store.correctAttendanceSession.bind(store),
     addMaterial: store.addMaterial.bind(store),
     // Actions
     setCurrentProject: (id: string) => store.setCurrentProject(id),

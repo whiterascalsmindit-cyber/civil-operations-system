@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
 import { CurrencyDisplay } from '../../components/shared/CurrencyDisplay';
+import { Select } from '../../components/ui/Select';
+import { formatDateIN } from '../../lib/dateFormat';
 
 export const ReportsView: React.FC = () => {
   const {
@@ -90,19 +92,19 @@ export const ReportsView: React.FC = () => {
 ━━━━━━━━━━━━━━━━━━━━
 🏢 *Project:* ${currentProject?.name || 'Project'} (${currentProject?.code || 'PRJ'})
 📍 *Location:* ${currentProject?.location || 'Site'}
-📅 *Date:* ${selectedDate}
+📅 *Date:* ${formatDateIN(selectedDate)}
 🌤️ *Weather:* ${weatherCondition}
 🛡️ *Safety:* ${safetyStatus}
 
-👷 *LABOUR & MANPOWER (HAAZRI):*
+👷 *LABOUR & MANPOWER DEPLOYMENT:*
 • Total Workers Present: *${presentWorkers}*
 • Total Labour Hours: *${totalHours.toFixed(1)} hrs*
 • Daily Wage Cost: *₹${formattedWages}*
 
-📦 *KEY MATERIALS ON SITE (MAAL):*
+📦 *KEY MATERIALS INVENTORY:*
 ${materialsLines}
 
-🔨 *TODAY'S WORK DONE (KAM):*
+🔨 *PROGRESS & SITE ACTIVITIES:*
 ${workProgressNotes}
 
 ━━━━━━━━━━━━━━━━━━━━
@@ -230,33 +232,33 @@ _Generated via SBB Constructions Operations System_`
                 <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
                   Weather Condition
                 </label>
-                <div className="relative">
-                  <select
-                    value={weatherCondition}
-                    onChange={(e) => setWeatherCondition(e.target.value as any)}
-                    className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-semibold text-xs focus:outline-none"
-                  >
-                    <option value="Sunny / Clear">☀️ Sunny / Clear (Standard shift)</option>
-                    <option value="Partly Cloudy">⛅ Partly Cloudy (Full shift)</option>
-                    <option value="Rain / Delay">🌧️ Rain / Monsoon (2h Work Stoppage)</option>
-                    <option value="High Dust / Winds">💨 High Dust / Winds (Crane delayed)</option>
-                  </select>
-                </div>
+                <Select
+                  value={weatherCondition}
+                  onChange={(val) => setWeatherCondition(val as any)}
+                  options={[
+                    { value: 'Sunny / Clear', label: '☀️ Sunny / Clear (Standard shift)' },
+                    { value: 'Partly Cloudy', label: '⛅ Partly Cloudy (Full shift)' },
+                    { value: 'Rain / Delay', label: '🌧️ Rain / Monsoon (Work Stoppage)' },
+                    { value: 'High Dust / Winds', label: '💨 High Dust / Winds (Crane delayed)' },
+                  ]}
+                  size="sm"
+                />
               </div>
 
               <div>
                 <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
                   Safety & Incident Status
                 </label>
-                <select
+                <Select
                   value={safetyStatus}
-                  onChange={(e) => setSafetyStatus(e.target.value as any)}
-                  className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-semibold text-xs focus:outline-none"
-                >
-                  <option value="Zero Incidents (Safe Day)">🛡️ Zero Incidents (Safe Day)</option>
-                  <option value="Minor First Aid">⚠️ Minor First Aid (Scrape/Cut treated)</option>
-                  <option value="Work Stoppage">🛑 Safety Stoppage / Tool Box Meeting</option>
-                </select>
+                  onChange={(val) => setSafetyStatus(val as any)}
+                  options={[
+                    { value: 'Zero Incidents (Safe Day)', label: '🛡️ Zero Incidents (Safe Day)' },
+                    { value: 'Minor First Aid', label: '⚠️ Minor First Aid (Treated on site)' },
+                    { value: 'Work Stoppage', label: '🛑 Safety Stoppage / Toolbox Meeting' },
+                  ]}
+                  size="sm"
+                />
               </div>
             </div>
 
@@ -280,15 +282,15 @@ _Generated via SBB Constructions Operations System_`
             <div className="border-b-2 border-neutral-dark pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <img
-                  src="/sbb-logo.png"
+                  src="/sbb-logo-tight.png"
                   alt="SBB Constructions"
-                  className="w-12 h-12 object-contain rounded-xl p-0.5 bg-white border border-neutral-border shadow-sm flex-shrink-0"
+                  className="h-11 sm:h-12 w-auto object-contain flex-shrink-0 select-none"
                 />
                 <div>
                   <div className="text-2xs uppercase tracking-widest text-neutral-muted font-bold">
-                    SBB Constructions — Site Operations
+                    SBB Constructions — Operations Platform
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-neutral-dark">
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-neutral-dark tracking-tight">
                     DAILY PROGRESS REPORT (DPR)
                   </h2>
                   <div className="text-xs text-neutral-muted font-semibold mt-0.5">
@@ -300,7 +302,7 @@ _Generated via SBB Constructions Operations System_`
               <div className="sm:text-right text-xs space-y-1">
                 <div>
                   <span className="text-neutral-muted">Report Date: </span>
-                  <span className="font-bold font-mono text-neutral-text text-sm">{selectedDate}</span>
+                  <span className="font-bold font-mono text-neutral-text text-sm">{formatDateIN(selectedDate)}</span>
                 </div>
                 <div className="flex items-center sm:justify-end gap-2 text-2xs text-neutral-muted">
                   <span className="flex items-center gap-1 font-semibold">
@@ -475,7 +477,7 @@ _Generated via SBB Constructions Operations System_`
           <div className="p-4 border-b border-neutral-border flex items-center justify-between">
             <div>
               <h3 className="font-extrabold text-sm text-neutral-text">Daily Worker Muster & Wage Audit Statement</h3>
-              <p className="text-2xs text-neutral-muted">Shift date: {selectedDate} | Project: {currentProject?.name}</p>
+              <p className="text-2xs text-neutral-muted">Shift date: {formatDateIN(selectedDate)} | Project: {currentProject?.name}</p>
             </div>
             <div className="text-right">
               <span className="text-2xs text-neutral-muted block">Total Shift Liability</span>
@@ -560,7 +562,7 @@ _Generated via SBB Constructions Operations System_`
               <tbody className="divide-y divide-neutral-border">
                 {stockLedger.map((l) => (
                   <tr key={l.id} className="hover:bg-neutral-ground">
-                    <td className="p-3 font-mono text-neutral-muted">{l.transactionDate}</td>
+                    <td className="p-3 font-mono text-neutral-muted">{formatDateIN(l.transactionDate)}</td>
                     <td className="p-3 font-bold text-neutral-text">{l.materialName}</td>
                     <td className="p-3 uppercase font-semibold text-2xs">
                       {l.transactionType}

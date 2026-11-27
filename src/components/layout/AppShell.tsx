@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   LayoutDashboard,
@@ -8,19 +8,22 @@ import {
   Briefcase,
   FileSpreadsheet,
   Building2,
-  Calendar,
   Menu,
   X,
-  PlayCircle,
   RotateCcw,
   Zap,
   Plus,
   Truck,
   Hammer,
   Banknote,
+  Search,
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
 import { OfflineBanner } from '../shared/OfflineBanner';
+import { Select } from '../ui/Select';
+import { DatePicker } from '../ui/DatePicker';
+import { CommandBar } from '../shared/CommandBar';
+import { ConfirmationModal } from '../ui/ConfirmationModal';
 
 interface AppShellProps {
   currentTab: string;
@@ -40,70 +43,38 @@ export const AppShell: React.FC<AppShellProps> = ({
     selectedDate,
     setSelectedDate,
     isOnline,
-    runExact84HourScenario,
-    runExactCementStockTest,
     resetToDefaults,
   } = useOperations();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [speedDialOpen, setSpeedDialOpen] = useState(false);
-  const [scenarioBanner, setScenarioBanner] = useState<string | null>(null);
+  const [commandBarOpen, setCommandBarOpen] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setCommandBarOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const navItems = [
-    { id: 'dashboard', label: 'Overview', sub: 'Site Dashboard', icon: LayoutDashboard },
-    { id: 'labour', label: 'Attendance (Haazri)', sub: 'Workers & Shifts', icon: Users },
-    { id: 'materials', label: 'Materials (Maal)', sub: 'Stock In & Used', icon: Package },
-    { id: 'expenses', label: 'Kharcha & Cash', sub: 'Expenses & Advances', icon: Receipt },
-    { id: 'projects', label: 'Sites & Work', sub: 'Project Milestones', icon: Briefcase },
-    { id: 'reports', label: 'Daily Diary & DPR', sub: 'WhatsApp & Print', icon: FileSpreadsheet },
+    { id: 'dashboard', label: 'Overview', sub: 'Site KPIs & Activity', icon: LayoutDashboard },
+    { id: 'labour', label: 'Attendance & Shifts', sub: 'Worker Roster & Logs', icon: Users },
+    { id: 'materials', label: 'Materials & Stock', sub: 'Receipts & Consumption', icon: Package },
+    { id: 'expenses', label: 'Expenses & Advances', sub: 'Petty Cash & Ledger', icon: Receipt },
+    { id: 'projects', label: 'Projects & Milestones', sub: 'Work Package Tracking', icon: Briefcase },
+    { id: 'reports', label: 'Daily Progress Report', sub: 'Audit DPR & Exports', icon: FileSpreadsheet },
   ];
-
-  const handleRun84HourTest = () => {
-    try {
-      const res = runExact84HourScenario();
-      setScenarioBanner(
-        `SUCCESS: 84-Hour Labour Scenario Verified! (6 workers @ 6h = 36h, 4 workers @ 12h = 48h. Total = ${res.totalHours} hrs).`
-      );
-      setTimeout(() => setScenarioBanner(null), 8000);
-    } catch (e: any) {
-      alert(e.message);
-    }
-  };
-
-  const handleRunCementTest = () => {
-    try {
-      const res = runExactCementStockTest();
-      setScenarioBanner(
-        `SUCCESS: Cement Inventory Test Passed! (Opening: 0 + Received: ${res.receivedQty} - Consumed: ${res.consumedQty} = Closing: ${res.closingStock} bags in Stock Ledger).`
-      );
-      setTimeout(() => setScenarioBanner(null), 8000);
-    } catch (e: any) {
-      alert(e.message);
-    }
-  };
 
   return (
     <div className="min-h-screen flex flex-col bg-neutral-ground text-neutral-text font-sans pb-16 md:pb-0">
       {/* Offline Status Top Alert */}
       <OfflineBanner isOnline={isOnline} />
-
-      {/* Test Scenario Quick Banner if triggered */}
-      {scenarioBanner && (
-        <div className="bg-emerald-600 text-white px-4 py-2.5 text-xs font-semibold flex items-center justify-between shadow-raise animate-fadeIn">
-          <div className="flex items-center gap-2 max-w-7xl mx-auto w-full">
-            <span className="bg-white/20 px-2 py-0.5 rounded text-2xs uppercase tracking-wider">
-              Verification Engine
-            </span>
-            <span>{scenarioBanner}</span>
-            <button
-              onClick={() => setScenarioBanner(null)}
-              className="ml-auto text-white hover:text-emerald-100 p-1"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Top Header */}
       <header className="sticky top-0 z-30 bg-neutral-surface border-b border-neutral-border shadow-rest">
@@ -119,84 +90,65 @@ export const AppShell: React.FC<AppShellProps> = ({
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-3">
               <img
-                src="/sbb-logo.png"
+                src="/sbb-logo-tight.png"
                 alt="SBB Constructions"
-                className="w-10 h-10 object-contain rounded-xl p-0.5 bg-white border border-neutral-border shadow-sm flex-shrink-0"
+                className="h-9 sm:h-10 w-auto object-contain select-none transition-transform hover:scale-102"
               />
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-base tracking-tight text-neutral-text">
-                    SBB Constructions
-                  </span>
-                  <span className="hidden sm:inline-block text-2xs uppercase tracking-widest text-emerald-800 bg-emerald-50 border border-emerald-300 px-1.5 py-0.5 rounded-full font-bold">
-                    Site Ops
-                  </span>
-                </div>
-                <div className="text-2xs text-neutral-muted hidden sm:block font-medium">
-                  Civil Project Operations System
-                </div>
-              </div>
+              <span className="hidden lg:inline-block text-3xs uppercase tracking-widest text-neutral-muted font-bold px-2 py-0.5 bg-neutral-sunk border border-neutral-border rounded-md">
+                Operations Platform
+              </span>
             </div>
           </div>
 
           {/* Project & Date Selectors */}
-          <div className="flex items-center gap-2 sm:gap-4">
-            {/* Global Project Dropdown */}
-            <div className="flex items-center gap-1.5 bg-neutral-sunk px-3 py-1.5 rounded-xl border border-neutral-border">
-              <Building2 className="w-4 h-4 text-neutral-muted hidden sm:block" />
-              <select
-                value={currentProjectId}
-                onChange={(e) => setCurrentProject(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-neutral-text focus:outline-none cursor-pointer max-w-[150px] sm:max-w-[240px] truncate"
-              >
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Command Bar Quick Search Button */}
+            <button
+              type="button"
+              onClick={() => setCommandBarOpen(true)}
+              className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs text-neutral-muted transition-colors min-h-[36px]"
+              title="Global search (Cmd+K)"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Search</span>
+              <kbd className="font-mono text-3xs px-1 py-0.5 bg-white border border-neutral-border rounded text-neutral-muted">
+                ⌘K
+              </kbd>
+            </button>
 
-            {/* Date Picker */}
-            <div className="flex items-center gap-1.5 bg-neutral-sunk px-3 py-1.5 rounded-xl border border-neutral-border">
-              <Calendar className="w-4 h-4 text-neutral-muted hidden sm:block" />
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-neutral-text focus:outline-none cursor-pointer tabular-nums"
+            {/* Custom Project Selector Dropdown */}
+            <div className="w-40 sm:w-56">
+              <Select
+                value={currentProjectId}
+                onChange={setCurrentProject}
+                options={projects.map((p) => ({
+                  value: p.id,
+                  label: p.name,
+                  sublabel: `${p.code} • ${p.location}`,
+                  icon: <Building2 className="w-3.5 h-3.5 text-blue-600" />,
+                }))}
+                size="sm"
               />
             </div>
 
-            {/* Verification Scenario Runner Menu */}
+            {/* Custom Date Picker Popover */}
+            <div className="w-auto">
+              <DatePicker
+                value={selectedDate}
+                onChange={setSelectedDate}
+                size="sm"
+              />
+            </div>
+
+            {/* Reset Data Button */}
             <div className="hidden lg:flex items-center gap-1.5 border-l border-neutral-border pl-3">
               <button
                 type="button"
-                onClick={handleRun84HourTest}
-                className="px-2.5 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all"
-                title="Execute 84-Hour Labour Scenario (10 workers, 6 leave at 2 PM, 4 leave at 8 PM)"
-              >
-                <PlayCircle className="w-3.5 h-3.5" />
-                Run 84h Test
-              </button>
-
-              <button
-                type="button"
-                onClick={handleRunCementTest}
-                className="px-2.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all"
-                title="Execute 100-35=65 Cement Stock Test"
-              >
-                <PlayCircle className="w-3.5 h-3.5" />
-                Run 100-35=65 Test
-              </button>
-
-              <button
-                type="button"
-                onClick={resetToDefaults}
-                className="p-1.5 text-neutral-muted hover:text-neutral-text rounded-lg hover:bg-neutral-sunk"
-                title="Reset to default seed data"
+                onClick={() => setShowResetConfirm(true)}
+                className="p-1.5 text-neutral-muted hover:text-neutral-text rounded-lg hover:bg-neutral-sunk transition-colors"
+                title="Reset local demonstration data"
               >
                 <RotateCcw className="w-4 h-4" />
               </button>
@@ -233,30 +185,6 @@ export const AppShell: React.FC<AppShellProps> = ({
                 </button>
               );
             })}
-
-            {/* Verification Tools Box */}
-            <div className="mt-8 pt-4 border-t border-neutral-border text-xs text-neutral-muted">
-              <div className="font-bold uppercase tracking-wider text-2xs mb-2 text-neutral-muted">
-                Mandatory Verifications
-              </div>
-              <div className="space-y-1.5">
-                <button
-                  onClick={handleRun84HourTest}
-                  className="w-full text-left px-2.5 py-2 rounded-lg bg-blue-50/60 hover:bg-blue-100 text-blue-900 font-medium text-2xs border border-blue-200/60 flex items-center justify-between"
-                >
-                  <span>1. Labour 84h Shift</span>
-                  <span className="font-bold tabular-nums">84 hrs</span>
-                </button>
-
-                <button
-                  onClick={handleRunCementTest}
-                  className="w-full text-left px-2.5 py-2 rounded-lg bg-emerald-50/60 hover:bg-emerald-100 text-emerald-900 font-medium text-2xs border border-emerald-200/60 flex items-center justify-between"
-                >
-                  <span>2. Stock Reconciliation</span>
-                  <span className="font-bold tabular-nums">65 bags</span>
-                </button>
-              </div>
-            </div>
           </nav>
         </aside>
 
@@ -284,27 +212,6 @@ export const AppShell: React.FC<AppShellProps> = ({
                 </button>
               );
             })}
-
-            <div className="pt-3 border-t border-neutral-border flex gap-2">
-              <button
-                onClick={() => {
-                  handleRun84HourTest();
-                  setMobileMenuOpen(false);
-                }}
-                className="flex-1 py-2.5 bg-blue-50 text-blue-700 rounded-lg text-xs font-semibold text-center"
-              >
-                Run 84h Test
-              </button>
-              <button
-                onClick={() => {
-                  handleRunCementTest();
-                  setMobileMenuOpen(false);
-                }}
-                className="flex-1 py-2.5 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-semibold text-center"
-              >
-                Run 65 Bags Test
-              </button>
-            </div>
           </div>
         )}
 
@@ -376,7 +283,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 }}
                 className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
               >
-                <span>1-Tap Attendance (Haazri)</span>
+                <span>Record Attendance</span>
                 <Users className="w-4 h-4 text-emerald-400" />
               </button>
 
@@ -388,7 +295,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 }}
                 className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
               >
-                <span>Truck Arrived (Maal In)</span>
+                <span>Receive Materials</span>
                 <Truck className="w-4 h-4 text-blue-400" />
               </button>
 
@@ -400,7 +307,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 }}
                 className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
               >
-                <span>Material Used (Maal Laga)</span>
+                <span>Log Consumption</span>
                 <Hammer className="w-4 h-4 text-amber-400" />
               </button>
 
@@ -412,7 +319,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 }}
                 className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
               >
-                <span>Give Kharcha (Cash Advance)</span>
+                <span>Issue Cash Advance</span>
                 <Banknote className="w-4 h-4 text-emerald-400" />
               </button>
 
@@ -424,7 +331,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 }}
                 className="flex items-center gap-2.5 px-3.5 py-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl shadow-raise text-xs font-bold transition-all active:scale-95"
               >
-                <span>WhatsApp DPR Report</span>
+                <span>Generate Daily Report</span>
                 <FileSpreadsheet className="w-4 h-4 text-purple-400" />
               </button>
             </motion.div>
@@ -444,6 +351,28 @@ export const AppShell: React.FC<AppShellProps> = ({
           {speedDialOpen ? <Plus className="w-6 h-6" /> : <Zap className="w-6 h-6 fill-white" />}
         </motion.button>
       </div>
+
+      {/* Global Command Bar Dialog (Cmd+K) */}
+      <CommandBar
+        isOpen={commandBarOpen}
+        onClose={() => setCommandBarOpen(false)}
+        onNavigateTab={onTabChange}
+      />
+
+      {/* Reset Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={showResetConfirm}
+        onClose={() => setShowResetConfirm(false)}
+        onConfirm={() => {
+          resetToDefaults();
+          setShowResetConfirm(false);
+        }}
+        title="Reset Local Operational Data"
+        message="Are you sure you want to restore default seed data? All locally recorded shifts, material receipts, and cash advances will be reset to default site demonstration state."
+        confirmLabel="Reset Site Data"
+        cancelLabel="Keep Current Data"
+        severity="danger"
+      />
     </div>
   );
 };
