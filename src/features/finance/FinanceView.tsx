@@ -5,6 +5,7 @@ import {
   Plus,
   Camera,
   Trash2,
+  Building2,
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
 import { CurrencyDisplay } from '../../components/shared/CurrencyDisplay';
@@ -161,45 +162,45 @@ export const FinanceView: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           label="INCURRED EXPENSES"
-          value={<CurrencyDisplay paise={totalIncurredPaise} compact />}
+          value={<CurrencyDisplay paise={totalIncurredPaise} compact className="font-serif text-ink" />}
           note="Materials, labour, fuel, rentals"
           tone="idle"
         />
         <StatCard
           label="DISBURSED PAYMENTS"
-          value={<CurrencyDisplay paise={totalPaidPaise} compact />}
+          value={<CurrencyDisplay paise={totalPaidPaise} compact className="font-serif text-good-text" />}
           note="Bank NEFT, UPI, Cash settlements"
           tone="done"
         />
         <StatCard
           label="PENDING LIABILITIES"
-          value={<CurrencyDisplay paise={totalOutstandingPaise} compact />}
+          value={<CurrencyDisplay paise={totalOutstandingPaise} compact className="font-serif text-bad-text" />}
           note="Pending vendor clearances"
           tone={totalOutstandingPaise > 0 ? 'attention' : 'idle'}
         />
         <StatCard
           label="SITE CASH-IN-HAND"
-          value={<CurrencyDisplay paise={currentCashInHandPaise} compact />}
+          value={<CurrencyDisplay paise={currentCashInHandPaise} compact className="font-serif text-brand-800" />}
           note="Petty cash imprest wallet"
           tone={currentCashInHandPaise < 1000000 ? 'attention' : 'active'}
         />
       </div>
 
       {/* Category Spending Breakdown */}
-      <div className="bg-neutral-surface p-4 rounded-card border border-neutral-border shadow-rest space-y-2">
-        <div className="text-2xs font-extrabold uppercase tracking-wider text-neutral-muted">
+      <div className="card spot p-4 sm:p-5 space-y-3">
+        <div className="text-2xs font-extrabold uppercase tracking-wider text-ink-muted">
           Expenditure Breakdown by Category
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
           {['Materials', 'Equipment Rental', 'Labour', 'Fuel/Diesel'].map((cat) => {
             const catPaise = expenses
               .filter((e) => e.category === cat)
               .reduce((sum, e) => sum + e.amountPaise, 0);
             return (
-              <div key={cat} className="p-2.5 bg-neutral-ground rounded-xl border border-neutral-border">
-                <span className="text-2xs text-neutral-muted block font-semibold truncate">{cat}</span>
-                <span className="font-mono font-bold text-neutral-text text-sm">
-                  <CurrencyDisplay paise={catPaise} compact />
+              <div key={cat} className="p-3 bg-white/70 rounded-xl border border-cream-200 shadow-xs">
+                <span className="text-2xs text-ink-muted block font-semibold truncate">{cat}</span>
+                <span className="font-serif font-bold text-ink text-xl sm:text-2xl mt-0.5 block">
+                  <CurrencyDisplay paise={catPaise} compact className="font-serif text-ink" />
                 </span>
               </div>
             );
@@ -247,7 +248,7 @@ export const FinanceView: React.FC = () => {
       {activeTab === 'expenses' ? (
         <div className="bg-neutral-surface rounded-card border border-neutral-border shadow-rest overflow-hidden">
           {/* Mobile Card Layout (< sm) */}
-          <div className="sm:hidden divide-y divide-neutral-border">
+          <div className="sm:hidden p-3 space-y-3.5">
             {expenses.length === 0 ? (
               <div className="p-8 text-center">
                 <EmptyState
@@ -261,6 +262,7 @@ export const FinanceView: React.FC = () => {
             ) : (
               expenses.map((exp) => {
                 const balancePaise = Math.max(0, exp.amountPaise - exp.paidAmountPaise);
+                const settledPct = Math.min(100, Math.round((exp.paidAmountPaise / (exp.amountPaise || 1)) * 100));
                 let statusTone: 'idle' | 'attention' | 'done' = 'idle';
 
                 if (exp.paymentStatus === 'paid') {
@@ -270,14 +272,19 @@ export const FinanceView: React.FC = () => {
                 }
 
                 return (
-                  <div key={exp.id} className="card spot p-4 sm:p-5 space-y-3.5 mb-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="font-extrabold text-base text-ink">{exp.description}</div>
-                        <div className="text-xs text-ink-muted mt-0.5 flex items-center gap-1.5 font-mono">
-                          <span>{formatDateIN(exp.expenseDate)}</span>
-                          <span>•</span>
-                          <span className="font-semibold text-ink">{exp.supplierName || 'Direct Expense'}</span>
+                  <div key={exp.id} className="card spot p-4 sm:p-5 space-y-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-3xs uppercase tracking-widest font-extrabold px-2 py-0.5 rounded-md bg-brand-50 text-brand-800 border border-brand-200/60">
+                            {exp.category}
+                          </span>
+                          <span className="text-2xs text-ink-muted font-mono">{formatDateIN(exp.expenseDate)}</span>
+                        </div>
+                        <div className="font-bold text-base sm:text-lg text-ink truncate leading-tight">{exp.description}</div>
+                        <div className="text-xs text-ink-muted mt-1 font-medium flex items-center gap-1.5">
+                          <Building2 className="w-3.5 h-3.5 text-ink-subtle flex-shrink-0" />
+                          <span className="truncate">{exp.supplierName || 'Direct Site Expense'}</span>
                         </div>
                       </div>
                       <StatusPill
@@ -287,43 +294,53 @@ export const FinanceView: React.FC = () => {
                       />
                     </div>
 
-                    {/* Hero Visual Financial Number & Settlement Meter */}
-                    <div className="p-4 bg-white/80 backdrop-blur-md rounded-2xl border border-cream-200/90 space-y-3 shadow-xs">
-                      <div className="flex items-baseline justify-between">
-                        <span className="eyebrow text-3xs text-ink-muted">Incurred Amount</span>
-                        <div className="font-serif text-3xl sm:text-4xl font-bold text-ink tracking-tight leading-none">
-                          <CurrencyDisplay paise={exp.amountPaise} size="2xl" className="text-ink font-serif text-3xl sm:text-4xl font-bold" />
+                    {/* Hero Visual Financial Number & Tactile Settlement Meter */}
+                    <div className="p-4 sm:p-5 bg-white/95 backdrop-blur-md rounded-2xl border border-cream-200 shadow-soft space-y-3.5">
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <span className="eyebrow text-3xs text-ink-muted">TOTAL INCURRED</span>
+                          <span className="text-2xs font-mono font-bold text-ink-muted">
+                            {settledPct}% Settled
+                          </span>
+                        </div>
+                        <div className="font-serif text-4xl sm:text-5xl font-bold text-ink tracking-tight mt-1 leading-none">
+                          <CurrencyDisplay paise={exp.amountPaise} className="font-serif text-ink" />
                         </div>
                       </div>
 
-                      {/* Visual Two-Tone Progress Meter */}
-                      <div className="w-full h-2 rounded-full bg-cream-200/90 overflow-hidden flex" title={`${Math.round((exp.paidAmountPaise / (exp.amountPaise || 1)) * 100)}% settled`}>
+                      {/* Tactile Settlement Meter */}
+                      <div className="w-full h-3 rounded-full bg-cream-100 border border-cream-200/90 shadow-inner overflow-hidden flex">
                         <div
-                          style={{ width: `${Math.min(100, (exp.paidAmountPaise / (exp.amountPaise || 1)) * 100)}%` }}
-                          className="h-full bg-good rounded-l-full"
+                          style={{ width: `${settledPct}%` }}
+                          className="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full transition-all duration-300"
                         />
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3 pt-1">
-                        <div>
-                          <span className="eyebrow block text-3xs text-good-text mb-0.5">Disbursed</span>
-                          <CurrencyDisplay paise={exp.paidAmountPaise} size="lg" className="text-good-text font-bold text-base" />
+                      {/* Visual Disbursed vs Balance Split */}
+                      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-cream-100">
+                        <div className="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
+                          <span className="eyebrow block text-3xs text-emerald-800 mb-0.5 font-extrabold">DISBURSED</span>
+                          <div className="font-serif text-2xl sm:text-3xl font-bold text-emerald-700 leading-tight">
+                            <CurrencyDisplay paise={exp.paidAmountPaise} className="font-serif text-emerald-700" />
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <span className="eyebrow block text-3xs text-bad-text mb-0.5">Balance Due</span>
-                          <CurrencyDisplay paise={balancePaise} size="lg" className="text-bad-text font-bold text-base" />
+                        <div className={`p-2.5 rounded-xl ${balancePaise > 0 ? 'bg-amber-50/70 border border-amber-200/80' : 'bg-cream-50 border border-cream-200'}`}>
+                          <span className="eyebrow block text-3xs text-amber-800 mb-0.5 font-extrabold">BALANCE DUE</span>
+                          <div className={`font-serif text-2xl sm:text-3xl font-bold leading-tight ${balancePaise > 0 ? 'text-amber-800' : 'text-ink-muted'}`}>
+                            <CurrencyDisplay paise={balancePaise} className={`font-serif ${balancePaise > 0 ? 'text-amber-800' : 'text-ink-muted'}`} />
+                          </div>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-1">
+                    <div className="flex items-center justify-between gap-3 pt-1">
                       {exp.billAttachmentUrl ? (
                         <button
                           type="button"
                           onClick={() => setPreviewBillUrl(exp.billAttachmentUrl!)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 rounded-lg text-2xs font-bold min-h-[36px]"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 rounded-xl text-xs font-bold min-h-[42px] active:scale-95 transition"
                         >
-                          <Camera className="w-3.5 h-3.5" />
+                          <Camera className="w-4 h-4" />
                           <span>View Bill</span>
                         </button>
                       ) : <div />}
@@ -331,9 +348,10 @@ export const FinanceView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleOpenPayment(exp)}
-                          className="px-3 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg text-2xs font-bold min-h-[36px]"
+                          className="btn-primary !min-h-[42px] !px-4 !py-2 text-xs flex items-center gap-1.5 font-bold shadow-soft"
                         >
-                          Disburse Payment
+                          <CreditCard className="w-4 h-4" />
+                          <span>Disburse Payment</span>
                         </button>
                       )}
                     </div>
@@ -402,16 +420,16 @@ export const FinanceView: React.FC = () => {
                         </div>
                       </td>
 
-                      <td className="p-3 font-mono font-bold text-right tabular-nums">
-                        <CurrencyDisplay paise={exp.amountPaise} />
+                      <td className="p-3 font-mono font-bold text-right tabular-nums text-sm sm:text-base">
+                        <CurrencyDisplay paise={exp.amountPaise} size="base" />
                       </td>
 
-                      <td className="p-3 font-mono text-right tabular-nums text-emerald-700 font-semibold">
-                        <CurrencyDisplay paise={exp.paidAmountPaise} />
+                      <td className="p-3 font-mono text-right tabular-nums text-emerald-700 font-bold text-sm sm:text-base">
+                        <CurrencyDisplay paise={exp.paidAmountPaise} size="base" />
                       </td>
 
-                      <td className="p-3 font-mono text-right tabular-nums font-bold text-amber-700">
-                        <CurrencyDisplay paise={balancePaise} />
+                      <td className="p-3 font-mono text-right tabular-nums font-bold text-amber-700 text-sm sm:text-base">
+                        <CurrencyDisplay paise={balancePaise} size="base" />
                       </td>
 
                       <td className="p-3">
@@ -459,9 +477,56 @@ export const FinanceView: React.FC = () => {
           </div>
         </div>
       ) : activeTab === 'payments' ? (
-        /* Payments Table */
+        /* Payments Table & Mobile Cards */
         <div className="bg-neutral-surface rounded-card border border-neutral-border shadow-rest overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Mobile Payment Cards (< sm) */}
+          <div className="sm:hidden p-3 space-y-3.5">
+            {payments.length === 0 ? (
+              <div className="p-8 text-center">
+                <EmptyState
+                  icon={CreditCard}
+                  title="No payments disbursed"
+                  description="Log vendor payments or cash voucher settlements."
+                  actionLabel="Disburse Payment"
+                  onAction={() => handleOpenPayment()}
+                />
+              </div>
+            ) : (
+              payments.map((pay) => (
+                <div key={pay.id} className="card spot p-4 sm:p-5 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-bold text-base text-ink">{pay.supplierName || 'General Payee'}</div>
+                      <div className="text-2xs text-ink-muted mt-0.5 flex items-center gap-1.5 font-mono">
+                        <span>{formatDateIN(pay.paymentDate)}</span>
+                        <span>•</span>
+                        <span className="uppercase font-semibold">{pay.paymentMode}</span>
+                      </div>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/60 text-3xs font-mono font-bold">
+                      {pay.referenceNumber || 'CASH VOUCHER'}
+                    </span>
+                  </div>
+
+                  <div className="p-4 bg-white/95 rounded-2xl border border-cream-200 shadow-soft space-y-1">
+                    <span className="eyebrow text-3xs text-emerald-800 font-extrabold">AMOUNT DISBURSED</span>
+                    <div className="font-serif text-3xl sm:text-4xl font-bold text-emerald-700 leading-tight">
+                      <CurrencyDisplay paise={pay.amountPaise} className="font-serif text-emerald-700" />
+                    </div>
+                  </div>
+
+                  {pay.notes && (
+                    <div className="text-xs text-ink-muted bg-cream-50/50 p-2.5 rounded-xl border border-cream-100">
+                      {pay.notes}
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table View (>= sm) */}
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-neutral-sunk border-b border-neutral-border text-neutral-muted uppercase tracking-wider text-2xs font-bold">
@@ -522,7 +587,7 @@ export const FinanceView: React.FC = () => {
           </div>
         </div>
       ) : (
-        /* Worker Advances Ledger */
+        /* Worker Advances Ledger & Mobile Cards */
         <div className="bg-neutral-surface rounded-card border border-neutral-border shadow-rest overflow-hidden">
           <div className="p-4 border-b border-neutral-border bg-neutral-sunk flex items-center justify-between">
             <div>
@@ -534,11 +599,56 @@ export const FinanceView: React.FC = () => {
               </p>
             </div>
             <div className="font-mono text-xs font-bold text-amber-800">
-              Total Advances: <CurrencyDisplay paise={totalAdvancesPaise} size="sm" />
+              Total Advances: <CurrencyDisplay paise={totalAdvancesPaise} size="base" />
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Advances Cards (< sm) */}
+          <div className="sm:hidden p-3 space-y-3.5">
+            {advances.length === 0 ? (
+              <div className="p-8 text-center text-neutral-muted text-xs">
+                No cash advances disbursed for this project yet.
+              </div>
+            ) : (
+              advances.map((adv) => {
+                const worker = workers.find((w) => w.id === adv.workerId);
+                return (
+                  <div key={adv.id} className="card spot p-4 sm:p-5 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-bold text-base text-ink">
+                          {worker?.fullName || 'Worker'}
+                        </div>
+                        <div className="text-2xs text-ink-muted mt-0.5 font-mono">
+                          {formatDateIN(adv.date)} • {worker?.workerCode}
+                        </div>
+                      </div>
+                      <StatusPill
+                        tone={adv.isFullySettled ? 'done' : 'attention'}
+                        label={adv.isFullySettled ? 'SETTLED' : 'OUTSTANDING'}
+                        size="sm"
+                      />
+                    </div>
+
+                    <div className="p-4 bg-white/95 rounded-2xl border border-cream-200 shadow-soft space-y-1">
+                      <span className="eyebrow text-3xs text-amber-800 font-extrabold">ADVANCE AMOUNT</span>
+                      <div className="font-serif text-3xl sm:text-4xl font-bold text-amber-800 leading-tight">
+                        <CurrencyDisplay paise={adv.amountPaise} className="font-serif text-amber-800" />
+                      </div>
+                    </div>
+
+                    <div className="text-xs text-ink-muted">
+                      <span className="font-semibold text-ink">Reason: </span>
+                      {adv.reason || 'Cash Advance'}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop Table View (>= sm) */}
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-neutral-ground border-b border-neutral-border text-neutral-muted uppercase tracking-wider text-2xs font-bold">

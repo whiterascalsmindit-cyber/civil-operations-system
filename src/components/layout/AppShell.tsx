@@ -81,32 +81,38 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Glass Top Header - Enhanced Mobile & Desktop Command Presence */}
       <header className="sticky top-0 z-30 glass-header border-b border-cream-200/80 shadow-xs pt-safe">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-18 sm:h-20 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-[82px] sm:h-20 py-2.5 sm:py-0 flex items-center justify-between gap-3">
           {/* Mobile Header: Prominent SBB Emblem + Commanding Project Title */}
           <div className="flex md:hidden items-center gap-3 min-w-0 flex-1 mr-1">
-            <div className="w-11 h-11 rounded-2xl bg-white/95 border border-cream-200 shadow-xs flex items-center justify-center p-1 flex-shrink-0">
+            <div className="w-13 h-13 rounded-2xl bg-white/95 border border-cream-200 shadow-soft flex items-center justify-center p-1.5 flex-shrink-0 ring-1 ring-black/[0.03]">
               <img
                 src="/sbb-icon-mark.png"
                 alt="SBB"
-                className="h-8 w-8 object-contain select-none"
+                className="h-10 w-10 object-contain select-none"
               />
             </div>
             <button
               type="button"
               onClick={() => setShowProjectSwitcher(true)}
-              className="flex flex-col text-left min-w-0 group"
+              className="flex flex-col text-left min-w-0 group py-0.5"
               title="Tap to switch or manage project site"
             >
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="font-serif font-bold text-base sm:text-lg text-ink truncate leading-tight tracking-tight">
+                <span className="font-serif font-bold text-lg sm:text-xl text-ink truncate leading-tight tracking-tight group-hover:text-brand-700 transition-colors">
                   {currentProject?.name || 'SBB Balaji Residency'}
                 </span>
                 <ChevronDown className="w-4 h-4 text-ink-muted flex-shrink-0 group-hover:text-brand-700 transition-colors" />
               </div>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-good flex-shrink-0" />
-                <span className="text-2xs text-ink-muted font-medium truncate">
+              <div className="flex items-center gap-1.5 mt-1">
+                <span className="relative flex h-2 w-2 flex-shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span className="text-2xs text-ink-muted font-semibold tracking-wide truncate">
                   {currentProject?.location || 'Tirupati, AP'}
+                </span>
+                <span className="text-3xs px-1.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200/60 rounded font-bold uppercase tracking-wider flex-shrink-0">
+                  Live Site
                 </span>
               </div>
             </button>
