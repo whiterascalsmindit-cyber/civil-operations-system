@@ -120,7 +120,7 @@ export const ProjectsView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-neutral-border grid grid-cols-3 gap-2 text-xs">
+              <div className="mt-4 pt-3 border-t border-neutral-border grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                 <div>
                   <span className="text-neutral-muted block text-2xs uppercase tracking-wider font-bold">
                     Location
@@ -130,14 +130,14 @@ export const ProjectsView: React.FC = () => {
 
                 <div>
                   <span className="text-neutral-muted block text-2xs uppercase tracking-wider font-bold">
-                    Sanctioned Budget
+                    Budget
                   </span>
                   <span className="font-bold text-neutral-text">
                     <CurrencyDisplay paise={p.budgetPaise} compact />
                   </span>
                 </div>
 
-                <div>
+                <div className="col-span-2 sm:col-span-1">
                   <span className="text-neutral-muted block text-2xs uppercase tracking-wider font-bold">
                     Start Date
                   </span>

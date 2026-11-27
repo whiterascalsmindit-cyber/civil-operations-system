@@ -97,60 +97,60 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
         </div>
 
         {/* 1-Tap Site Supervisor Quick Action Bar */}
-        <div className="pt-3 border-t border-neutral-border grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="pt-3 border-t border-neutral-border grid grid-cols-2 lg:grid-cols-4 gap-2.5">
           <button
             type="button"
             onClick={() => onNavigateTab('labour')}
-            className="p-3 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl flex items-center gap-2.5 text-xs font-bold text-neutral-text transition-all group"
+            className="p-3 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl flex items-center gap-2.5 text-xs font-bold text-neutral-text transition-all group min-w-0"
           >
             <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
               <UserCheck className="w-4 h-4" />
             </div>
-            <div className="text-left">
-              <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider">Attendance</div>
-              <span>Mark Workers</span>
+            <div className="text-left min-w-0 truncate">
+              <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider truncate">Attendance</div>
+              <span className="truncate block">Mark Workers</span>
             </div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigateTab('materials')}
-            className="p-3 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl flex items-center gap-2.5 text-xs font-bold text-neutral-text transition-all group"
+            className="p-3 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl flex items-center gap-2.5 text-xs font-bold text-neutral-text transition-all group min-w-0"
           >
             <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
               <ArrowDownLeft className="w-4 h-4" />
             </div>
-            <div className="text-left">
-              <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider">Inventory</div>
-              <span>Receive GRN</span>
+            <div className="text-left min-w-0 truncate">
+              <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider truncate">Inventory</div>
+              <span className="truncate block">Receive GRN</span>
             </div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigateTab('materials')}
-            className="p-3 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl flex items-center gap-2.5 text-xs font-bold text-neutral-text transition-all group"
+            className="p-3 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl flex items-center gap-2.5 text-xs font-bold text-neutral-text transition-all group min-w-0"
           >
             <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
               <ArrowUpRight className="w-4 h-4" />
             </div>
-            <div className="text-left">
-              <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider">Usage</div>
-              <span>Log Usage</span>
+            <div className="text-left min-w-0 truncate">
+              <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider truncate">Usage</div>
+              <span className="truncate block">Log Usage</span>
             </div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigateTab('expenses')}
-            className="p-3 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl flex items-center gap-2.5 text-xs font-bold text-neutral-text transition-all group"
+            className="p-3 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl flex items-center gap-2.5 text-xs font-bold text-neutral-text transition-all group min-w-0"
           >
             <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
               <Wallet className="w-4 h-4" />
             </div>
-            <div className="text-left">
-              <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider">Kharcha</div>
-              <span>Site Payments</span>
+            <div className="text-left min-w-0 truncate">
+              <div className="text-2xs text-neutral-muted uppercase font-bold tracking-wider truncate">Kharcha</div>
+              <span className="truncate block">Site Cash</span>
             </div>
           </button>
         </div>
