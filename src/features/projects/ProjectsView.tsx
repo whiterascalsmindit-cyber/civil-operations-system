@@ -96,10 +96,11 @@ export const ProjectsView: React.FC = () => {
       {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-text">
+          <div className="eyebrow">Portfolio Hierarchy</div>
+          <h1 className="font-serif text-2xl sm:text-3xl text-ink tracking-tight mt-0.5">
             Projects & Work Packages
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-muted mt-0.5">
+          <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
             Operational project hierarchy: Organization → Project → Work Package → Site Activity.
           </p>
         </div>
@@ -108,12 +109,12 @@ export const ProjectsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowAddProjectModal(true)}
-            className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-raise flex items-center gap-1.5 min-h-[44px] transition-all"
+            className="btn-primary min-h-[44px] flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>Create New Project</span>
           </button>
-          <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-2 rounded-xl border border-blue-200 shadow-rest min-h-[44px] flex items-center">
+          <span className="text-xs font-semibold text-brand-800 bg-brand-50 px-3 py-2 rounded-btn border border-brand-200/80 shadow-xs min-h-[44px] flex items-center">
             Active: {currentProject.name}
           </span>
         </div>

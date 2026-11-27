@@ -7,11 +7,13 @@ import {
   Info,
   Activity,
   FileSpreadsheet,
+  Share2,
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
-import { CurrencyDisplay } from '../../components/shared/CurrencyDisplay';
 import { generateProjectAlerts } from '../../lib/alerts';
 import { formatDateIN, formatTimeIN, getGreeting } from '../../lib/dateFormat';
+import { StatCard } from '../../components/ui/StatCard';
+import { StatusBadge } from '../../components/ui/StatusBadge';
 
 interface DashboardViewProps {
   onNavigateTab: (tab: string) => void;
@@ -33,11 +35,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
   // === TODAY'S SITE SNAPSHOT ===
   const activeWorkersCount = sessions.filter((s) => s.status === 'checked_in').length;
   const checkedOutCount = sessions.filter((s) => s.status === 'checked_out').length;
+  const totalPresentToday = activeWorkersCount + checkedOutCount;
 
   // === MATERIAL HEALTH ===
   const cementMaterial = materials.find((m) => m.name.toLowerCase().includes('cement'));
   const cementStock = cementMaterial ? cementMaterial.currentStock : 0;
   const cementUOM = cementMaterial ? cementMaterial.uom : 'Bags';
+  const isCementLow = cementMaterial ? cementStock <= cementMaterial.minStockLevel : false;
 
   // === FINANCIAL HEALTH ===
   const totalDisbursedPaise = payments.reduce((sum, p) => sum + p.amountPaise, 0);
@@ -60,13 +64,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
   );
 
   return (
-    <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto">
-      {/* Gentle Notice Bar (Only if genuinely noteworthy, never overwhelming) */}
+    <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto pb-6">
+      {/* Gentle Notice Bar (Only if noteworthy) */}
       {alerts.length > 0 && alerts[0].severity === 'critical' && (
-        <div className="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 text-xs shadow-rest">
+        <div className="glass rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 text-xs border border-signal/30 shadow-xs">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Info className="w-4 h-4 text-amber-700 flex-shrink-0" />
-            <span className="text-neutral-text font-medium truncate">
+            <Info className="w-4 h-4 text-signal flex-shrink-0" />
+            <span className="text-ink font-medium truncate">
               {alerts[0].title}
             </span>
           </div>
@@ -74,7 +78,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
             <button
               type="button"
               onClick={() => onNavigateTab(alerts[0].actionTab!)}
-              className="text-xs font-bold text-amber-800 underline whitespace-nowrap flex-shrink-0 hover:text-amber-900"
+              className="text-xs font-semibold text-signal underline whitespace-nowrap flex-shrink-0 hover:text-ink transition-colors"
             >
               {alerts[0].actionLabel || 'View'}
             </button>
@@ -82,77 +86,58 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
         </div>
       )}
 
-      {/* === HERO: TODAY ON SITE === */}
-      <div className="bg-neutral-surface border border-neutral-border rounded-2xl p-4 sm:p-5 shadow-rest">
-        <div className="flex items-center justify-between pb-3 border-b border-neutral-border/60">
+      {/* === HERO: TODAY ON SITE SNAPSHOT === */}
+      <div className="card spot p-4 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-4 border-b border-cream-200/80">
           <div>
-            <div className="text-2xs font-extrabold uppercase tracking-wider text-neutral-muted">
+            <div className="eyebrow">
               {getGreeting()}, Site Engineer
             </div>
-            <h1 className="text-base sm:text-lg font-extrabold text-neutral-text mt-0.5">
+            <h1 className="font-serif text-2xl sm:text-3xl text-ink tracking-tight mt-1">
               Today on Site • {formatDateIN(selectedDate)}
             </h1>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-3xs font-extrabold rounded-full border border-emerald-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Shift Active
-          </span>
+          <div className="flex items-center gap-2">
+            <StatusBadge tone="active" pulse>
+              Shift Active
+            </StatusBadge>
+          </div>
         </div>
 
-        {/* 3 Core Vitals Row */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-3.5">
-          {/* Labour */}
-          <button
-            type="button"
+        {/* 3 Core Vitals Row using StatCard with illuminated ribbons */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          {/* Labour Stat */}
+          <StatCard
+            label="LABOUR ON SITE"
+            value={`${totalPresentToday} / ${workers.length}`}
+            note={totalPresentToday > 0 ? `${activeWorkersCount} currently active` : 'No workers checked in yet'}
+            tone={totalPresentToday > 0 ? 'active' : 'idle'}
             onClick={() => onNavigateTab('labour')}
-            className="p-2 sm:p-3 rounded-xl hover:bg-neutral-ground transition-colors text-left group"
-          >
-            <div className="text-3xs sm:text-2xs font-bold text-neutral-muted uppercase tracking-wider flex items-center gap-1">
-              <Users className="w-3.5 h-3.5 text-blue-600" />
-              <span>Labour</span>
-            </div>
-            <div className="text-base sm:text-2xl font-extrabold text-neutral-text tabular-nums mt-0.5">
-              {activeWorkersCount + checkedOutCount}
-              <span className="text-xs font-bold text-neutral-muted"> / {workers.length}</span>
-            </div>
-          </button>
+          />
 
-          {/* Cement */}
-          <button
-            type="button"
+          {/* Cement Stock Stat */}
+          <StatCard
+            label="CEMENT STOCK"
+            value={`${cementStock} ${cementUOM}`}
+            note={isCementLow ? 'Stock low • Order required' : 'Adequate stock on site'}
+            tone={isCementLow ? 'attention' : 'done'}
             onClick={() => onNavigateTab('materials')}
-            className="p-2 sm:p-3 rounded-xl hover:bg-neutral-ground transition-colors text-left border-x border-neutral-border/60 group"
-          >
-            <div className="text-3xs sm:text-2xs font-bold text-neutral-muted uppercase tracking-wider flex items-center gap-1">
-              <Package className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Cement</span>
-            </div>
-            <div className="text-base sm:text-2xl font-extrabold text-neutral-text tabular-nums mt-0.5">
-              {cementStock}
-              <span className="text-xs font-bold text-neutral-muted"> {cementUOM}</span>
-            </div>
-          </button>
+          />
 
-          {/* Expenses */}
-          <button
-            type="button"
+          {/* Today's Disbursal Stat */}
+          <StatCard
+            label="DISBURSED TODAY"
+            value={`₹ ${(totalDisbursedPaise / 100).toLocaleString('en-IN')}`}
+            note="Petty cash & vendor vouchers"
+            tone={totalDisbursedPaise > 0 ? 'active' : 'idle'}
             onClick={() => onNavigateTab('expenses')}
-            className="p-2 sm:p-3 rounded-xl hover:bg-neutral-ground transition-colors text-left group"
-          >
-            <div className="text-3xs sm:text-2xs font-bold text-neutral-muted uppercase tracking-wider flex items-center gap-1">
-              <Wallet className="w-3.5 h-3.5 text-purple-600" />
-              <span>Expenses</span>
-            </div>
-            <div className="text-base sm:text-2xl font-extrabold text-neutral-text tabular-nums mt-0.5">
-              <CurrencyDisplay paise={totalDisbursedPaise > 0 ? totalDisbursedPaise : 0} compact />
-            </div>
-          </button>
+          />
         </div>
       </div>
 
       {/* === 3 PRIMARY DAILY ACTIONS (CALM & OBVIOUS) === */}
-      <div className="space-y-2.5 sm:space-y-3">
-        <div className="text-2xs font-extrabold uppercase tracking-wider text-neutral-muted px-1">
+      <div className="space-y-3">
+        <div className="eyebrow px-1">
           Daily Site Operations
         </div>
 
@@ -160,53 +145,53 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
         <button
           type="button"
           onClick={() => onNavigateTab('labour')}
-          className="w-full p-3.5 sm:p-4 bg-neutral-surface hover:bg-neutral-ground active:scale-[0.99] border border-neutral-border rounded-2xl shadow-rest text-left transition-all flex items-center justify-between gap-3 group"
+          className="card spot w-full p-4 text-left transition duration-200 hover:-translate-y-0.5 active:scale-[0.99] flex items-center justify-between gap-3 group"
         >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+            <div className="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 border border-brand-200/80 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
               <Users className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="font-extrabold text-sm text-neutral-text">
+              <div className="font-semibold text-sm sm:text-base text-ink">
                 Labour Attendance & Shifts
               </div>
-              <div className="text-xs text-neutral-muted mt-0.5 truncate">
-                Check in workers & assign daily tasks
+              <div className="text-xs text-ink-muted mt-0.5 truncate">
+                Check in workers, track trades & record daily tasks
               </div>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className="text-2xs font-bold px-2 py-1 bg-neutral-sunk text-neutral-text rounded-lg hidden sm:inline-block">
-              {activeWorkersCount + checkedOutCount} / {workers.length} Present
+            <span className="text-2xs font-medium px-2.5 py-1 bg-cream-100 text-ink rounded-lg hidden sm:inline-block border border-cream-200">
+              {totalPresentToday} / {workers.length} Present
             </span>
-            <ChevronRight className="w-4 h-4 text-neutral-muted group-hover:text-neutral-text group-hover:translate-x-0.5 transition-all" />
+            <ChevronRight className="w-4 h-4 text-ink-subtle group-hover:text-ink group-hover:translate-x-0.5 transition-all" />
           </div>
         </button>
 
-        {/* 2. Materials & Stock */}
+        {/* 2. Materials & Deliveries */}
         <button
           type="button"
           onClick={() => onNavigateTab('materials')}
-          className="w-full p-3.5 sm:p-4 bg-neutral-surface hover:bg-neutral-ground active:scale-[0.99] border border-neutral-border rounded-2xl shadow-rest text-left transition-all flex items-center justify-between gap-3 group"
+          className="card spot w-full p-4 text-left transition duration-200 hover:-translate-y-0.5 active:scale-[0.99] flex items-center justify-between gap-3 group"
         >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+            <div className="w-11 h-11 rounded-xl bg-good-soft text-good-text border border-good/20 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
               <Package className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="font-extrabold text-sm text-neutral-text">
+              <div className="font-semibold text-sm sm:text-base text-ink">
                 Materials & Deliveries
               </div>
-              <div className="text-xs text-neutral-muted mt-0.5 truncate">
-                Log truck deliveries & daily usage
+              <div className="text-xs text-ink-muted mt-0.5 truncate">
+                Log truck receipts, attach delivery challans & record usage
               </div>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className="text-2xs font-bold px-2 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hidden sm:inline-block">
-              Stock Healthy
-            </span>
-            <ChevronRight className="w-4 h-4 text-neutral-muted group-hover:text-neutral-text group-hover:translate-x-0.5 transition-all" />
+            <StatusBadge tone={isCementLow ? 'attention' : 'done'} className="hidden sm:inline-flex">
+              {isCementLow ? 'Stock Alert' : 'Stock Healthy'}
+            </StatusBadge>
+            <ChevronRight className="w-4 h-4 text-ink-subtle group-hover:text-ink group-hover:translate-x-0.5 transition-all" />
           </div>
         </button>
 
@@ -214,95 +199,95 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
         <button
           type="button"
           onClick={() => onNavigateTab('expenses')}
-          className="w-full p-3.5 sm:p-4 bg-neutral-surface hover:bg-neutral-ground active:scale-[0.99] border border-neutral-border rounded-2xl shadow-rest text-left transition-all flex items-center justify-between gap-3 group"
+          className="card spot w-full p-4 text-left transition duration-200 hover:-translate-y-0.5 active:scale-[0.99] flex items-center justify-between gap-3 group"
         >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-purple-50 text-purple-600 border border-purple-200/60 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+            <div className="w-11 h-11 rounded-xl bg-purple-50 text-purple-700 border border-purple-200/80 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
               <Wallet className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="font-extrabold text-sm text-neutral-text">
+              <div className="font-semibold text-sm sm:text-base text-ink">
                 Petty Cash & Advances
               </div>
-              <div className="text-xs text-neutral-muted mt-0.5 truncate">
-                Record diesel, machine rent & advances
+              <div className="text-xs text-ink-muted mt-0.5 truncate">
+                Disburse fuel, machine rent vouchers & worker kharcha
               </div>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className="text-2xs font-bold px-2 py-1 bg-neutral-sunk text-neutral-text rounded-lg hidden sm:inline-block">
-              Ledger Active
+            <span className="text-2xs font-medium px-2.5 py-1 bg-cream-100 text-ink rounded-lg hidden sm:inline-block border border-cream-200">
+              Imprest Active
             </span>
-            <ChevronRight className="w-4 h-4 text-neutral-muted group-hover:text-neutral-text group-hover:translate-x-0.5 transition-all" />
+            <ChevronRight className="w-4 h-4 text-ink-subtle group-hover:text-ink group-hover:translate-x-0.5 transition-all" />
           </div>
         </button>
       </div>
 
       {/* === WHATSAPP DAILY PROGRESS REPORT (DPR) === */}
-      <div className="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/90 rounded-2xl p-4 sm:p-5 shadow-rest flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="card spot p-5 bg-gradient-to-br from-cream-50 via-white/80 to-brand-50/40 border-brand-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="text-2xs font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
-              <FileSpreadsheet className="w-3.5 h-3.5" />
+            <span className="eyebrow text-brand-700 flex items-center gap-1.5">
+              <FileSpreadsheet className="w-3.5 h-3.5 text-brand-600" />
               Daily Progress Report (DPR)
             </span>
           </div>
-          <div className="font-extrabold text-sm sm:text-base text-emerald-950">
-            Send Today's Site Update on WhatsApp
+          <div className="font-serif text-xl sm:text-2xl text-ink">
+            One-Click WhatsApp Site Summary
           </div>
-          <p className="text-xs text-emerald-800/80 leading-relaxed max-w-md">
-            Formats today's labour attendance, material movements, and expenses into a 1-click WhatsApp message for clients and Head Office.
+          <p className="text-xs text-ink-muted leading-relaxed max-w-lg">
+            Instantly collates today's muster roll, material deliveries, and cash disbursements into an executive WhatsApp message formatted for the Managing Director and Head Office.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => onNavigateTab('reports')}
-          className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-raise flex items-center justify-center gap-2 min-h-[44px] transition-all flex-shrink-0"
+          className="btn-primary min-h-[44px] flex items-center justify-center gap-2 flex-shrink-0 whitespace-nowrap"
         >
+          <Share2 className="w-4 h-4" />
           <span>Share DPR to WhatsApp</span>
-          <ChevronRight className="w-4 h-4" />
         </button>
       </div>
 
-      {/* === RECENT SITE ACTIVITY (CLEAN LIST) === */}
-      <div className="bg-neutral-surface rounded-2xl border border-neutral-border shadow-rest overflow-hidden">
-        <div className="p-3.5 sm:p-4 border-b border-neutral-border bg-neutral-sunk flex items-center justify-between">
+      {/* === RECENT SITE ACTIVITY === */}
+      <div className="card overflow-hidden">
+        <div className="p-4 border-b border-cream-200/80 bg-cream-50/60 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-neutral-dark" />
-            <h3 className="font-extrabold text-xs uppercase tracking-wider text-neutral-text">
+            <Activity className="w-4 h-4 text-brand-700" />
+            <h3 className="eyebrow">
               Recent Site Activity
             </h3>
           </div>
-          <span className="text-2xs font-semibold text-neutral-muted tabular-nums">
-            {activityLogs.length} events
+          <span className="text-2xs font-medium text-ink-muted tabular-nums">
+            {activityLogs.length} events logged
           </span>
         </div>
 
-        <div className="divide-y divide-neutral-border max-h-60 overflow-y-auto">
+        <div className="divide-y divide-cream-200/60 max-h-60 overflow-y-auto">
           {activityLogs.length === 0 ? (
-            <div className="p-4 text-center text-xs text-neutral-muted">
+            <div className="p-6 text-center text-xs text-ink-muted">
               No recent activity recorded yet today.
             </div>
           ) : (
             activityLogs.slice(0, 8).map((log) => (
               <div
                 key={log.id}
-                className="p-3 sm:p-3.5 hover:bg-neutral-ground transition-colors flex items-start justify-between gap-3 text-xs"
+                className="p-3 sm:p-3.5 hover:bg-cream-50/50 transition-colors flex items-start justify-between gap-3 text-xs"
               >
                 <div className="space-y-0.5 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-bold text-neutral-text font-mono uppercase text-3xs px-1.5 py-0.5 rounded bg-neutral-sunk border border-neutral-border flex-shrink-0">
+                    <span className="font-mono text-3xs font-semibold uppercase px-1.5 py-0.5 rounded bg-cream-100 text-ink border border-cream-200 flex-shrink-0">
                       {log.action.replace(/_/g, ' ')}
                     </span>
-                    <span className="font-medium text-neutral-text truncate">{log.details}</span>
+                    <span className="font-medium text-ink truncate">{log.details}</span>
                   </div>
-                  <div className="text-3xs text-neutral-muted">
+                  <div className="text-3xs text-ink-muted">
                     {log.userName}
                   </div>
                 </div>
 
-                <div className="text-3xs font-mono text-neutral-muted whitespace-nowrap flex-shrink-0">
+                <div className="text-3xs font-mono text-ink-subtle whitespace-nowrap flex-shrink-0 tabular-nums">
                   {formatTimeIN(log.createdAt)}
                 </div>
               </div>

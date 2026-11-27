@@ -24,6 +24,7 @@ import { Select } from '../../components/ui/Select';
 import { EmptyState } from '../../components/shared/EmptyState';
 import { formatDateIN } from '../../lib/dateFormat';
 import { Material } from '../../types';
+import { StatCard } from '../../components/ui/StatCard';
 
 export const MaterialsView: React.FC = () => {
   const {
@@ -235,14 +236,15 @@ export const MaterialsView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-text">
-              Materials & Stock Ledger
-            </h1>
-            <span className="text-xs bg-neutral-sunk border border-neutral-border px-2.5 py-0.5 rounded-md font-semibold text-neutral-muted whitespace-nowrap">
+            <span className="eyebrow">Inventory Control</span>
+            <span className="text-3xs bg-cream-100 border border-cream-200 px-2 py-0.5 rounded font-mono font-semibold text-ink-muted whitespace-nowrap">
               {currentProject?.code}
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-neutral-muted mt-0.5">
+          <h1 className="font-serif text-2xl sm:text-3xl text-ink tracking-tight mt-0.5">
+            Materials & Stock Ledger
+          </h1>
+          <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
             Track cement, steel, and sand inventory, delivery challans, and daily usage.
           </p>
         </div>
@@ -251,16 +253,16 @@ export const MaterialsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowAddMaterialModal(true)}
-            className="px-3.5 py-2 bg-neutral-surface border border-neutral-border hover:bg-neutral-sunk rounded-tile text-xs font-bold shadow-rest flex items-center gap-1.5 min-h-[44px] whitespace-nowrap"
+            className="btn-secondary min-h-[44px] flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Plus className="w-4 h-4 text-neutral-muted" />
+            <Plus className="w-4 h-4 text-ink-subtle" />
             <span>Add Material</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleOpenReceipt()}
-            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px] whitespace-nowrap"
+            className="btn-primary min-h-[44px] flex items-center gap-2 whitespace-nowrap"
           >
             <ArrowDownLeft className="w-4 h-4" />
             <span>Receive Material</span>
@@ -269,7 +271,7 @@ export const MaterialsView: React.FC = () => {
           <button
             type="button"
             onClick={() => handleOpenConsumption()}
-            className="px-3.5 py-2 bg-neutral-dark hover:bg-neutral-800 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px] whitespace-nowrap"
+            className="btn-secondary min-h-[44px] flex items-center gap-2 whitespace-nowrap"
           >
             <ArrowUpRight className="w-4 h-4" />
             <span>Record Usage</span>
@@ -277,51 +279,32 @@ export const MaterialsView: React.FC = () => {
         </div>
       </div>
 
-      {/* 4 KPI Summary Cards */}
+      {/* 4 KPI Summary Cards using StatCards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-neutral-muted flex items-center justify-between">
-            <span>Tracked Materials</span>
-            <Package className="w-4 h-4 text-neutral-muted" />
-          </div>
-          <div className="mt-2 text-2xl font-extrabold tabular-nums text-neutral-text">
-            {totalItems}
-          </div>
-          <div className="text-2xs text-neutral-muted mt-1">In site catalog</div>
-        </div>
-
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-tone-attention-text flex items-center justify-between">
-            <span>Low Stock Alerts</span>
-            <AlertTriangle className="w-4 h-4 text-amber-600" />
-          </div>
-          <div className="mt-2 text-2xl font-extrabold tabular-nums text-amber-700">
-            {lowStockCount}
-          </div>
-          <div className="text-2xs text-neutral-muted mt-1">At or below safety limit</div>
-        </div>
-
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-tone-alert-text flex items-center justify-between">
-            <span>Depleted / Out of Stock</span>
-            <AlertTriangle className="w-4 h-4 text-red-600" />
-          </div>
-          <div className="mt-2 text-2xl font-extrabold tabular-nums text-red-700">
-            {outOfStockCount}
-          </div>
-          <div className="text-2xs text-neutral-muted mt-1">Requires immediate purchase</div>
-        </div>
-
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-neutral-muted flex items-center justify-between">
-            <span>Inventory Valuation</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className="mt-2 text-xl sm:text-2xl font-extrabold tabular-nums text-neutral-text">
-            <CurrencyDisplay paise={totalValuationPaise} compact />
-          </div>
-          <div className="text-2xs text-neutral-muted mt-1">Weighted average cost</div>
-        </div>
+        <StatCard
+          label="TRACKED MATERIALS"
+          value={totalItems}
+          note="In site catalog"
+          tone="idle"
+        />
+        <StatCard
+          label="LOW STOCK ALERTS"
+          value={lowStockCount}
+          note="At or below safety limit"
+          tone={lowStockCount > 0 ? 'attention' : 'idle'}
+        />
+        <StatCard
+          label="DEPLETED / ZERO STOCK"
+          value={outOfStockCount}
+          note="Requires immediate purchase"
+          tone={outOfStockCount > 0 ? 'alert' : 'idle'}
+        />
+        <StatCard
+          label="INVENTORY VALUATION"
+          value={<CurrencyDisplay paise={totalValuationPaise} compact />}
+          note="Weighted average cost"
+          tone="done"
+        />
       </div>
 
       {/* 3 Main View Tabs: Stock Catalog | Gate Challans & Receipts | Stock Ledger */}

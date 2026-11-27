@@ -128,10 +128,11 @@ _Generated via SBB Constructions Operations System_`
       {/* Title & Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-text">
+          <div className="eyebrow">Executive Intelligence</div>
+          <h1 className="font-serif text-2xl sm:text-3xl text-ink tracking-tight mt-0.5">
             Site Reports & Daily Site Diary (DPR)
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-muted mt-0.5">
+          <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
             Audit-grade operational records, formatted for official client submission, print, and WhatsApp.
           </p>
         </div>

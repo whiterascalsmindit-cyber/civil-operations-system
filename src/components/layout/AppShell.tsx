@@ -20,6 +20,8 @@ import { CommandBar } from '../shared/CommandBar';
 import { ConfirmationModal } from '../ui/ConfirmationModal';
 import { CreateProjectModal } from '../shared/CreateProjectModal';
 import { Modal } from '../ui/Modal';
+import { Atmosphere } from '../ui/Atmosphere';
+import { StatusBadge } from '../ui/StatusBadge';
 
 interface AppShellProps {
   currentTab: string;
@@ -61,29 +63,34 @@ export const AppShell: React.FC<AppShellProps> = ({
   }, []);
 
   const navItems = [
-    { id: 'dashboard', label: 'Overview', sub: 'Site KPIs & Daily Pulse', icon: LayoutDashboard },
-    { id: 'labour', label: 'Labour & Shifts', sub: 'Attendance & Overtime', icon: Users },
-    { id: 'materials', label: 'Materials & Stock', sub: 'Deliveries & Inventory', icon: Package },
-    { id: 'expenses', label: 'Expenses & Cash', sub: 'Petty Cash & Advances', icon: Receipt },
-    { id: 'projects', label: 'Projects & Work', sub: 'Milestones & Packages', icon: Briefcase },
-    { id: 'reports', label: 'Daily Report (DPR)', sub: 'WhatsApp & Exports', icon: FileSpreadsheet },
+    { id: 'dashboard', label: 'Overview', sub: 'Site Pulse & DPR', icon: LayoutDashboard },
+    { id: 'labour', label: 'Labour', sub: 'Attendance & Wages', icon: Users },
+    { id: 'materials', label: 'Materials', sub: 'Stock & Deliveries', icon: Package },
+    { id: 'expenses', label: 'Expenses', sub: 'Petty Cash Ledger', icon: Receipt },
+    { id: 'reports', label: 'DPR', sub: 'WhatsApp & Exports', icon: FileSpreadsheet },
+    { id: 'projects', label: 'Projects', sub: 'Work Packages & Plan', icon: Briefcase },
   ];
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-neutral-ground text-neutral-text font-sans pb-16 md:pb-0">
+    <div className="min-h-[100dvh] flex flex-col font-sans pb-20 md:pb-0 relative selection:bg-brand-100 selection:text-brand-800">
+      {/* SBB Calm Cream Atmosphere Ambient Wash */}
+      <Atmosphere />
+
       {/* Offline Status Top Alert */}
       <OfflineBanner isOnline={isOnline} />
 
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-neutral-surface border-b border-neutral-border shadow-rest pt-safe">
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
-          {/* Mobile Header: Crisp SBB Emblem + Active Site Name (Touchable) */}
+      {/* Glass Top Header */}
+      <header className="sticky top-0 z-30 glass-header border-b border-cream-200/80 shadow-xs pt-safe">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 h-15 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+          {/* Mobile Header: SBB Emblem + Touchable Project Title */}
           <div className="flex md:hidden items-center gap-2.5 min-w-0 flex-1 mr-2">
-            <img
-              src="/sbb-icon-mark.png"
-              alt="SBB"
-              className="h-8 w-8 object-contain flex-shrink-0 select-none"
-            />
+            <div className="p-0.5 rounded-xl bg-white/80 border border-cream-200 shadow-xs flex-shrink-0">
+              <img
+                src="/sbb-icon-mark.png"
+                alt="SBB"
+                className="h-8 w-8 object-contain select-none"
+              />
+            </div>
             <button
               type="button"
               onClick={() => setShowProjectSwitcher(true)}
@@ -91,66 +98,70 @@ export const AppShell: React.FC<AppShellProps> = ({
               title="Tap to switch or manage project site"
             >
               <div className="flex items-center gap-1 min-w-0">
-                <span className="font-extrabold text-xs sm:text-sm text-neutral-text truncate">
+                <span className="font-serif font-bold text-sm sm:text-base text-ink truncate leading-tight">
                   {currentProject?.name || 'SBB Balaji Residency'}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 text-neutral-muted flex-shrink-0 group-hover:text-neutral-text transition-colors" />
+                <ChevronDown className="w-3.5 h-3.5 text-ink-muted flex-shrink-0 group-hover:text-brand-700 transition-colors" />
               </div>
-              <span className="text-3xs text-neutral-muted font-medium truncate">
+              <span className="text-3xs text-ink-muted font-medium truncate">
                 {currentProject?.location || 'Tirupati, AP'}
               </span>
             </button>
           </div>
 
-          {/* Desktop Left: SBB Brand Logo & App Badge */}
-          <div className="hidden md:flex items-center gap-3 flex-shrink-0">
+          {/* Desktop Left: SBB Brand Logo & Editorial Typography */}
+          <div className="hidden md:flex items-center gap-3.5 flex-shrink-0">
             <img
               src="/sbb-logo-tight.png"
               alt="SBB Constructions"
-              className="h-9 sm:h-10 w-auto object-contain select-none transition-transform hover:scale-102 flex-shrink-0"
+              className="h-10 w-auto object-contain select-none transition-transform hover:scale-102 flex-shrink-0"
             />
-            <span className="hidden lg:inline-block text-3xs uppercase tracking-widest text-neutral-muted font-bold px-2 py-0.5 bg-neutral-sunk border border-neutral-border rounded-md">
+            <span className="text-3xs uppercase tracking-widest text-brand-800 font-extrabold px-2.5 py-1 bg-brand-50 border border-brand-200/60 rounded-full">
               Operations Platform
             </span>
           </div>
 
-          {/* Right Controls: Desktop full controls, Mobile clean datepicker */}
+          {/* Right Controls */}
           <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
             {/* Desktop Command Bar Quick Search */}
             <button
               type="button"
               onClick={() => setCommandBarOpen(true)}
-              className="hidden md:flex px-2.5 py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs text-neutral-muted transition-colors min-h-[36px] items-center justify-center gap-2"
+              className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white text-xs font-medium text-ink-body border border-cream-200 shadow-xs transition duration-150 active:scale-[0.98] min-h-[38px]"
               title="Global search (Cmd+K)"
             >
-              <Search className="w-3.5 h-3.5" />
+              <Search className="w-3.5 h-3.5 text-ink-muted" />
               <span>Search</span>
-              <kbd className="font-mono text-3xs px-1 py-0.5 bg-white border border-neutral-border rounded text-neutral-muted">
+              <kbd className="font-mono text-3xs px-1.5 py-0.5 bg-cream-50 border border-cream-200 rounded text-ink-muted">
                 ⌘K
               </kbd>
             </button>
 
-            {/* Desktop Live Cloud Status */}
-            {isSyncing ? (
-              <span className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 text-blue-700 text-3xs font-bold rounded-lg border border-blue-200 animate-pulse">
-                <RotateCcw className="w-3 h-3 animate-spin" />
-                <span>Syncing Cloud</span>
-              </span>
-            ) : isOnline ? (
-              <span className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-3xs font-bold rounded-lg border border-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Cloud Live</span>
-              </span>
-            ) : null}
+            {/* Desktop Cloud Status Badge */}
+            <div className="hidden lg:block">
+              {isSyncing ? (
+                <StatusBadge tone="active" pulse>
+                  Syncing Cloud
+                </StatusBadge>
+              ) : isOnline ? (
+                <StatusBadge tone="done">
+                  Cloud Live
+                </StatusBadge>
+              ) : (
+                <StatusBadge tone="attention">
+                  Offline Mode
+                </StatusBadge>
+              )}
+            </div>
 
             {/* Desktop Create Project Button */}
             <button
               type="button"
               onClick={() => setShowCreateProjectModal(true)}
-              className="hidden md:flex px-2.5 py-1.5 bg-neutral-ground hover:bg-neutral-sunk border border-neutral-border rounded-xl text-xs font-bold text-neutral-text transition-colors min-h-[36px] items-center justify-center gap-1.5"
+              className="btn-primary !min-h-[38px] !px-3.5 !py-1.5 !text-xs hidden md:inline-flex"
               title="Create New Project Site"
             >
-              <Plus className="w-4 h-4 text-blue-600 flex-shrink-0" />
+              <Plus className="w-4 h-4" />
               <span>New Site</span>
             </button>
 
@@ -163,7 +174,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   value: p.id,
                   label: p.name,
                   sublabel: `${p.code} • ${p.location}`,
-                  icon: <Building2 className="w-3.5 h-3.5 text-blue-600" />,
+                  icon: <Building2 className="w-3.5 h-3.5 text-brand-700" />,
                 }))}
                 size="sm"
               />
@@ -179,11 +190,11 @@ export const AppShell: React.FC<AppShellProps> = ({
             </div>
 
             {/* Desktop Reset Data Button */}
-            <div className="hidden lg:flex items-center gap-1.5 border-l border-neutral-border pl-3">
+            <div className="hidden lg:flex items-center gap-1.5 border-l border-cream-200 pl-3">
               <button
                 type="button"
                 onClick={() => setShowResetConfirm(true)}
-                className="p-1.5 text-neutral-muted hover:text-neutral-text rounded-lg hover:bg-neutral-sunk transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center"
+                className="p-1.5 text-ink-muted hover:text-ink rounded-xl hover:bg-white/80 transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center"
                 title="Reset local demonstration data"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -196,7 +207,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Main Container */}
       <div className="max-w-7xl mx-auto w-full flex-1 flex flex-col md:flex-row">
         {/* Desktop Sidebar Navigation */}
-        <aside className="hidden md:block w-60 py-6 pr-6 border-r border-neutral-border flex-shrink-0">
+        <aside className="hidden md:block w-64 py-6 pr-6 flex-shrink-0">
           <nav className="space-y-1.5 sticky top-20">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -205,16 +216,16 @@ export const AppShell: React.FC<AppShellProps> = ({
                 <button
                   key={item.id}
                   onClick={() => onTabChange(item.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-tile text-left transition-all min-h-[48px] ${
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-left transition-all duration-150 min-h-[48px] active:scale-[0.98] ${
                     isActive
-                      ? 'bg-neutral-text text-white shadow-rest'
-                      : 'text-neutral-muted hover:text-neutral-text hover:bg-neutral-sunk'
+                      ? 'bg-ink text-white shadow-lift'
+                      : 'text-ink-body hover:text-ink hover:bg-white/80 border border-transparent hover:border-cream-200'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-neutral-muted'}`} />
+                  <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-brand-400' : 'text-ink-muted'}`} />
                   <div>
-                    <div className="text-xs font-bold leading-tight">{item.label}</div>
-                    <div className={`text-3xs font-medium ${isActive ? 'text-white/70' : 'text-neutral-muted'}`}>
+                    <div className="text-xs font-bold leading-tight tracking-tight">{item.label}</div>
+                    <div className={`text-3xs font-medium ${isActive ? 'text-white/70' : 'text-ink-muted'}`}>
                       {item.sub}
                     </div>
                   </div>
@@ -225,67 +236,36 @@ export const AppShell: React.FC<AppShellProps> = ({
         </aside>
 
         {/* Dynamic Content Pane */}
-        <main className="flex-1 py-4 sm:py-6 px-3.5 sm:px-6 overflow-y-auto pb-safe-nav md:pb-6">
+        <main className="flex-1 py-4 sm:py-6 px-3.5 sm:px-6 overflow-y-auto pb-safe-nav md:pb-8">
           {children}
         </main>
       </div>
 
-      {/* Native Mobile Bottom Navigation (5 core tabs with Safe Area inset) */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-neutral-border flex items-center justify-around h-[calc(3.75rem+env(safe-area-inset-bottom,0px))] pb-[env(safe-area-inset-bottom,0px)] px-1 shadow-lift">
-        <button
-          type="button"
-          onClick={() => onTabChange('dashboard')}
-          className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] active:scale-95 transition-transform ${
-            currentTab === 'dashboard' ? 'text-blue-600 font-extrabold' : 'text-neutral-muted'
-          }`}
-        >
-          <LayoutDashboard className={`w-5 h-5 ${currentTab === 'dashboard' ? 'stroke-[2.5px]' : 'stroke-2'}`} />
-          <span className="text-3xs mt-1 font-semibold tracking-tight">Overview</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onTabChange('labour')}
-          className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] active:scale-95 transition-transform ${
-            currentTab === 'labour' ? 'text-blue-600 font-extrabold' : 'text-neutral-muted'
-          }`}
-        >
-          <Users className={`w-5 h-5 ${currentTab === 'labour' ? 'stroke-[2.5px]' : 'stroke-2'}`} />
-          <span className="text-3xs mt-1 font-semibold tracking-tight">Labour</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onTabChange('materials')}
-          className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] active:scale-95 transition-transform ${
-            currentTab === 'materials' ? 'text-blue-600 font-extrabold' : 'text-neutral-muted'
-          }`}
-        >
-          <Package className={`w-5 h-5 ${currentTab === 'materials' ? 'stroke-[2.5px]' : 'stroke-2'}`} />
-          <span className="text-3xs mt-1 font-semibold tracking-tight">Materials</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onTabChange('expenses')}
-          className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] active:scale-95 transition-transform ${
-            currentTab === 'expenses' ? 'text-blue-600 font-extrabold' : 'text-neutral-muted'
-          }`}
-        >
-          <Receipt className={`w-5 h-5 ${currentTab === 'expenses' ? 'stroke-[2.5px]' : 'stroke-2'}`} />
-          <span className="text-3xs mt-1 font-semibold tracking-tight">Expenses</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onTabChange('reports')}
-          className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] active:scale-95 transition-transform ${
-            currentTab === 'reports' ? 'text-blue-600 font-extrabold' : 'text-neutral-muted'
-          }`}
-        >
-          <FileSpreadsheet className={`w-5 h-5 ${currentTab === 'reports' ? 'stroke-[2.5px]' : 'stroke-2'}`} />
-          <span className="text-3xs mt-1 font-semibold tracking-tight">DPR</span>
-        </button>
+      {/* Floating Mobile Navigation Dock (design-system_2.md Section 5.6) */}
+      <nav className="md:hidden fixed bottom-3 left-0 right-0 z-40 pb-[env(safe-area-inset-bottom)] pointer-events-none">
+        <div className="mx-auto flex max-w-sm justify-center px-3">
+          <div className="pointer-events-auto flex items-center gap-1 rounded-2xl border border-cream-200/90 bg-white/95 p-1.5 shadow-lift backdrop-blur-md">
+            {navItems.slice(0, 5).map((item) => {
+              const active = currentTab === item.id;
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onTabChange(item.id)}
+                  className={`flex min-w-[58px] flex-col items-center justify-center gap-1 rounded-xl py-2 px-1 text-[10px] font-semibold transition-all duration-150 active:scale-95 ${
+                    active
+                      ? 'bg-ink text-white shadow-sm font-bold'
+                      : 'text-ink-muted hover:text-ink hover:bg-cream-50/70'
+                  }`}
+                >
+                  <Icon className={`h-4 w-4 ${active ? 'stroke-[2.5] text-brand-400' : 'stroke-2'}`} />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </nav>
 
       {/* Mobile Project Switcher Bottom Sheet */}
@@ -297,7 +277,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       >
         <div className="space-y-4">
           <div className="space-y-2">
-            <span className="text-2xs font-bold uppercase tracking-wider text-neutral-muted">
+            <span className="eyebrow">
               Active Construction Site
             </span>
             <div className="space-y-2">
@@ -311,23 +291,23 @@ export const AppShell: React.FC<AppShellProps> = ({
                       setCurrentProject(p.id);
                       setShowProjectSwitcher(false);
                     }}
-                    className={`w-full p-3.5 rounded-xl border text-left transition-all flex items-center justify-between ${
+                    className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between ${
                       isActive
-                        ? 'bg-blue-50/70 border-blue-500 shadow-rest'
-                        : 'bg-white border-neutral-border hover:bg-neutral-ground'
+                        ? 'bg-brand-50 border-brand-500 shadow-rest'
+                        : 'bg-white border-cream-200 hover:bg-cream-50'
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <Building2 className={`w-4 h-4 ${isActive ? 'text-blue-600' : 'text-neutral-muted'}`} />
-                        <span className="font-extrabold text-sm text-neutral-text truncate">{p.name}</span>
+                        <Building2 className={`w-4 h-4 ${isActive ? 'text-brand-700' : 'text-ink-muted'}`} />
+                        <span className="font-serif font-bold text-base text-ink truncate">{p.name}</span>
                       </div>
-                      <div className="text-xs text-neutral-muted mt-0.5 truncate">
+                      <div className="text-xs text-ink-muted mt-0.5 truncate">
                         {p.code} • {p.location}
                       </div>
                     </div>
                     {isActive && (
-                      <span className="text-2xs font-extrabold px-2 py-0.5 rounded-full bg-blue-600 text-white flex-shrink-0">
+                      <span className="text-2xs font-bold px-2.5 py-0.5 rounded-full bg-brand-700 text-white flex-shrink-0">
                         Active
                       </span>
                     )}
@@ -337,14 +317,14 @@ export const AppShell: React.FC<AppShellProps> = ({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-neutral-border">
+          <div className="pt-2 border-t border-cream-200">
             <button
               type="button"
               onClick={() => {
                 setShowProjectSwitcher(false);
                 setShowCreateProjectModal(true);
               }}
-              className="w-full py-2.5 px-4 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl text-xs font-bold shadow-raise flex items-center justify-center gap-2 min-h-[44px] transition-all"
+              className="btn-primary w-full !py-3 !text-xs font-bold flex items-center justify-center gap-2 min-h-[44px]"
             >
               <Plus className="w-4 h-4" />
               <span>Create New Project Site</span>

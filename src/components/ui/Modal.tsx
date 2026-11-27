@@ -54,14 +54,14 @@ export const Modal: React.FC<ModalProps> = ({
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          {/* Backdrop */}
+          {/* Backdrop with frosted dark cream glass */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
+            transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 bg-neutral-dark/60 backdrop-blur-xs"
+            className="fixed inset-0 glass-scrim"
           />
 
           {/* Modal / Native Bottom Sheet Card */}
@@ -69,27 +69,29 @@ export const Modal: React.FC<ModalProps> = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-title"
-            initial={{ opacity: 0, y: 30, scale: 0.98 }}
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 30, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            className={`relative bg-white rounded-t-3xl sm:rounded-2xl border-t sm:border border-neutral-border shadow-lift w-full ${maxWClasses[maxWidth]} max-h-[92dvh] sm:max-h-[85vh] flex flex-col overflow-hidden z-10 pb-[env(safe-area-inset-bottom,12px)] sm:pb-0`}
+            exit={{ opacity: 0, y: 24, scale: 0.98 }}
+            transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+            className={`relative glass-strong rounded-t-3xl sm:rounded-2xl border-t sm:border border-cream-200/90 shadow-lift w-full ${maxWClasses[maxWidth]} max-h-[92dvh] sm:max-h-[85vh] flex flex-col overflow-hidden z-10 pb-[env(safe-area-inset-bottom,12px)] sm:pb-0`}
           >
             {/* Mobile Grab Pill / Pull Indicator */}
             <div className="sm:hidden pt-3 pb-1 flex justify-center flex-shrink-0 cursor-grab">
-              <div className="w-12 h-1 bg-neutral-muted/40 rounded-full" />
+              <div className="w-12 h-1 bg-ink/20 rounded-full" />
             </div>
 
             {/* Header */}
-            <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-b border-neutral-border flex items-start justify-between gap-4 flex-shrink-0">
+            <div className="px-5 sm:px-6 py-4 border-b border-cream-200/80 bg-cream-50/50 flex items-start justify-between gap-4 flex-shrink-0">
               <div>
-                <h3 id="modal-title" className="font-extrabold text-base text-neutral-text leading-tight">{title}</h3>
-                {subtitle && <p className="text-2xs text-neutral-muted mt-0.5">{subtitle}</p>}
+                <h3 id="modal-title" className="font-serif text-xl sm:text-2xl text-ink leading-tight">
+                  {title}
+                </h3>
+                {subtitle && <p className="eyebrow mt-1">{subtitle}</p>}
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="text-neutral-muted hover:text-neutral-text p-2 -mr-1 rounded-xl hover:bg-neutral-sunk transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+                className="text-ink-subtle hover:text-ink p-2 -mr-1 rounded-xl hover:bg-cream-100 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                 aria-label="Close dialog"
               >
                 <X className="w-5 h-5" />
@@ -97,7 +99,9 @@ export const Modal: React.FC<ModalProps> = ({
             </div>
 
             {/* Content Body */}
-            <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain flex-1">{children}</div>
+            <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain flex-1 text-ink-body">
+              {children}
+            </div>
           </motion.div>
         </div>
       )}

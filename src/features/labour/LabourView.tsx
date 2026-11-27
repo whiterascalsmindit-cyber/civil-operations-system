@@ -3,8 +3,6 @@ import {
   Users,
   UserCheck,
   UserX,
-  Clock,
-  Banknote,
   Plus,
   LayoutGrid,
   List,
@@ -29,6 +27,7 @@ import { ConfirmationModal } from '../../components/ui/ConfirmationModal';
 import { EmptyState } from '../../components/shared/EmptyState';
 import { formatDateIN } from '../../lib/dateFormat';
 import { Worker, AttendanceSession } from '../../types';
+import { StatCard } from '../../components/ui/StatCard';
 
 export const LabourView: React.FC = () => {
   const {
@@ -365,10 +364,11 @@ export const LabourView: React.FC = () => {
       {/* Title & Top Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-text">
+          <div className="eyebrow">Workforce Management</div>
+          <h1 className="font-serif text-2xl sm:text-3xl text-ink tracking-tight mt-0.5">
             Worker Attendance & Shifts
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-muted mt-0.5">
+          <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
             Mark morning check-ins, track site hours, and manage daily wages.
           </p>
         </div>
@@ -380,7 +380,7 @@ export const LabourView: React.FC = () => {
               setAddWorkerError(null);
               setShowAddWorkerModal(true);
             }}
-            className="px-4 py-2 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl text-xs font-bold shadow-raise flex items-center gap-2 min-h-[40px] transition-all"
+            className="btn-primary min-h-[40px] flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
             <span>Add Worker</span>
@@ -388,87 +388,63 @@ export const LabourView: React.FC = () => {
         </div>
       </div>
 
-      {/* KPI Cards */}
+      {/* KPI Cards using illuminated StatCards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-neutral-surface p-4 rounded-xl border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-neutral-muted flex items-center justify-between">
-            <span>Roster Headcount</span>
-            <Users className="w-4 h-4 text-neutral-muted" />
-          </div>
-          <div className="mt-2 text-2xl font-extrabold tabular-nums text-neutral-text">
-            {totalActiveRegistered}
-          </div>
-          <div className="text-2xs text-neutral-muted mt-1">
-            Active workers ({totalInactiveCount} archived)
-          </div>
-        </div>
-
-        <div className="bg-neutral-surface p-4 rounded-xl border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-tone-active-text flex items-center justify-between">
-            <span>Currently on Site</span>
-            <UserCheck className="w-4 h-4 text-blue-600" />
-          </div>
-          <div className="mt-2 text-2xl font-extrabold tabular-nums text-blue-700">
-            {onSiteCount}
-          </div>
-          <div className="text-2xs text-neutral-muted mt-1">Checked in, actively working</div>
-        </div>
-
-        <div className="bg-neutral-surface p-4 rounded-xl border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-neutral-muted flex items-center justify-between">
-            <span>Total Shift Hours</span>
-            <Clock className="w-4 h-4 text-neutral-muted" />
-          </div>
-          <div className="mt-2 text-2xl font-extrabold tabular-nums text-neutral-text">
-            {totalHoursToday.toFixed(1)}{' '}
-            <span className="text-xs font-semibold text-neutral-muted">hrs</span>
-          </div>
-          <div className="text-2xs text-neutral-muted mt-1">
-            {checkedOutCount} worker(s) completed shift
-          </div>
-        </div>
-
-        <div className="bg-neutral-surface p-4 rounded-xl border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-neutral-muted flex items-center justify-between">
-            <span>Estimated Wage Cost</span>
-            <Banknote className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className="mt-2 text-xl sm:text-2xl font-extrabold tabular-nums text-neutral-text">
-            <CurrencyDisplay paise={totalWageLiabilityToday} />
-          </div>
-          <div className="text-2xs text-neutral-muted mt-1">Exact paise calculation</div>
-        </div>
+        <StatCard
+          label="ROSTER HEADCOUNT"
+          value={totalActiveRegistered}
+          note={`Active workers (${totalInactiveCount} archived)`}
+          tone="idle"
+        />
+        <StatCard
+          label="CURRENTLY ON SITE"
+          value={onSiteCount}
+          note="Checked in, actively working"
+          tone={onSiteCount > 0 ? 'active' : 'idle'}
+        />
+        <StatCard
+          label="TOTAL SHIFT HOURS"
+          value={`${totalHoursToday.toFixed(1)} hrs`}
+          note={`${checkedOutCount} worker(s) completed shift`}
+          tone="idle"
+        />
+        <StatCard
+          label="ESTIMATED WAGE COST"
+          value={<CurrencyDisplay paise={totalWageLiabilityToday} compact />}
+          note="Exact paise calculation"
+          tone="done"
+        />
       </div>
 
       {/* Enterprise Operational Action Bar */}
-      <div className="bg-neutral-surface p-4 sm:p-5 rounded-2xl border border-neutral-border shadow-rest space-y-4">
+      <div className="card spot p-4 sm:p-5 space-y-4">
         {/* Row 1: Time parameters on left, Side-by-Side Action Buttons on right */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Shift Time Parameters Group */}
-          <div className="flex flex-wrap items-center gap-3 bg-neutral-ground p-2.5 rounded-xl border border-neutral-border">
+          <div className="flex flex-wrap items-center gap-3 bg-cream-50/80 p-2.5 rounded-xl border border-cream-200/80">
             <div className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-neutral-muted uppercase tracking-wider text-3xs whitespace-nowrap">
+              <span className="font-mono text-3xs font-semibold uppercase text-ink-muted whitespace-nowrap">
                 Check-In Time:
               </span>
               <input
                 type="time"
                 value={checkinTimeInput}
                 onChange={(e) => setCheckinTimeInput(e.target.value)}
-                className="bg-white border border-neutral-border rounded-lg px-2.5 py-1.5 text-sm sm:text-xs font-bold tabular-nums focus:outline-none focus:border-blue-500 min-h-[38px]"
+                className="bg-white border border-cream-200/90 rounded-lg px-2.5 py-1.5 text-sm sm:text-xs font-semibold text-ink tabular-nums focus:outline-none focus:border-brand-500 min-h-[38px]"
               />
             </div>
 
-            <span className="text-neutral-border hidden sm:inline">|</span>
+            <span className="text-cream-200 hidden sm:inline">|</span>
 
             <div className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-neutral-muted uppercase tracking-wider text-3xs whitespace-nowrap">
+              <span className="font-mono text-3xs font-semibold uppercase text-ink-muted whitespace-nowrap">
                 Check-Out Time:
               </span>
               <input
                 type="time"
                 value={checkoutTimeInput}
                 onChange={(e) => setCheckoutTimeInput(e.target.value)}
-                className="bg-white border border-neutral-border rounded-lg px-2.5 py-1.5 text-sm sm:text-xs font-bold tabular-nums focus:outline-none focus:border-blue-500 min-h-[38px]"
+                className="bg-white border border-cream-200/90 rounded-lg px-2.5 py-1.5 text-sm sm:text-xs font-semibold text-ink tabular-nums focus:outline-none focus:border-brand-500 min-h-[38px]"
               />
             </div>
 

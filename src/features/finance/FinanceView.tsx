@@ -3,9 +3,6 @@ import {
   Receipt,
   CreditCard,
   Plus,
-  Clock,
-  CheckCircle,
-  Wallet,
   Camera,
   Trash2,
 } from 'lucide-react';
@@ -17,6 +14,7 @@ import { Select } from '../../components/ui/Select';
 import { EmptyState } from '../../components/shared/EmptyState';
 import { formatDateIN } from '../../lib/dateFormat';
 import { Expense } from '../../types';
+import { StatCard } from '../../components/ui/StatCard';
 
 export const FinanceView: React.FC = () => {
   const {
@@ -125,14 +123,15 @@ export const FinanceView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-text">
-              Expenses & Vendor Payments
-            </h1>
-            <span className="text-xs bg-neutral-sunk border border-neutral-border px-2.5 py-0.5 rounded-md font-semibold text-neutral-muted whitespace-nowrap">
+            <span className="eyebrow">Financial Ledger</span>
+            <span className="text-3xs bg-cream-100 border border-cream-200 px-2 py-0.5 rounded font-mono font-semibold text-ink-muted whitespace-nowrap">
               {currentProject?.code}
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-neutral-muted mt-0.5">
+          <h1 className="font-serif text-2xl sm:text-3xl text-ink tracking-tight mt-0.5">
+            Expenses & Vendor Payments
+          </h1>
+          <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
             Track site petty cash, fuel, equipment rent, and vendor payments.
           </p>
         </div>
@@ -141,7 +140,7 @@ export const FinanceView: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowExpenseModal(true)}
-            className="px-3.5 py-2 bg-neutral-dark hover:bg-neutral-800 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px] whitespace-nowrap"
+            className="btn-primary min-h-[44px] flex items-center gap-2 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>Record Expense</span>
@@ -150,61 +149,40 @@ export const FinanceView: React.FC = () => {
           <button
             type="button"
             onClick={() => handleOpenPayment()}
-            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-tile text-xs font-bold shadow-raise flex items-center gap-2 min-h-[44px] whitespace-nowrap"
+            className="btn-secondary min-h-[44px] flex items-center gap-2 whitespace-nowrap"
           >
-            <CreditCard className="w-4 h-4" />
+            <CreditCard className="w-4 h-4 text-brand-600" />
             <span>Record Payment</span>
           </button>
         </div>
       </div>
 
-      {/* Financial KPI Cards */}
+      {/* Financial KPI Cards using StatCards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-neutral-muted flex items-center justify-between">
-            <span>Incurred Expenses</span>
-            <Receipt className="w-4 h-4 text-neutral-muted" />
-          </div>
-          <div className="mt-2 text-2xl font-extrabold tabular-nums text-neutral-text">
-            <CurrencyDisplay paise={totalIncurredPaise} />
-          </div>
-          <div className="text-2xs text-neutral-muted mt-1">
-            Materials, labour, fuel, rentals
-          </div>
-        </div>
-
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-tone-done-text flex items-center justify-between">
-            <span>Disbursed Payments</span>
-            <CheckCircle className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className="mt-2 text-2xl font-extrabold tabular-nums text-emerald-700">
-            <CurrencyDisplay paise={totalPaidPaise} />
-          </div>
-          <div className="text-2xs text-neutral-muted mt-1">Bank NEFT/RTGS, UPI, Cash</div>
-        </div>
-
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-tone-attention-text flex items-center justify-between">
-            <span>Pending Liabilities</span>
-            <Clock className="w-4 h-4 text-amber-600" />
-          </div>
-          <div className="mt-2 text-2xl font-extrabold tabular-nums text-amber-700">
-            <CurrencyDisplay paise={totalOutstandingPaise} />
-          </div>
-          <div className="text-2xs text-neutral-muted mt-1">Pending vendor settlements</div>
-        </div>
-
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-blue-700 flex items-center justify-between">
-            <span>Site Cash-in-Hand</span>
-            <Wallet className="w-4 h-4 text-blue-600" />
-          </div>
-          <div className="mt-2 text-2xl font-extrabold tabular-nums text-blue-800">
-            <CurrencyDisplay paise={currentCashInHandPaise} />
-          </div>
-          <div className="text-2xs text-neutral-muted mt-1">Petty cash imprest wallet</div>
-        </div>
+        <StatCard
+          label="INCURRED EXPENSES"
+          value={<CurrencyDisplay paise={totalIncurredPaise} compact />}
+          note="Materials, labour, fuel, rentals"
+          tone="idle"
+        />
+        <StatCard
+          label="DISBURSED PAYMENTS"
+          value={<CurrencyDisplay paise={totalPaidPaise} compact />}
+          note="Bank NEFT, UPI, Cash settlements"
+          tone="done"
+        />
+        <StatCard
+          label="PENDING LIABILITIES"
+          value={<CurrencyDisplay paise={totalOutstandingPaise} compact />}
+          note="Pending vendor clearances"
+          tone={totalOutstandingPaise > 0 ? 'attention' : 'idle'}
+        />
+        <StatCard
+          label="SITE CASH-IN-HAND"
+          value={<CurrencyDisplay paise={currentCashInHandPaise} compact />}
+          note="Petty cash imprest wallet"
+          tone={currentCashInHandPaise < 1000000 ? 'attention' : 'active'}
+        />
       </div>
 
       {/* Category Spending Breakdown */}

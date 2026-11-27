@@ -108,9 +108,9 @@ export const Select: React.FC<SelectProps> = ({
   };
 
   const sizeClasses = {
-    sm: 'text-2xs py-1.5 px-2 sm:px-2.5 min-h-[34px] rounded-lg',
-    md: 'text-xs py-2 px-3 min-h-[38px] rounded-xl',
-    lg: 'text-sm py-2.5 px-3.5 min-h-[44px] rounded-xl',
+    sm: 'text-2xs py-1.5 px-2.5 min-h-[34px] rounded-lg',
+    md: 'text-xs py-2 px-3 min-h-[40px] rounded-btn',
+    lg: 'text-sm py-2.5 px-3.5 min-h-[44px] rounded-btn',
   };
 
   return (
@@ -123,21 +123,21 @@ export const Select: React.FC<SelectProps> = ({
         type="button"
         disabled={disabled}
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`w-full bg-neutral-surface border border-neutral-border hover:border-neutral-muted transition-colors flex items-center justify-between gap-2 font-medium text-neutral-text shadow-rest focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 ${
+        className={`w-full bg-cream-50/80 border border-cream-200/90 hover:border-cream-300 transition-colors flex items-center justify-between gap-2 font-medium text-ink shadow-xs focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 ${
           sizeClasses[size]
-        } ${disabled ? 'opacity-50 cursor-not-allowed bg-neutral-sunk' : 'cursor-pointer'} ${triggerClassName}`}
+        } ${disabled ? 'opacity-50 cursor-not-allowed bg-cream-100' : 'cursor-pointer'} ${triggerClassName}`}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
         <span className="flex items-center gap-2 truncate">
           {selectedOption?.icon && <span className="flex-shrink-0">{selectedOption.icon}</span>}
-          <span className={`truncate ${!selectedOption ? 'text-neutral-muted' : ''}`}>
+          <span className={`truncate ${!selectedOption ? 'text-ink-muted' : ''}`}>
             {selectedOption ? selectedOption.label : placeholder}
           </span>
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-neutral-muted flex-shrink-0 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-neutral-text' : ''
+          className={`w-3.5 h-3.5 text-ink-subtle flex-shrink-0 transition-transform duration-200 ${
+            isOpen ? 'rotate-180 text-ink' : ''
           }`}
         />
       </button>
@@ -149,13 +149,13 @@ export const Select: React.FC<SelectProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: -4 }}
             transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className={`absolute left-0 right-0 z-50 mt-1.5 bg-white border border-neutral-border rounded-xl shadow-lift overflow-hidden max-h-64 flex flex-col ${dropdownClassName}`}
+            className={`absolute left-0 right-0 z-50 mt-1.5 glass-strong border border-cream-200/90 rounded-2xl shadow-lift overflow-hidden max-h-64 flex flex-col ${dropdownClassName}`}
             role="listbox"
           >
             {searchable && (
-              <div className="p-2 border-b border-neutral-border bg-neutral-ground sticky top-0 z-10">
+              <div className="p-2 border-b border-cream-200/80 bg-cream-50/70 sticky top-0 z-10">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-neutral-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-ink-subtle absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
                     ref={searchInputRef}
                     type="text"
@@ -165,16 +165,16 @@ export const Select: React.FC<SelectProps> = ({
                       setSearchTerm(e.target.value);
                       setHighlightedIndex(0);
                     }}
-                    className="w-full bg-neutral-surface border border-neutral-border rounded-lg pl-8 pr-2.5 py-1.5 text-2xs font-medium focus:outline-none focus:border-blue-500"
+                    className="w-full bg-white border border-cream-200/90 rounded-lg pl-8 pr-2.5 py-1.5 text-2xs font-medium text-ink focus:outline-none focus:border-brand-500"
                     onClick={(e) => e.stopPropagation()}
                   />
                 </div>
               </div>
             )}
 
-            <div className="overflow-y-auto py-1 divide-y divide-neutral-border/40">
+            <div className="overflow-y-auto py-1 divide-y divide-cream-100">
               {filteredOptions.length === 0 ? (
-                <div className="py-3 px-3 text-center text-2xs text-neutral-muted">
+                <div className="py-3 px-3 text-center text-2xs text-ink-muted">
                   No matching options found
                 </div>
               ) : (
@@ -193,24 +193,24 @@ export const Select: React.FC<SelectProps> = ({
                         setSearchTerm('');
                       }}
                       onMouseEnter={() => setHighlightedIndex(index)}
-                      className={`px-3 py-2 text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                      className={`px-3.5 py-2.5 text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                         isSelected
-                          ? 'bg-blue-50/70 text-blue-900 font-bold'
+                          ? 'bg-brand-50/80 text-brand-800 font-semibold'
                           : isHighlighted
-                          ? 'bg-neutral-ground text-neutral-text'
-                          : 'text-neutral-text'
+                          ? 'bg-cream-100/70 text-ink'
+                          : 'text-ink'
                       }`}
                     >
                       <div className="flex items-center gap-2 truncate">
-                        {opt.icon && <span className="flex-shrink-0 text-neutral-muted">{opt.icon}</span>}
+                        {opt.icon && <span className="flex-shrink-0 text-ink-subtle">{opt.icon}</span>}
                         <div>
                           <div className="truncate font-semibold">{opt.label}</div>
                           {opt.sublabel && (
-                            <div className="text-3xs text-neutral-muted font-normal">{opt.sublabel}</div>
+                            <div className="text-3xs text-ink-muted font-normal">{opt.sublabel}</div>
                           )}
                         </div>
                       </div>
-                      {isSelected && <Check className="w-4 h-4 text-blue-600 flex-shrink-0" />}
+                      {isSelected && <Check className="w-4 h-4 text-brand-600 flex-shrink-0" />}
                     </div>
                   );
                 })

@@ -29,44 +29,44 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
 }) => {
   const icon =
     severity === 'danger' ? (
-      <div className="w-10 h-10 rounded-full bg-red-100 text-red-700 flex items-center justify-center flex-shrink-0">
+      <div className="w-10 h-10 rounded-xl bg-bad-soft text-bad-text border border-bad/20 flex items-center justify-center flex-shrink-0">
         <AlertCircle className="w-5 h-5" />
       </div>
     ) : severity === 'warning' ? (
-      <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center flex-shrink-0">
+      <div className="w-10 h-10 rounded-xl bg-signal-soft text-signal-text border border-signal/20 flex items-center justify-center flex-shrink-0">
         <AlertTriangle className="w-5 h-5" />
       </div>
     ) : (
-      <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0">
+      <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 border border-brand-200/60 flex items-center justify-center flex-shrink-0">
         <Info className="w-5 h-5" />
       </div>
     );
 
   const confirmBtnClass =
     severity === 'danger'
-      ? 'bg-red-600 hover:bg-red-700 text-white'
+      ? 'btn-danger'
       : severity === 'warning'
-      ? 'bg-amber-600 hover:bg-amber-700 text-white'
-      : 'bg-neutral-dark hover:bg-neutral-800 text-white';
+      ? 'bg-signal hover:opacity-95 text-ink-DEFAULT font-bold'
+      : 'btn-primary';
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="sm">
       <div className="space-y-4 text-xs">
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-3.5">
           {icon}
-          <div className="text-neutral-text leading-relaxed font-medium pt-1">
+          <div className="text-ink-body leading-relaxed font-medium pt-1">
             {message}
           </div>
         </div>
 
         {children}
 
-        <div className="pt-3 border-t border-neutral-border flex items-center justify-end gap-2">
+        <div className="pt-4 border-t border-cream-200/80 flex items-center justify-end gap-2.5">
           <button
             type="button"
             disabled={isLoading}
             onClick={onClose}
-            className="px-4 py-2 border border-neutral-border rounded-xl font-semibold text-neutral-muted hover:bg-neutral-sunk min-h-[40px] transition-colors"
+            className="btn-secondary min-h-[40px]"
           >
             {cancelLabel}
           </button>
@@ -77,7 +77,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
               onConfirm();
               onClose();
             }}
-            className={`px-5 py-2 rounded-xl font-bold shadow-raise min-h-[40px] transition-all active:scale-95 flex items-center gap-2 ${confirmBtnClass}`}
+            className={`px-5 py-2 rounded-btn font-semibold shadow-raise min-h-[40px] transition duration-150 active:scale-95 flex items-center gap-2 ${confirmBtnClass}`}
           >
             {isLoading ? 'Processing...' : confirmLabel}
           </button>

@@ -5,3 +5,5 @@ dist
 .DS_Store
 repos/
 .vercel
+*recovery-codes*
+

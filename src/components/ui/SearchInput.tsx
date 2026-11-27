@@ -26,9 +26,9 @@ export const SearchInput: React.FC<SearchInputProps> = ({
   };
 
   const sizeClasses = {
-    sm: 'text-2xs py-1.5 pl-8 pr-7 min-h-[32px] rounded-lg',
-    md: 'text-xs py-2 pl-9 pr-8 min-h-[38px] rounded-xl',
-    lg: 'text-sm py-2.5 pl-10 pr-9 min-h-[44px] rounded-xl',
+    sm: 'text-2xs py-1.5 pl-8 pr-7 min-h-[34px] rounded-lg',
+    md: 'text-xs py-2 pl-9 pr-8 min-h-[40px] rounded-btn',
+    lg: 'text-sm py-2.5 pl-10 pr-9 min-h-[44px] rounded-btn',
   };
 
   const iconSizes = {
@@ -40,7 +40,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
   return (
     <div className={`relative flex items-center ${className}`}>
       <Search
-        className={`text-neutral-muted absolute top-1/2 -translate-y-1/2 pointer-events-none ${iconSizes[size]}`}
+        className={`text-ink-subtle absolute top-1/2 -translate-y-1/2 pointer-events-none ${iconSizes[size]}`}
       />
       <input
         ref={inputRef}
@@ -53,13 +53,13 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck="false"
-        className={`w-full bg-neutral-sunk border border-neutral-border text-neutral-text font-medium placeholder:text-neutral-muted transition-all focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-rest ${sizeClasses[size]}`}
+        className={`w-full bg-cream-50/80 border border-cream-200/90 text-ink font-medium placeholder:text-ink-muted transition duration-150 focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 shadow-xs ${sizeClasses[size]}`}
       />
       {value && (
         <button
           type="button"
           onClick={handleClear}
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-muted hover:text-neutral-text p-0.5 rounded-full hover:bg-neutral-200"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink p-1 rounded-full hover:bg-cream-200 transition-colors"
           title="Clear search"
         >
           <X className="w-3.5 h-3.5" />
