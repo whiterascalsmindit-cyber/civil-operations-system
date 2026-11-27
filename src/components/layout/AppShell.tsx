@@ -72,12 +72,12 @@ export const AppShell: React.FC<AppShellProps> = ({
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-neutral-ground text-neutral-text font-sans pb-16 md:pb-0">
+    <div className="min-h-[100dvh] flex flex-col bg-neutral-ground text-neutral-text font-sans pb-16 md:pb-0">
       {/* Offline Status Top Alert */}
       <OfflineBanner isOnline={isOnline} />
 
       {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-neutral-surface border-b border-neutral-border shadow-rest">
+      <header className="sticky top-0 z-30 bg-neutral-surface border-b border-neutral-border shadow-rest pt-safe">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           {/* Brand & Mobile Hamburger */}
           <div className="flex items-center gap-3">

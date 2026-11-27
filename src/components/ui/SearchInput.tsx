@@ -49,6 +49,10 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         autoFocus={autoFocus}
+        enterKeyHint="search"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck="false"
         className={`w-full bg-neutral-sunk border border-neutral-border text-neutral-text font-medium placeholder:text-neutral-muted transition-all focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-rest ${sizeClasses[size]}`}
       />
       {value && (

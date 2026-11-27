@@ -115,6 +115,10 @@ export const CommandBar: React.FC<CommandBarProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search workers, materials, expenses, or actions... (Esc to close)"
+              enterKeyHint="search"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck="false"
               className="flex-1 bg-transparent border-none text-sm font-medium text-neutral-text focus:outline-none placeholder:text-neutral-muted"
             />
             {query && (
@@ -132,7 +136,7 @@ export const CommandBar: React.FC<CommandBarProps> = ({
           </div>
 
           {/* Results List */}
-          <div className="max-h-96 overflow-y-auto divide-y divide-neutral-border p-2 text-xs">
+          <div className="max-h-96 overflow-y-auto overscroll-contain divide-y divide-neutral-border p-2 text-xs">
             {/* Quick Actions (when query is empty) */}
             {!q && (
               <div className="py-2">
