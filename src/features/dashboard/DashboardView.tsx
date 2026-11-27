@@ -111,12 +111,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
               <Users className="w-3.5 h-3.5 text-blue-600" />
               <span>Labour</span>
             </div>
-            <div className="text-lg sm:text-2xl font-extrabold text-neutral-text tabular-nums mt-0.5">
+            <div className="text-base sm:text-2xl font-extrabold text-neutral-text tabular-nums mt-0.5">
               {activeWorkersCount + checkedOutCount}
               <span className="text-xs font-bold text-neutral-muted"> / {workers.length}</span>
-            </div>
-            <div className="text-3xs text-neutral-muted mt-0.5 font-medium truncate">
-              {activeWorkersCount > 0 ? `${activeWorkersCount} on site now` : 'Ready for check-in'}
             </div>
           </button>
 
@@ -130,12 +127,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
               <Package className="w-3.5 h-3.5 text-emerald-600" />
               <span>Cement</span>
             </div>
-            <div className="text-lg sm:text-2xl font-extrabold text-neutral-text tabular-nums mt-0.5">
+            <div className="text-base sm:text-2xl font-extrabold text-neutral-text tabular-nums mt-0.5">
               {cementStock}
               <span className="text-xs font-bold text-neutral-muted"> {cementUOM}</span>
-            </div>
-            <div className="text-3xs text-neutral-muted mt-0.5 font-medium truncate">
-              {materials.length} materials tracked
             </div>
           </button>
 
@@ -149,11 +143,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
               <Wallet className="w-3.5 h-3.5 text-purple-600" />
               <span>Expenses</span>
             </div>
-            <div className="text-lg sm:text-2xl font-extrabold text-neutral-text tabular-nums mt-0.5">
+            <div className="text-base sm:text-2xl font-extrabold text-neutral-text tabular-nums mt-0.5">
               <CurrencyDisplay paise={totalDisbursedPaise > 0 ? totalDisbursedPaise : 0} compact />
-            </div>
-            <div className="text-3xs text-neutral-muted mt-0.5 font-medium truncate">
-              Petty cash disbursed
             </div>
           </button>
         </div>
@@ -169,10 +160,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
         <button
           type="button"
           onClick={() => onNavigateTab('labour')}
-          className="w-full p-4 bg-neutral-surface hover:bg-neutral-ground active:scale-[0.99] border border-neutral-border rounded-2xl shadow-rest text-left transition-all flex items-center justify-between gap-3 group"
+          className="w-full p-3.5 sm:p-4 bg-neutral-surface hover:bg-neutral-ground active:scale-[0.99] border border-neutral-border rounded-2xl shadow-rest text-left transition-all flex items-center justify-between gap-3 group"
         >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
               <Users className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -180,12 +171,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
                 Labour Attendance & Shifts
               </div>
               <div className="text-xs text-neutral-muted mt-0.5 truncate">
-                Check in masons, helpers & bar benders for today's work
+                Check in workers & assign daily tasks
               </div>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className="text-2xs font-bold px-2 py-1 bg-neutral-sunk text-neutral-text rounded-lg hidden xs:inline-block">
+            <span className="text-2xs font-bold px-2 py-1 bg-neutral-sunk text-neutral-text rounded-lg hidden sm:inline-block">
               {activeWorkersCount + checkedOutCount} / {workers.length} Present
             </span>
             <ChevronRight className="w-4 h-4 text-neutral-muted group-hover:text-neutral-text group-hover:translate-x-0.5 transition-all" />
@@ -196,10 +187,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
         <button
           type="button"
           onClick={() => onNavigateTab('materials')}
-          className="w-full p-4 bg-neutral-surface hover:bg-neutral-ground active:scale-[0.99] border border-neutral-border rounded-2xl shadow-rest text-left transition-all flex items-center justify-between gap-3 group"
+          className="w-full p-3.5 sm:p-4 bg-neutral-surface hover:bg-neutral-ground active:scale-[0.99] border border-neutral-border rounded-2xl shadow-rest text-left transition-all flex items-center justify-between gap-3 group"
         >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
               <Package className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -207,12 +198,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
                 Materials & Deliveries
               </div>
               <div className="text-xs text-neutral-muted mt-0.5 truncate">
-                Log incoming cement/steel trucks or record bags consumed
+                Log truck deliveries & daily usage
               </div>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className="text-2xs font-bold px-2 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hidden xs:inline-block">
+            <span className="text-2xs font-bold px-2 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hidden sm:inline-block">
               Stock Healthy
             </span>
             <ChevronRight className="w-4 h-4 text-neutral-muted group-hover:text-neutral-text group-hover:translate-x-0.5 transition-all" />
@@ -223,10 +214,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
         <button
           type="button"
           onClick={() => onNavigateTab('expenses')}
-          className="w-full p-4 bg-neutral-surface hover:bg-neutral-ground active:scale-[0.99] border border-neutral-border rounded-2xl shadow-rest text-left transition-all flex items-center justify-between gap-3 group"
+          className="w-full p-3.5 sm:p-4 bg-neutral-surface hover:bg-neutral-ground active:scale-[0.99] border border-neutral-border rounded-2xl shadow-rest text-left transition-all flex items-center justify-between gap-3 group"
         >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 border border-purple-200/60 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-purple-50 text-purple-600 border border-purple-200/60 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
               <Wallet className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -234,12 +225,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
                 Petty Cash & Advances
               </div>
               <div className="text-xs text-neutral-muted mt-0.5 truncate">
-                Record diesel, machinery rent, or worker cash advances
+                Record diesel, machine rent & advances
               </div>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className="text-2xs font-bold px-2 py-1 bg-neutral-sunk text-neutral-text rounded-lg hidden xs:inline-block">
+            <span className="text-2xs font-bold px-2 py-1 bg-neutral-sunk text-neutral-text rounded-lg hidden sm:inline-block">
               Ledger Active
             </span>
             <ChevronRight className="w-4 h-4 text-neutral-muted group-hover:text-neutral-text group-hover:translate-x-0.5 transition-all" />
