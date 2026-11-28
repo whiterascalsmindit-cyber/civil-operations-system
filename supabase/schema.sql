@@ -219,6 +219,16 @@ GRANT ALL ON TABLE public.activity_logs TO anon, authenticated;
 
 NOTIFY pgrst, 'reload schema';
 
+-- Multi-Tenant Security Isolation Helper
+-- Resolves the current company ID from JWT or default tenant context
+CREATE OR REPLACE FUNCTION current_company_id()
+RETURNS TEXT AS $$
+  SELECT COALESCE(
+    NULLIF(current_setting('request.jwt.claims', true)::json->>'company_id', ''),
+    'comp-01'
+  );
+$$ LANGUAGE sql STABLE;
+
 -- Enable Row Level Security (RLS) on all tables
 ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE work_packages ENABLE ROW LEVEL SECURITY;
@@ -233,19 +243,66 @@ ALTER TABLE payments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE worker_advances ENABLE ROW LEVEL SECURITY;
 ALTER TABLE activity_logs ENABLE ROW LEVEL SECURITY;
 
--- Allow authenticated users to perform operations
-CREATE POLICY "Allow authenticated read" ON projects FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow authenticated read" ON work_packages FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow authenticated read" ON workers FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow authenticated read" ON attendance_sessions FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow authenticated read" ON materials FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow authenticated read" ON material_receipts FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow authenticated read" ON material_consumptions FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow authenticated read" ON stock_ledger FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow authenticated read" ON expenses FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow authenticated read" ON payments FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow authenticated read" ON worker_advances FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow authenticated read" ON activity_logs FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+-- Multi-Tenant Policies: Scoped by Company ID and Project Hierarchy
+CREATE POLICY "Tenant isolation for projects" ON projects
+  FOR ALL TO anon, authenticated
+  USING (company_id = current_company_id())
+  WITH CHECK (company_id = current_company_id());
+
+CREATE POLICY "Tenant isolation for workers" ON workers
+  FOR ALL TO anon, authenticated
+  USING (company_id = current_company_id())
+  WITH CHECK (company_id = current_company_id());
+
+CREATE POLICY "Tenant isolation for work_packages" ON work_packages
+  FOR ALL TO anon, authenticated
+  USING (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()))
+  WITH CHECK (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()));
+
+CREATE POLICY "Tenant isolation for materials" ON materials
+  FOR ALL TO anon, authenticated
+  USING (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()))
+  WITH CHECK (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()));
+
+CREATE POLICY "Tenant isolation for attendance_sessions" ON attendance_sessions
+  FOR ALL TO anon, authenticated
+  USING (worker_id IN (SELECT id FROM workers WHERE company_id = current_company_id()))
+  WITH CHECK (worker_id IN (SELECT id FROM workers WHERE company_id = current_company_id()));
+
+CREATE POLICY "Tenant isolation for material_receipts" ON material_receipts
+  FOR ALL TO anon, authenticated
+  USING (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()))
+  WITH CHECK (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()));
+
+CREATE POLICY "Tenant isolation for material_consumptions" ON material_consumptions
+  FOR ALL TO anon, authenticated
+  USING (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()))
+  WITH CHECK (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()));
+
+CREATE POLICY "Tenant isolation for stock_ledger" ON stock_ledger
+  FOR ALL TO anon, authenticated
+  USING (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()))
+  WITH CHECK (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()));
+
+CREATE POLICY "Tenant isolation for expenses" ON expenses
+  FOR ALL TO anon, authenticated
+  USING (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()))
+  WITH CHECK (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()));
+
+CREATE POLICY "Tenant isolation for payments" ON payments
+  FOR ALL TO anon, authenticated
+  USING (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()))
+  WITH CHECK (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()));
+
+CREATE POLICY "Tenant isolation for worker_advances" ON worker_advances
+  FOR ALL TO anon, authenticated
+  USING (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()))
+  WITH CHECK (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()));
+
+CREATE POLICY "Tenant isolation for activity_logs" ON activity_logs
+  FOR ALL TO anon, authenticated
+  USING (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()))
+  WITH CHECK (project_id IN (SELECT id FROM projects WHERE company_id = current_company_id()));
 
 -- Indexes for lightning fast queries
 CREATE INDEX IF NOT EXISTS idx_workers_project ON workers(assigned_project_id);
