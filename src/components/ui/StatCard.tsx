@@ -55,7 +55,7 @@ export function StatCard({
         )}
       </div>
 
-      <div className="mt-2.5 sm:mt-3 font-serif text-3xl sm:text-4xl leading-none text-ink tracking-tight">
+      <div className="mt-2.5 sm:mt-3 font-serif text-2xl sm:text-3xl leading-tight text-ink tracking-tight break-words">
         {value}
       </div>
 

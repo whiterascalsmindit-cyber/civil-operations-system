@@ -329,6 +329,18 @@ export const INITIAL_PAYMENTS: Payment[] = [
     disbursedBy: 'Site Supervisor',
     notes: 'Full payment via GPay on site',
   },
+  {
+    id: 'pay-03',
+    projectId: 'prj-blr-01',
+    supplierName: 'Indian Oil Bunk Alipiri',
+    expenseId: 'exp-03',
+    amountPaise: 4600000, // ₹ 46,000
+    paymentMode: 'upi',
+    referenceNumber: 'UPI-2611251140',
+    paymentDate: '2026-11-25',
+    disbursedBy: 'Site Supervisor',
+    notes: 'Paid via PhonePe at fuel station for generator diesel',
+  },
 ];
 
 export const INITIAL_ACTIVITY_LOGS: ActivityLog[] = [

@@ -628,7 +628,7 @@ export const LabourView: React.FC = () => {
 
           <div className="flex items-center gap-2 justify-between md:justify-end overflow-x-auto no-scrollbar pb-1 md:pb-0">
             {/* Category Filter Pills with Semantic Trade Color Coding & Invisible Scrollbar */}
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0">
               {categories.map((cat) => {
                 const isSelected = categoryFilter === cat;
                 const theme = getTradeTheme(cat);
@@ -821,94 +821,105 @@ export const LabourView: React.FC = () => {
                   )}
                 </div>
 
-                {/* Direct Action Buttons on Card */}
-                <div className="mt-4 pt-3 border-t border-neutral-border flex items-center gap-2">
-                  {!w.isActive ? (
-                    <button
-                      type="button"
-                      onClick={() => handleReactivateWorker(w.id)}
-                      className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-all shadow-rest min-h-[40px] flex items-center justify-center gap-1.5"
-                    >
-                      <RotateCw className="w-3.5 h-3.5" />
-                      <span>Reactivate</span>
-                    </button>
-                  ) : !session ? (
-                    <button
-                      type="button"
-                      onClick={() => handlePerformCheckIn([w.id])}
-                      className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-rest min-h-[40px] flex items-center justify-center gap-1.5"
-                    >
-                      <UserCheck className="w-3.5 h-3.5" />
-                      <span>Check In ({checkinTimeInput})</span>
-                    </button>
-                  ) : session.status === 'checked_in' ? (
-                    <div className="flex-1 flex items-center gap-1.5">
+                {/* Direct Action Buttons on Card - Ergonomic Two-Row Layout */}
+                <div className="mt-4 pt-3 border-t border-neutral-border flex flex-col gap-2">
+                  {/* Row 1: Primary Shift Action */}
+                  <div className="flex items-center gap-1.5 w-full">
+                    {!w.isActive ? (
                       <button
                         type="button"
-                        onClick={() => {
-                          const checkOutISO = `${selectedDate}T${checkoutTimeInput}:00.000Z`;
-                          checkOutWorkers([w.id], checkOutISO, parseInt(breakMinutesInput) || 0);
-                        }}
-                        className="flex-1 py-2 px-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-lg text-xs font-bold transition-all shadow-rest min-h-[40px] flex items-center justify-center gap-1.5 whitespace-nowrap"
+                        onClick={() => handleReactivateWorker(w.id)}
+                        className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-all shadow-rest min-h-[40px] flex items-center justify-center gap-1.5"
                       >
-                        <UserX className="w-3.5 h-3.5 flex-shrink-0" />
-                        <span>Check Out</span>
+                        <RotateCw className="w-3.5 h-3.5" />
+                        <span>Reactivate</span>
                       </button>
+                    ) : !session ? (
                       <button
                         type="button"
-                        onClick={() => handleOpenCorrection(session, w)}
-                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg min-h-[40px] flex items-center justify-center border border-blue-200 flex-shrink-0"
-                        title="Audit & Correct Shift"
+                        onClick={() => handlePerformCheckIn([w.id])}
+                        className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-rest min-h-[40px] flex items-center justify-center gap-1.5"
                       >
-                        <Edit3 className="w-4 h-4" />
+                        <UserCheck className="w-3.5 h-3.5" />
+                        <span>Check In ({checkinTimeInput})</span>
                       </button>
-                    </div>
-                  ) : (
-                    <div className="flex-1 flex items-center gap-1.5">
-                      <div className="flex-1 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-bold flex items-center justify-center gap-1 min-h-[40px]">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>Shift Done ({session.totalHours.toFixed(1)}h)</span>
+                    ) : session.status === 'checked_in' ? (
+                      <div className="flex-1 flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const checkOutISO = `${selectedDate}T${checkoutTimeInput}:00.000Z`;
+                            checkOutWorkers([w.id], checkOutISO, parseInt(breakMinutesInput) || 0);
+                          }}
+                          className="flex-1 py-2 px-2.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-lg text-xs font-bold transition-all shadow-rest min-h-[40px] flex items-center justify-center gap-1.5 whitespace-nowrap"
+                        >
+                          <UserX className="w-3.5 h-3.5 flex-shrink-0" />
+                          <span>Check Out</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenCorrection(session, w)}
+                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg min-h-[40px] flex items-center justify-center border border-blue-200 flex-shrink-0"
+                          title="Audit & Correct Shift"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
                       </div>
+                    ) : (
+                      <div className="flex-1 flex items-center gap-1.5">
+                        <div className="flex-1 py-2 px-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-bold flex items-center justify-center gap-1 min-h-[40px]">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                          <span className="truncate">Shift Done ({session.totalHours.toFixed(1)}h)</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenCorrection(session, w)}
+                          className="px-2.5 py-2 text-blue-600 hover:bg-blue-50 rounded-lg text-xs font-bold border border-blue-200 min-h-[40px] flex items-center gap-1 flex-shrink-0"
+                          title="Audit & Correct Completed Shift"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>Correct</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Row 2: Secondary Worker Actions (Advance, Edit, Wage Slip) */}
+                  <div className="grid grid-cols-3 gap-1.5 w-full">
+                    {w.isActive ? (
                       <button
                         type="button"
-                        onClick={() => handleOpenCorrection(session, w)}
-                        className="px-2 py-2 text-blue-600 hover:bg-blue-50 rounded-lg text-xs font-bold border border-blue-200 min-h-[40px] flex items-center gap-1"
-                        title="Audit & Correct Completed Shift"
+                        onClick={() => handleOpenAdvance(w)}
+                        className="py-1.5 px-2 bg-neutral-sunk hover:bg-neutral-200 text-neutral-text rounded-lg text-2xs font-bold border border-neutral-border min-h-[34px] flex items-center justify-center gap-1 transition-colors"
+                        title="Issue Cash Advance"
                       >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        <span>Correct</span>
+                        <span className="text-amber-700 font-extrabold">+</span>
+                        <span>Advance</span>
                       </button>
-                    </div>
-                  )}
+                    ) : (
+                      <div />
+                    )}
 
-                  {w.isActive && (
                     <button
                       type="button"
-                      onClick={() => handleOpenAdvance(w)}
-                      className="px-2.5 py-2 bg-neutral-sunk hover:bg-neutral-200 text-neutral-text rounded-lg text-xs font-bold border border-neutral-border min-h-[40px]"
-                      title="Issue Cash Advance"
+                      onClick={() => handleOpenEditWorker(w)}
+                      className="py-1.5 px-2 text-neutral-muted hover:text-neutral-text rounded-lg hover:bg-neutral-sunk min-h-[34px] flex items-center justify-center gap-1 border border-neutral-border text-2xs font-semibold transition-colors"
+                      title="Edit Worker Profile"
                     >
-                      + Adv
+                      <Pencil className="w-3 h-3" />
+                      <span>Edit</span>
                     </button>
-                  )}
 
-                  <button
-                    type="button"
-                    onClick={() => handleOpenEditWorker(w)}
-                    className="p-2 text-neutral-muted hover:text-neutral-text rounded-lg hover:bg-neutral-sunk min-h-[40px] flex items-center justify-center border border-neutral-border"
-                    title="Edit Worker Profile"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleOpenSlip(w)}
-                    className="p-2 text-neutral-muted hover:text-neutral-text rounded-lg hover:bg-neutral-sunk min-h-[40px] flex items-center justify-center border border-neutral-border"
-                    title="View Worker Wage Slip & History"
-                  >
-                    <FileText className="w-4 h-4" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenSlip(w)}
+                      className="py-1.5 px-2 text-neutral-muted hover:text-neutral-text rounded-lg hover:bg-neutral-sunk min-h-[34px] flex items-center justify-center gap-1 border border-neutral-border text-2xs font-semibold transition-colors"
+                      title="View Worker Wage Slip & History"
+                    >
+                      <FileText className="w-3 h-3" />
+                      <span>Slip</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             );

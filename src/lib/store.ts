@@ -1173,6 +1173,7 @@ class OperationsStore {
     overtimeWorkersHours: number;
     totalWagesPaise: number;
   } {
+    this.selectedDate = date;
     // Clear today's existing sessions to test cleanly
     this.attendanceSessions = this.attendanceSessions.filter(
       (s) => !s.checkInTime.startsWith(date)

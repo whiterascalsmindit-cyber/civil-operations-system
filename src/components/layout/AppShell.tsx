@@ -251,10 +251,10 @@ export const AppShell: React.FC<AppShellProps> = ({
       </div>
 
       {/* Floating Mobile Navigation Dock (design-system_2.md Section 5.6) */}
-      <nav className="md:hidden fixed bottom-3 left-0 right-0 z-40 pb-[env(safe-area-inset-bottom)] pointer-events-none">
-        <div className="mx-auto flex max-w-sm justify-center px-3">
-          <div className="pointer-events-auto flex items-center gap-1 rounded-2xl border border-cream-200/90 bg-white/95 p-1.5 shadow-lift backdrop-blur-md">
-            {navItems.slice(0, 5).map((item) => {
+      <nav className="md:hidden fixed bottom-2.5 left-0 right-0 z-40 pb-[env(safe-area-inset-bottom)] pointer-events-none">
+        <div className="mx-auto flex max-w-md justify-center px-2">
+          <div className="pointer-events-auto flex items-center gap-0.5 sm:gap-1 rounded-2xl border border-cream-200/90 bg-white/95 p-1 shadow-lift backdrop-blur-md">
+            {navItems.map((item) => {
               const active = currentTab === item.id;
               const Icon = item.icon;
               return (
@@ -262,13 +262,13 @@ export const AppShell: React.FC<AppShellProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onTabChange(item.id)}
-                  className={`flex min-w-[58px] flex-col items-center justify-center gap-1 rounded-xl py-2 px-1 text-[10px] font-semibold transition-all duration-150 active:scale-95 ${
+                  className={`flex min-w-[50px] sm:min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 px-1 text-[9px] sm:text-[10px] font-semibold transition-all duration-150 active:scale-95 ${
                     active
                       ? 'bg-ink text-white shadow-sm font-bold'
                       : 'text-ink-muted hover:text-ink hover:bg-cream-50/70'
                   }`}
                 >
-                  <Icon className={`h-4 w-4 ${active ? 'stroke-[2.5] text-brand-400' : 'stroke-2'}`} />
+                  <Icon className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${active ? 'stroke-[2.5] text-brand-400' : 'stroke-2'}`} />
                   <span>{item.label}</span>
                 </button>
               );
@@ -326,7 +326,18 @@ export const AppShell: React.FC<AppShellProps> = ({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-cream-200">
+          <div className="pt-2 border-t border-cream-200 space-y-2">
+            <button
+              type="button"
+              onClick={() => {
+                setShowProjectSwitcher(false);
+                onTabChange('projects');
+              }}
+              className="btn-secondary w-full !py-2.5 !text-xs font-bold flex items-center justify-center gap-2 min-h-[42px]"
+            >
+              <Briefcase className="w-4 h-4 text-brand-600" />
+              <span>Manage Work Packages & Project Plan</span>
+            </button>
             <button
               type="button"
               onClick={() => {
