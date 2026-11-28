@@ -11,8 +11,16 @@ import {
   RotateCcw,
   Plus,
   Search,
+  Bell,
+  Languages,
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
+import { useI18n, SupportedLocale } from '../../lib/i18n';
+import {
+  requestNotificationPermission,
+  sendOperationalNotification,
+  setupDailyShiftCloseReminder,
+} from '../../lib/notifications';
 import { OfflineBanner } from '../shared/OfflineBanner';
 import { Select } from '../ui/Select';
 import { DatePicker } from '../ui/DatePicker';
@@ -44,7 +52,10 @@ export const AppShell: React.FC<AppShellProps> = ({
     isOnline,
     isSyncing,
     resetToDefaults,
+    addToast,
   } = useOperations();
+
+  const { locale, setLocale, t } = useI18n();
 
   const [commandBarOpen, setCommandBarOpen] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
@@ -62,13 +73,24 @@ export const AppShell: React.FC<AppShellProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  useEffect(() => {
+    const cleanup = setupDailyShiftCloseReminder(() => {
+      addToast({
+        type: 'info',
+        title: '5:00 PM Shift Close Alert',
+        message: 'Daily shift conclusion: Please finalize attendance and generate DPR.',
+      });
+    });
+    return cleanup;
+  }, [addToast]);
+
   const navItems = [
-    { id: 'dashboard', label: 'Overview', sub: 'Site Pulse & DPR', icon: LayoutDashboard },
-    { id: 'labour', label: 'Labour', sub: 'Attendance & Wages', icon: Users },
-    { id: 'materials', label: 'Materials', sub: 'Stock & Deliveries', icon: Package },
-    { id: 'expenses', label: 'Expenses', sub: 'Petty Cash Ledger', icon: Receipt },
-    { id: 'reports', label: 'DPR', sub: 'WhatsApp & Exports', icon: FileSpreadsheet },
-    { id: 'projects', label: 'Projects', sub: 'Work Packages & Plan', icon: Briefcase },
+    { id: 'dashboard', label: t.navOverview, sub: t.navOverviewSub, icon: LayoutDashboard },
+    { id: 'labour', label: t.navLabour, sub: t.navLabourSub, icon: Users },
+    { id: 'materials', label: t.navMaterials, sub: t.navMaterialsSub, icon: Package },
+    { id: 'expenses', label: t.navExpenses, sub: t.navExpensesSub, icon: Receipt },
+    { id: 'reports', label: t.navDPR, sub: t.navDPRSub, icon: FileSpreadsheet },
+    { id: 'projects', label: t.navProjects, sub: t.navProjectsSub, icon: Briefcase },
   ];
 
   return (
@@ -132,6 +154,25 @@ export const AppShell: React.FC<AppShellProps> = ({
 
           {/* Right Controls */}
           <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            {/* Mobile Language Quick Switcher */}
+            <button
+              type="button"
+              onClick={() => {
+                const nextLocale: SupportedLocale = locale === 'en' ? 'te' : locale === 'te' ? 'hi' : 'en';
+                setLocale(nextLocale);
+                addToast({
+                  type: 'info',
+                  title: 'Language Switched',
+                  message: nextLocale === 'en' ? 'Switched to English' : nextLocale === 'te' ? 'తెలుగు లోకి మార్చబడింది' : 'हिन्दी में बदला गया',
+                });
+              }}
+              className="md:hidden px-2.5 py-1 rounded-xl bg-white/90 border border-cream-200 text-3xs font-extrabold text-ink shadow-xs flex items-center gap-1 min-h-[34px] active:scale-95"
+              title="Toggle Language (EN / తెలుగు / हिन्दी)"
+            >
+              <Languages className="w-3.5 h-3.5 text-brand-700" />
+              <span>{locale === 'en' ? 'EN' : locale === 'te' ? 'తెలుగు' : 'हिन्दी'}</span>
+            </button>
+
             {/* Desktop Command Bar Quick Search */}
             <button
               type="button"
@@ -197,6 +238,54 @@ export const AppShell: React.FC<AppShellProps> = ({
                 size="sm"
               />
             </div>
+
+            {/* Multi-Language Segmented Switcher */}
+            <div className="hidden sm:flex items-center rounded-xl bg-white/90 p-0.5 border border-cream-200 shadow-xs">
+              {(['en', 'te', 'hi'] as SupportedLocale[]).map((loc) => (
+                <button
+                  key={loc}
+                  type="button"
+                  onClick={() => setLocale(loc)}
+                  className={`px-2.5 py-1 text-3xs font-bold rounded-lg transition-all ${
+                    locale === loc
+                      ? 'bg-ink text-white shadow-xs'
+                      : 'text-ink-muted hover:text-ink hover:bg-cream-100'
+                  }`}
+                  title={`Switch interface to ${loc === 'en' ? 'English' : loc === 'te' ? 'తెలుగు (Telugu)' : 'हिन्दी (Hindi)'}`}
+                >
+                  {loc === 'en' ? 'EN' : loc === 'te' ? 'తెలుగు' : 'हिन्दी'}
+                </button>
+              ))}
+            </div>
+
+            {/* Daily 5:00 PM Shift Close Reminder Bell */}
+            <button
+              type="button"
+              onClick={async () => {
+                const granted = await requestNotificationPermission();
+                if (granted) {
+                  await sendOperationalNotification('SBB CivilOS: Shift Reminders Active', {
+                    body: 'Daily 5:00 PM reminder scheduled for site close.',
+                  });
+                  addToast({
+                    type: 'success',
+                    title: 'Shift Reminders Active',
+                    message: '5:00 PM notifications enabled for daily shift close and DPR generation.',
+                  });
+                } else {
+                  addToast({
+                    type: 'info',
+                    title: 'Notification Access Needed',
+                    message: 'Please enable notifications in your browser settings to receive shift reminders.',
+                  });
+                }
+              }}
+              className="p-1.5 text-ink-muted hover:text-brand-700 rounded-xl hover:bg-white/90 border border-cream-200 transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center relative shadow-xs"
+              title="Daily 5:00 PM Shift Close Reminder"
+            >
+              <Bell className="w-4 h-4" />
+              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-1 ring-white" />
+            </button>
 
             {/* Desktop Reset Data Button */}
             <div className="hidden lg:flex items-center gap-1.5 border-l border-cream-200 pl-3">
@@ -323,6 +412,29 @@ export const AppShell: React.FC<AppShellProps> = ({
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Multi-Language Selection for Mobile */}
+          <div className="pt-2 border-t border-cream-200 space-y-1.5">
+            <span className="text-3xs font-extrabold uppercase tracking-widest text-ink-muted">
+              Language / భాష / भाषा
+            </span>
+            <div className="grid grid-cols-3 gap-2">
+              {(['en', 'te', 'hi'] as SupportedLocale[]).map((loc) => (
+                <button
+                  key={loc}
+                  type="button"
+                  onClick={() => setLocale(loc)}
+                  className={`py-2 px-1 text-center rounded-xl text-xs font-bold border transition-all ${
+                    locale === loc
+                      ? 'bg-ink text-white border-ink shadow-xs'
+                      : 'bg-white/80 text-ink-body border-cream-200 hover:bg-white'
+                  }`}
+                >
+                  {loc === 'en' ? 'English' : loc === 'te' ? 'తెలుగు' : 'हिन्दी'}
+                </button>
+              ))}
             </div>
           </div>
 

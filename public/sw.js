@@ -102,3 +102,40 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
+// 6. Handle Notification Clicks (Shift Reminders & Cloud Sync)
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const urlToOpen = (event.notification.data && event.notification.data.url) || '/';
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url.includes(self.location.origin) && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(urlToOpen);
+      }
+    })
+  );
+});
+
+// 7. Handle Push Notifications
+self.addEventListener('push', (event) => {
+  if (!event.data) return;
+  try {
+    const data = event.data.json();
+    event.waitUntil(
+      self.registration.showNotification(data.title || 'SBB CivilOS Update', {
+        body: data.body || 'Operational notification',
+        icon: '/sbb-icon-mark.png',
+        badge: '/sbb-icon-mark.png',
+        data: data.data || {},
+      })
+    );
+  } catch (err) {
+    console.warn('Failed to parse push notification payload:', err);
+  }
+});

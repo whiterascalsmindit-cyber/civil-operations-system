@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { Toaster } from 'sonner';
 import { motion, AnimatePresence } from 'motion/react';
 import { AppShell } from './components/layout/AppShell';
+import { I18nProvider } from './lib/i18n';
 
 const DashboardView = lazy(() => import('./features/dashboard/DashboardView').then((m) => ({ default: m.DashboardView })));
 const LabourView = lazy(() => import('./features/labour/LabourView').then((m) => ({ default: m.LabourView })));
@@ -23,7 +24,7 @@ export function App() {
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
 
   return (
-    <>
+    <I18nProvider>
       <Toaster richColors position="top-right" />
       <AppShell currentTab={currentTab} onTabChange={setCurrentTab}>
         <AnimatePresence mode="wait">
@@ -45,7 +46,7 @@ export function App() {
           </motion.div>
         </AnimatePresence>
       </AppShell>
-    </>
+    </I18nProvider>
   );
 }
 

@@ -7,14 +7,18 @@ import {
   Share2,
   Copy,
   Sun,
+  CloudSun,
   CloudRain,
+  Wind,
   ShieldCheck,
+  AlertCircle,
+  OctagonAlert,
   Building,
   CheckCircle2,
+  Sparkles,
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
 import { CurrencyDisplay } from '../../components/shared/CurrencyDisplay';
-import { Select } from '../../components/ui/Select';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { formatDateIN } from '../../lib/dateFormat';
 
@@ -91,36 +95,36 @@ export const ReportsView: React.FC = () => {
     });
   };
 
-  // Compile formatted WhatsApp text
+  // Compile formatted WhatsApp text with professional corporate structure (no cartoon emojis)
   const generateWhatsAppDPR = (): string => {
     const formattedWages = (totalWagesPaise / 100).toLocaleString('en-IN');
     const materialsLines = materials
       .slice(0, 5)
-      .map((m) => `• *${m.name}*: ${m.currentStock} ${m.uom} (Stock)`)
+      .map((m) => `• ${m.name}: ${m.currentStock} ${m.uom} (In Stock)`)
       .join('\n');
 
     return (
-`📋 *SBB CONSTRUCTIONS — DAILY SITE REPORT (DPR)*
-━━━━━━━━━━━━━━━━━━━━
-🏢 *Project:* ${currentProject?.name || 'Project'} (${currentProject?.code || 'PRJ'})
-📍 *Location:* ${currentProject?.location || 'Site'}
-📅 *Date:* ${formatDateIN(selectedDate)}
-🌤️ *Weather:* ${weatherCondition}
-🛡️ *Safety:* ${safetyStatus}
+`*SBB CONSTRUCTIONS — DAILY PROGRESS REPORT (DPR)*
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Project: ${currentProject?.name || 'Project'} (${currentProject?.code || 'PRJ'})
+Location: ${currentProject?.location || 'Site'}
+Date: ${formatDateIN(selectedDate)}
+[ENVIRONMENT] Weather: ${weatherCondition}
+[SAFETY STATUS] Incident Record: ${safetyStatus}
 
-👷 *LABOUR & MANPOWER DEPLOYMENT:*
-• Total Workers Present: *${presentWorkers}*
-• Total Labour Hours: *${totalHours.toFixed(1)} hrs*
-• Daily Wage Cost: *₹${formattedWages}*
+[MANPOWER & LABOUR DEPLOYMENT]
+• Total Workers Present: ${presentWorkers}
+• Total Shift Hours: ${totalHours.toFixed(1)} hrs
+• Daily Wage Incurred: ₹${formattedWages}
 
-📦 *KEY MATERIALS INVENTORY:*
+[KEY MATERIALS INVENTORY & STOCK]
 ${materialsLines}
 
-🔨 *PROGRESS & SITE ACTIVITIES:*
+[PROGRESS & EXECUTED ACTIVITIES]
 ${workProgressNotes}
 
-━━━━━━━━━━━━━━━━━━━━
-_Generated via SBB Constructions Operations System_`
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Official Daily Operational Record • SBB Constructions`
     );
   };
 
@@ -244,57 +248,121 @@ _Generated via SBB Constructions Operations System_`
               <span className="text-2xs text-ink-muted">Updates DPR output & WhatsApp message</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div>
-                <label className="eyebrow block mb-1.5 text-3xs text-ink-muted">
-                  Weather Condition
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              {/* Weather Condition Visual Cards */}
+              <div className="space-y-2">
+                <label className="eyebrow block text-3xs text-ink-muted">
+                  Weather Condition & Environmental Impact
                 </label>
-                <Select
-                  value={weatherCondition}
-                  onChange={(val) => setWeatherCondition(val as any)}
-                  options={[
-                    { value: 'Sunny / Clear', label: 'Sunny & Clear (Standard full shift)' },
-                    { value: 'Partly Cloudy', label: 'Partly Cloudy (Full productivity)' },
-                    { value: 'Rain / Delay', label: 'Monsoon Rain (Work delay / Stoppage)' },
-                    { value: 'High Dust / Winds', label: 'High Dust & Winds (Tower crane hold)' },
-                  ]}
-                  size="sm"
-                />
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { id: 'Sunny / Clear', label: 'Sunny / Clear', desc: 'Full Productivity', icon: Sun, iconColor: 'text-amber-500', activeBg: 'bg-amber-50/80 border-amber-300 ring-1 ring-amber-400/30' },
+                    { id: 'Partly Cloudy', label: 'Partly Cloudy', desc: 'Optimal Climate', icon: CloudSun, iconColor: 'text-brand-600', activeBg: 'bg-teal-50/80 border-teal-300 ring-1 ring-teal-400/30' },
+                    { id: 'Rain / Delay', label: 'Monsoon Rain', desc: 'Work Stoppage Risk', icon: CloudRain, iconColor: 'text-blue-500', activeBg: 'bg-blue-50/80 border-blue-300 ring-1 ring-blue-400/30' },
+                    { id: 'High Dust / Winds', label: 'High Winds', desc: 'Crane Hold Alert', icon: Wind, iconColor: 'text-slate-600', activeBg: 'bg-slate-100/80 border-slate-300 ring-1 ring-slate-400/30' },
+                  ].map((w) => {
+                    const Icon = w.icon;
+                    const isSelected = weatherCondition === w.id;
+                    return (
+                      <button
+                        key={w.id}
+                        type="button"
+                        onClick={() => setWeatherCondition(w.id as any)}
+                        className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all ${
+                          isSelected
+                            ? `${w.activeBg} font-semibold text-ink shadow-xs`
+                            : 'bg-white/70 border-cream-200 text-ink-muted hover:bg-white hover:text-ink'
+                        }`}
+                      >
+                        <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-white shadow-xs' : 'bg-cream-100'}`}>
+                          <Icon className={`w-4 h-4 ${w.iconColor}`} />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-xs block font-bold leading-tight truncate">{w.label}</span>
+                          <span className="text-3xs text-ink-subtle block truncate">{w.desc}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div>
-                <label className="eyebrow block mb-1.5 text-3xs text-ink-muted">
-                  Safety & Incident Status
+              {/* Safety & Incident Status Visual Cards */}
+              <div className="space-y-2">
+                <label className="eyebrow block text-3xs text-ink-muted">
+                  Site Safety & Incident Status
                 </label>
-                <Select
-                  value={safetyStatus}
-                  onChange={(val) => setSafetyStatus(val as any)}
-                  options={[
-                    { value: 'Zero Incidents (Safe Day)', label: 'Zero Incidents (100% Safe Shift)' },
-                    { value: 'Minor First Aid', label: 'Minor First Aid (Treated on site)' },
-                    { value: 'Work Stoppage', label: 'Safety Stoppage / Toolbox Meeting' },
-                  ]}
-                  size="sm"
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {[
+                    { id: 'Zero Incidents (Safe Day)', label: 'Zero Incidents', desc: '100% Safe Shift', icon: ShieldCheck, iconColor: 'text-emerald-600', activeBg: 'bg-emerald-50/90 border-emerald-300 ring-1 ring-emerald-400/30 text-emerald-950' },
+                    { id: 'Minor First Aid', label: 'Minor First Aid', desc: 'Treated on Site', icon: AlertCircle, iconColor: 'text-amber-600', activeBg: 'bg-amber-50/90 border-amber-300 ring-1 ring-amber-400/30 text-amber-950' },
+                    { id: 'Work Stoppage', label: 'Work Stoppage', desc: 'Toolbox Meeting', icon: OctagonAlert, iconColor: 'text-red-600', activeBg: 'bg-red-50/90 border-red-300 ring-1 ring-red-400/30 text-red-950' },
+                  ].map((s) => {
+                    const Icon = s.icon;
+                    const isSelected = safetyStatus === s.id;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setSafetyStatus(s.id as any)}
+                        className={`flex flex-col justify-between p-2.5 rounded-xl border text-left transition-all ${
+                          isSelected
+                            ? `${s.activeBg} font-semibold shadow-xs`
+                            : 'bg-white/70 border-cream-200 text-ink-muted hover:bg-white hover:text-ink'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <Icon className={`w-4 h-4 ${s.iconColor}`} />
+                          {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-current" />}
+                        </div>
+                        <span className="text-xs font-bold leading-tight">{s.label}</span>
+                        <span className="text-3xs text-ink-subtle mt-0.5">{s.desc}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
+            {/* Activities Executed Today (Site Progress Diary) */}
+            <div className="space-y-2.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                 <label className="eyebrow block text-3xs text-ink-muted">
                   Activities Executed Today (Site Progress Diary)
                 </label>
-                <span className="text-3xs font-mono text-ink-muted tabular-nums">
-                  {workProgressNotes.length} chars
-                </span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-3xs text-ink-muted flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-brand-600" /> Quick Add:
+                  </span>
+                  {[
+                    '5th floor slab casting completed.',
+                    'Steel column rebar tied & checked.',
+                    'Received 100 bags ACC cement.',
+                    'Mortar plastering 3rd floor completed.',
+                    'Electrical conduit piping inspected.',
+                  ].map((preset, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setWorkProgressNotes((prev) => (prev ? `${prev.trim()} ${preset}` : preset))}
+                      className="text-3xs px-2 py-0.5 rounded-md bg-white border border-cream-200 hover:border-brand-500 hover:text-brand-800 text-ink-muted font-medium transition-colors"
+                    >
+                      +{preset.split(' ')[0]} {preset.split(' ')[1]}
+                    </button>
+                  ))}
+                </div>
               </div>
               <textarea
                 rows={5}
                 value={workProgressNotes}
                 onChange={(e) => setWorkProgressNotes(e.target.value)}
-                className="w-full min-h-[140px] bg-white/80 border border-cream-200/90 rounded-2xl p-4 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-medium text-ink shadow-xs"
+                className="w-full min-h-[150px] bg-white/90 border border-cream-200/90 rounded-2xl p-4 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-medium text-ink shadow-inner transition"
                 placeholder="Detail today's site achievements: column casting, rebar fixing, material deliveries, inspection approvals..."
               />
+              <div className="flex items-center justify-between text-3xs text-ink-muted font-mono">
+                <span>Supports multi-line entries • Syncs with WhatsApp export & PDF print</span>
+                <span className="tabular-nums font-semibold">{workProgressNotes.length} characters</span>
+              </div>
             </div>
           </div>
 
