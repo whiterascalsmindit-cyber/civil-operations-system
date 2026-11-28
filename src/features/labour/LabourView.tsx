@@ -29,6 +29,7 @@ import { EmptyState } from '../../components/shared/EmptyState';
 import { formatDateIN } from '../../lib/dateFormat';
 import { Worker, AttendanceSession } from '../../types';
 import { StatCard } from '../../components/ui/StatCard';
+import { WorkerTimeModal } from '../../components/shared/WorkerTimeModal';
 
 const TRADE_THEMES: Record<string, { bg: string; activeBg: string }> = {
   'Mason': {
@@ -176,6 +177,35 @@ export const LabourView: React.FC = () => {
   const checkedOutCount = sessions.filter((s) => s.status === 'checked_out').length;
   const totalHoursToday = sessions.reduce((sum, s) => sum + s.totalHours, 0);
   const totalWageLiabilityToday = sessions.reduce((sum, s) => sum + s.earnedWagePaise, 0);
+
+  // Individual Worker Attendance Time Modal State (Kokonut UI Wheel Picker)
+  const [timeModalWorker, setTimeModalWorker] = useState<Worker | null>(null);
+  const [timeModalMode, setTimeModalMode] = useState<'check_in' | 'check_out'>('check_in');
+  const [timeModalSession, setTimeModalSession] = useState<AttendanceSession | null>(null);
+
+  const handleOpenTimeModal = (worker: Worker, mode: 'check_in' | 'check_out', session?: AttendanceSession | null) => {
+    setTimeModalWorker(worker);
+    setTimeModalMode(mode);
+    setTimeModalSession(session || null);
+  };
+
+  const handleConfirmModalCheckIn = (workerId: string, timeISO: string) => {
+    checkInWorkers([workerId], timeISO, 'Site Supervisor');
+    addToast({
+      type: 'success',
+      title: 'Individual Check-In Confirmed',
+      message: 'Worker attendance registered with custom arrival time.',
+    });
+  };
+
+  const handleConfirmModalCheckOut = (workerId: string, timeISO: string, breakMins: number) => {
+    checkOutWorkers([workerId], timeISO, breakMins);
+    addToast({
+      type: 'success',
+      title: 'Individual Check-Out Confirmed',
+      message: 'Worker departure recorded and wage calculated.',
+    });
+  };
 
   // Selected Workers Evaluation
   const selectedWorkers = filteredWorkers.filter((w) => selectedWorkerIds.includes(w.id));
@@ -835,14 +865,25 @@ export const LabourView: React.FC = () => {
                         <span>Reactivate</span>
                       </button>
                     ) : !session ? (
-                      <button
-                        type="button"
-                        onClick={() => handlePerformCheckIn([w.id])}
-                        className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-rest min-h-[40px] flex items-center justify-center gap-1.5"
-                      >
-                        <UserCheck className="w-3.5 h-3.5" />
-                        <span>Check In ({checkinTimeInput})</span>
-                      </button>
+                      <div className="flex-1 flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handlePerformCheckIn([w.id])}
+                          className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-rest min-h-[40px] flex items-center justify-center gap-1.5"
+                        >
+                          <UserCheck className="w-3.5 h-3.5" />
+                          <span>Check In ({checkinTimeInput})</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenTimeModal(w, 'check_in')}
+                          className="px-2.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-lg text-xs font-bold border border-emerald-300 min-h-[40px] flex items-center justify-center gap-1 shadow-xs transition-colors whitespace-nowrap"
+                          title="Late Check-In / Custom Time Picker"
+                        >
+                          <Clock className="w-3.5 h-3.5 text-emerald-700" />
+                          <span className="text-3xs font-extrabold">Late</span>
+                        </button>
+                      </div>
                     ) : session.status === 'checked_in' ? (
                       <div className="flex-1 flex items-center gap-1.5">
                         <button
@@ -855,6 +896,14 @@ export const LabourView: React.FC = () => {
                         >
                           <UserX className="w-3.5 h-3.5 flex-shrink-0" />
                           <span>Check Out</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenTimeModal(w, 'check_out', session)}
+                          className="p-2 text-ink hover:bg-cream-100 rounded-lg min-h-[40px] flex items-center justify-center border border-cream-200 shadow-xs transition-colors"
+                          title="Pick Custom Checkout Time / Early Out / Overtime"
+                        >
+                          <Clock className="w-4 h-4 text-ink-muted" />
                         </button>
                         <button
                           type="button"
@@ -1027,6 +1076,28 @@ export const LabourView: React.FC = () => {
                             </button>
                           ) : (
                             <>
+                              {!session ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenTimeModal(w, 'check_in')}
+                                  className="px-2 py-1 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 rounded-md text-2xs font-bold border border-emerald-300 flex items-center gap-1"
+                                  title="Late Check-In / Custom Arrival Time"
+                                >
+                                  <Clock className="w-3 h-3 text-emerald-700" />
+                                  <span>In</span>
+                                </button>
+                              ) : session.status === 'checked_in' ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenTimeModal(w, 'check_out', session)}
+                                  className="px-2 py-1 bg-neutral-dark text-white hover:bg-neutral-800 rounded-md text-2xs font-bold flex items-center gap-1"
+                                  title="Custom Checkout Time / Early Out / Overtime"
+                                >
+                                  <Clock className="w-3 h-3" />
+                                  <span>Out</span>
+                                </button>
+                              ) : null}
+
                               <button
                                 type="button"
                                 onClick={() => handleOpenAdvance(w)}
@@ -1645,6 +1716,18 @@ export const LabourView: React.FC = () => {
           </div>
         </form>
       </Modal>
+
+      {/* Kokonut UI Powered Individual Attendance Time Modal */}
+      <WorkerTimeModal
+        isOpen={Boolean(timeModalWorker)}
+        onClose={() => setTimeModalWorker(null)}
+        worker={timeModalWorker}
+        mode={timeModalMode}
+        existingSession={timeModalSession}
+        selectedDate={selectedDate}
+        onConfirmCheckIn={handleConfirmModalCheckIn}
+        onConfirmCheckOut={handleConfirmModalCheckOut}
+      />
     </div>
   );
 };
