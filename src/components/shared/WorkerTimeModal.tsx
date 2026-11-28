@@ -85,9 +85,9 @@ export const WorkerTimeModal: React.FC<WorkerTimeModalProps> = ({
       onClose={onClose}
       title={isCheckIn ? 'Individual Check-In (Late Arrival / Custom Time)' : 'Individual Check-Out (Early Out / Overtime)'}
     >
-      <div className="space-y-4 sm:space-y-5">
+      <div className="space-y-3 sm:space-y-3.5">
         {/* Worker Badge */}
-        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-cream-100/80 border border-cream-200">
+        <div className="flex items-center justify-between p-3 rounded-xl bg-cream-100/80 border border-cream-200">
           <div>
             <div className="flex items-center gap-2">
               <span className="font-serif font-bold text-base text-ink">{worker.fullName}</span>
@@ -114,7 +114,7 @@ export const WorkerTimeModal: React.FC<WorkerTimeModalProps> = ({
 
         {/* Break Minutes (for Check Out) */}
         {!isCheckIn && (
-          <div className="space-y-1.5 pt-1">
+          <div className="space-y-1 pt-0.5">
             <label className="eyebrow text-3xs text-ink-muted block">Lunch & Tea Break Deductions</label>
             <div className="grid grid-cols-3 gap-2">
               {[0, 30, 60].map((mins) => (
@@ -122,7 +122,7 @@ export const WorkerTimeModal: React.FC<WorkerTimeModalProps> = ({
                   key={mins}
                   type="button"
                   onClick={() => setBreakMinutes(mins)}
-                  className={`py-2 rounded-xl text-xs font-bold border transition-all ${
+                  className={`py-1.5 rounded-xl text-xs font-bold border transition-all ${
                     breakMinutes === mins
                       ? 'bg-ink text-white border-ink shadow-xs'
                       : 'bg-white/80 text-ink-body border-cream-200 hover:bg-white'
@@ -136,12 +136,12 @@ export const WorkerTimeModal: React.FC<WorkerTimeModalProps> = ({
         )}
 
         {/* Calculated Shift Outcome Preview */}
-        <div className="p-3.5 rounded-2xl bg-white/90 border border-cream-200 shadow-xs flex items-center justify-between">
+        <div className="p-3 rounded-xl bg-white/90 border border-cream-200 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-3xs uppercase font-extrabold tracking-wider text-ink-muted block">
               {isCheckIn ? 'Projected Shift Hours' : 'Final Shift Duration'}
             </span>
-            <span className="font-serif font-bold text-lg text-ink">
+            <span className="font-serif font-bold text-base text-ink">
               {estimatedHours.toFixed(1)} hrs {estimatedHours > 8 ? '(Includes Overtime)' : ''}
             </span>
           </div>
@@ -149,7 +149,7 @@ export const WorkerTimeModal: React.FC<WorkerTimeModalProps> = ({
             <span className="text-3xs uppercase font-extrabold tracking-wider text-ink-muted block">
               Calculated Wage
             </span>
-            <span className="font-serif font-bold text-lg text-emerald-700">
+            <span className="font-serif font-bold text-base text-emerald-700">
               <CurrencyDisplay paise={estimatedWagePaise} size="inherit" />
             </span>
           </div>
@@ -160,14 +160,14 @@ export const WorkerTimeModal: React.FC<WorkerTimeModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-secondary flex-1 min-h-[44px] text-xs font-bold"
+            className="btn-secondary flex-1 min-h-[40px] text-xs font-bold"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleConfirm}
-            className={`flex-1 min-h-[44px] text-xs font-bold flex items-center justify-center gap-1.5 rounded-xl shadow-rest text-white ${
+            className={`flex-1 min-h-[40px] text-xs font-bold flex items-center justify-center gap-1.5 rounded-xl shadow-rest text-white ${
               isCheckIn ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-neutral-dark hover:bg-neutral-800'
             }`}
           >

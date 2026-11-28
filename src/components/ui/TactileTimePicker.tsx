@@ -196,16 +196,16 @@ export const TactileTimePicker: React.FC<TactileTimePickerProps> = ({
         </div>
 
         {/* Quick Minute Jump Chips */}
-        <div className="mt-4 pt-3 border-t border-cream-200/80 flex items-center justify-center gap-1.5 flex-wrap">
-          <span className="text-3xs text-ink-muted font-bold mr-1">Quick Minutes:</span>
+        <div className="mt-3 pt-2.5 border-t border-cream-200/80 flex items-center justify-center gap-1 sm:gap-1.5 flex-nowrap">
+          <span className="text-3xs text-ink-muted font-bold mr-0.5 whitespace-nowrap">Minutes:</span>
           {[0, 15, 30, 45].map((m) => (
             <button
               key={m}
               type="button"
               onClick={() => updateTime(hour, m, period)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
+              className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-mono font-bold transition-all whitespace-nowrap ${
                 minute === m
-                  ? 'bg-brand-100 text-brand-900 border border-brand-300 font-extrabold'
+                  ? 'bg-brand-100 text-brand-900 border border-brand-300 font-extrabold shadow-3xs'
                   : 'bg-cream-50 hover:bg-cream-100 text-ink-body border border-cream-200'
               }`}
             >
@@ -286,7 +286,7 @@ export const TactileTimeField: React.FC<TactileTimeFieldProps> = ({
   };
 
   return (
-    <div className="relative">
+    <div className={`relative ${isOpen ? 'z-50' : 'z-10'}`}>
       <div className="flex items-center bg-cream-50/90 rounded-xl border border-cream-200/80 p-1 shadow-3xs">
         <button
           type="button"
@@ -319,8 +319,8 @@ export const TactileTimeField: React.FC<TactileTimeFieldProps> = ({
       </div>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-2 z-50 w-72 sm:w-80 p-4 bg-white rounded-2xl border border-cream-300 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-          <div className="flex items-center justify-between pb-2 border-b border-cream-200 mb-3">
+        <div className="absolute top-full left-0 mt-2 z-[100] w-[310px] sm:w-[330px] max-w-[calc(100vw-32px)] p-3.5 bg-white/95 backdrop-blur-xl rounded-2xl border border-cream-300 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+          <div className="flex items-center justify-between pb-2 border-b border-cream-200 mb-2.5">
             <span className="eyebrow text-ink">{label} Time Picker</span>
             <button
               type="button"

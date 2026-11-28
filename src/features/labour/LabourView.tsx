@@ -498,7 +498,7 @@ export const LabourView: React.FC = () => {
       </div>
 
       {/* Enterprise Operational Action Bar */}
-      <div className="card spot p-4 sm:p-5 space-y-4">
+      <div className="card spot p-4 sm:p-5 space-y-4 relative z-30">
         {/* Row 1: Spacious Shift Parameters & Balanced Operations Strip */}
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/70 backdrop-blur-md p-3 sm:p-4 rounded-2xl border border-cream-200/90 shadow-xs">

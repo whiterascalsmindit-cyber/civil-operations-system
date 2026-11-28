@@ -197,7 +197,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
                   <span className="font-bold text-xs text-ink">Today's Manpower & Attendance</span>
                 </div>
               </div>
-              <span className="text-xs font-mono font-bold text-brand-800 bg-brand-50 px-2.5 py-1 rounded-lg border border-brand-200/80">
+              <span className="text-xs font-mono font-bold text-brand-800 bg-brand-50 px-2.5 py-1 rounded-lg border border-brand-200/80 whitespace-nowrap flex-shrink-0">
                 {attendancePct}% Muster
               </span>
             </div>
