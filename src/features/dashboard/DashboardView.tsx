@@ -284,22 +284,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
               </div>
             </div>
 
-            <div className="mt-3 grid grid-cols-3 gap-3">
-              <div>
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+              <div className="p-2.5 sm:p-0 rounded-xl bg-white/60 sm:bg-transparent border border-cream-200/60 sm:border-none">
                 <span className="text-3xs text-ink-muted font-bold block uppercase">Incurred</span>
                 <span className="font-serif font-bold text-xl sm:text-2xl text-ink tracking-tight block">
                   <CurrencyDisplay paise={totalIncurredPaise} compact />
                 </span>
                 <span className="text-3xs text-ink-subtle font-mono block">Bills logged</span>
               </div>
-              <div>
+              <div className="p-2.5 sm:p-0 rounded-xl bg-white/60 sm:bg-transparent border border-cream-200/60 sm:border-none">
                 <span className="text-3xs text-good-text font-bold block uppercase">Disbursed</span>
                 <span className="font-serif font-bold text-xl sm:text-2xl text-good-text tracking-tight block">
                   <CurrencyDisplay paise={totalDisbursedPaise} compact />
                 </span>
                 <span className="text-3xs text-ink-subtle font-mono block">Paid out</span>
               </div>
-              <div>
+              <div className="p-2.5 sm:p-0 rounded-xl bg-white/60 sm:bg-transparent border border-cream-200/60 sm:border-none">
                 <span className="text-3xs text-bad-text font-bold block uppercase">Liabilities</span>
                 <span className="font-serif font-bold text-xl sm:text-2xl text-bad-text tracking-tight block">
                   <CurrencyDisplay paise={totalOutstandingPaise} compact />

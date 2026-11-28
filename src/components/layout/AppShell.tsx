@@ -130,11 +130,11 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
-                <span className="text-2xs text-ink-muted font-semibold tracking-wide truncate max-w-[110px] sm:max-w-none">
-                  {currentProject?.location ? currentProject.location.split(',').slice(-2).join(',').trim() : 'Tirupati, AP'}
-                </span>
                 <span className="text-3xs px-1.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200/60 rounded font-bold uppercase tracking-wider flex-shrink-0">
                   Live Site
+                </span>
+                <span className="text-2xs text-ink-muted font-medium truncate hidden sm:inline">
+                  {currentProject?.location || 'Tirupati, AP'}
                 </span>
               </div>
             </button>
