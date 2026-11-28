@@ -87,21 +87,21 @@ export const WorkerTimeModal: React.FC<WorkerTimeModalProps> = ({
     >
       <div className="space-y-3 sm:space-y-3.5">
         {/* Worker Badge */}
-        <div className="flex items-center justify-between p-3 rounded-xl bg-cream-100/80 border border-cream-200">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-serif font-bold text-base text-ink">{worker.fullName}</span>
-              <span className="text-3xs font-mono px-2 py-0.5 rounded bg-white border border-cream-200 text-ink-muted">
+        <div className="flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-cream-100/80 border border-cream-200 gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="font-serif font-bold text-sm sm:text-base text-ink truncate">{worker.fullName}</span>
+              <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-white border border-cream-200 text-ink-muted whitespace-nowrap">
                 {worker.workerCode}
               </span>
             </div>
-            <span className="text-xs text-ink-muted mt-0.5 block">
-              {worker.categoryName} • Daily Wage: <CurrencyDisplay paise={worker.dailyWagePaise} size="inherit" className="font-semibold text-ink" /> / 8h
+            <span className="text-2xs sm:text-xs text-ink-muted mt-0.5 block truncate">
+              {worker.categoryName} • Daily: <CurrencyDisplay paise={worker.dailyWagePaise} size="inherit" className="font-semibold text-ink" /> / 8h
             </span>
           </div>
-          <div className="text-right">
-            <span className="text-3xs text-ink-muted uppercase tracking-wider block font-bold">Standard Shift</span>
-            <span className="text-xs font-mono font-bold text-ink">08:00 AM — 05:00 PM</span>
+          <div className="text-right flex-shrink-0">
+            <span className="text-3xs text-ink-muted uppercase tracking-wider block font-bold leading-tight">Shift</span>
+            <span className="text-2xs sm:text-xs font-mono font-bold text-ink whitespace-nowrap">08:00 AM–05:00 PM</span>
           </div>
         </div>
 
@@ -155,8 +155,8 @@ export const WorkerTimeModal: React.FC<WorkerTimeModalProps> = ({
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-2 pt-2 border-t border-cream-200">
+        {/* Actions - Sticky Pinned Footer */}
+        <div className="sticky bottom-0 bg-white/95 backdrop-blur-sm -mx-4 -mb-4 px-4 py-2.5 border-t border-cream-200 flex items-center gap-2 mt-2">
           <button
             type="button"
             onClick={onClose}

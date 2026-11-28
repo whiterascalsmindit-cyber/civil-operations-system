@@ -102,7 +102,7 @@ export const TactileTimePicker: React.FC<TactileTimePickerProps> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       {/* 1. Tactile Digital Clock Face */}
-      <div className="bg-white/80 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-cream-200/90 shadow-xs">
+      <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-cream-200 shadow-xs">
         <div className="flex items-center justify-center gap-3 sm:gap-4 select-none">
           {/* Hour Segment */}
           <div className="flex flex-col items-center">
@@ -232,10 +232,10 @@ export const TactileTimePicker: React.FC<TactileTimePickerProps> = ({
                 key={p.label}
                 type="button"
                 onClick={() => updateTime(p.h, p.m, p.p)}
-                className={`p-2.5 rounded-xl border text-left transition-all ${
+                className={`p-2 sm:p-2.5 rounded-xl border text-left transition-all ${
                   isMatch
                     ? 'bg-brand-50 border-brand-500 ring-1 ring-brand-500/30 text-brand-900 shadow-xs font-bold'
-                    : 'bg-white/80 border-cream-200 text-ink-muted hover:bg-white hover:text-ink'
+                    : 'bg-cream-50 hover:bg-cream-100 border-cream-200 text-ink-muted hover:text-ink'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -319,13 +319,13 @@ export const TactileTimeField: React.FC<TactileTimeFieldProps> = ({
       </div>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-2 z-[100] w-[310px] sm:w-[330px] max-w-[calc(100vw-32px)] p-3.5 bg-white/95 backdrop-blur-xl rounded-2xl border border-cream-300 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute top-full left-0 mt-2 z-[100] w-[310px] sm:w-[330px] max-w-[calc(100vw-32px)] p-3.5 bg-white rounded-2xl border border-cream-300 shadow-2xl ring-1 ring-black/10 animate-in fade-in zoom-in-95 duration-150">
           <div className="flex items-center justify-between pb-2 border-b border-cream-200 mb-2.5">
-            <span className="eyebrow text-ink">{label} Time Picker</span>
+            <span className="eyebrow text-ink">{label} Time Selector</span>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-xs font-bold text-brand-800 hover:underline px-2 py-0.5 rounded bg-brand-50"
+              className="text-xs font-bold text-brand-800 hover:underline px-2.5 py-1 rounded-lg bg-brand-50 border border-brand-200"
             >
               Done
             </button>

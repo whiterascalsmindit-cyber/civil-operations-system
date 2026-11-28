@@ -500,8 +500,8 @@ export const LabourView: React.FC = () => {
       {/* Enterprise Operational Action Bar */}
       <div className="card spot p-4 sm:p-5 space-y-4 relative z-30">
         {/* Row 1: Spacious Shift Parameters & Balanced Operations Strip */}
-        <div className="space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/70 backdrop-blur-md p-3 sm:p-4 rounded-2xl border border-cream-200/90 shadow-xs">
+        <div className="space-y-3 relative z-30">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/70 backdrop-blur-md p-3 sm:p-4 rounded-2xl border border-cream-200/90 shadow-xs relative z-30">
             {/* Tactile Check-In and Check-Out Time Selectors (No native OS wheel) */}
             <div className="flex flex-wrap items-center gap-3">
               <TactileTimeField
@@ -589,7 +589,7 @@ export const LabourView: React.FC = () => {
         </div>
 
         {/* Row 2: Colorful Roster Status Tabs, Search & Trade Category Filter Pills */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-3 border-t border-cream-200/80">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-3 border-t border-cream-200/80 relative z-10">
           {/* Roster Filter Tabs with Semantic Color Coding */}
           <div className="flex items-center gap-1.5 p-1 rounded-xl bg-cream-50/90 border border-cream-200/80 flex-shrink-0">
             <button
