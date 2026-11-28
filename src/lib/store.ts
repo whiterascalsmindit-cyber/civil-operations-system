@@ -40,6 +40,7 @@ import {
 } from './db';
 import {
   cloudPushProject,
+  cloudDeleteProject,
   cloudPushWorker,
   cloudPushMaterial,
   cloudPushSession,
@@ -394,6 +395,64 @@ class OperationsStore {
 
     this.notify();
     return newProject;
+  }
+
+  public updateProject(id: string, updates: Partial<Omit<Project, 'id' | 'companyId'>>): Project | null {
+    const idx = this.projects.findIndex((p) => p.id === id);
+    if (idx === -1) return null;
+    const updated: Project = { ...this.projects[idx], ...updates };
+    this.projects[idx] = updated;
+    this.persist();
+    queueOfflineMutation('UPDATE_PROJECT', updated).catch(console.error);
+    cloudPushProject(updated);
+    this.notify();
+    return updated;
+  }
+
+  public deleteProject(id: string): boolean {
+    if (this.projects.length <= 1) {
+      this.addToast({
+        type: 'warning',
+        title: 'Cannot Delete Sole Project',
+        message: 'The system requires at least one active project site.',
+      });
+      return false;
+    }
+
+    const targetProject = this.projects.find((p) => p.id === id);
+    if (!targetProject) return false;
+
+    // Filter out project
+    this.projects = this.projects.filter((p) => p.id !== id);
+
+    // If currently active, switch to first remaining project
+    if (this.currentProjectId === id) {
+      this.currentProjectId = this.projects[0].id;
+    }
+
+    this.persist();
+    queueOfflineMutation('DELETE_PROJECT', { id }).catch(console.error);
+    cloudDeleteProject(id);
+
+    this.activityLogs.unshift({
+      id: `LOG-${Date.now()}`,
+      projectId: this.currentProjectId,
+      action: 'DELETE_PROJECT',
+      entityType: 'task',
+      entityId: id,
+      details: `Deleted project "${targetProject.name}" (${targetProject.code})`,
+      userName: 'Site Owner',
+      createdAt: new Date().toISOString(),
+    });
+
+    this.addToast({
+      type: 'info',
+      title: 'Project Deleted',
+      message: `"${targetProject.name}" has been removed. Active site switched to "${this.getCurrentProject()?.name}".`,
+    });
+
+    this.notify();
+    return true;
   }
 
   public addWorkPackage(name: string): WorkPackage {

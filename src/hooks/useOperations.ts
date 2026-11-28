@@ -59,6 +59,8 @@ export function useOperations() {
     correctAttendanceSession: store.correctAttendanceSession.bind(store),
     addMaterial: store.addMaterial.bind(store),
     addProject: store.addProject.bind(store),
+    updateProject: store.updateProject.bind(store),
+    deleteProject: store.deleteProject.bind(store),
     addWorkPackage: store.addWorkPackage.bind(store),
     syncWithSupabase: store.syncWithSupabase.bind(store),
     // Actions

@@ -5,13 +5,17 @@ import {
   Clock,
   Layers,
   Plus,
+  Trash2,
+  Edit,
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
 import { StatusPill } from '../../components/shared/StatusPill';
 import { CurrencyDisplay } from '../../components/shared/CurrencyDisplay';
 import { Modal } from '../../components/ui/Modal';
+import { ConfirmationModal } from '../../components/ui/ConfirmationModal';
 import { CreateProjectModal } from '../../components/shared/CreateProjectModal';
 import { formatDateIN } from '../../lib/dateFormat';
+import { Project } from '../../types';
 
 interface WorkPackageProgress {
   name: string;
@@ -29,6 +33,8 @@ export const ProjectsView: React.FC = () => {
     workers,
     materials,
     addWorkPackage,
+    updateProject,
+    deleteProject,
     addToast,
   } = useOperations();
 
@@ -47,6 +53,80 @@ export const ProjectsView: React.FC = () => {
   const [showAddProjectModal, setShowAddProjectModal] = useState(false);
   const [newPackageName, setNewPackageName] = useState('');
   const [newPackageContractor, setNewPackageContractor] = useState('Direct Labour');
+
+  // Project Delete & Edit State
+  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
+  const [projectToEdit, setProjectToEdit] = useState<Project | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editCode, setEditCode] = useState('');
+  const [editClient, setEditClient] = useState('');
+  const [editLocation, setEditLocation] = useState('');
+  const [editBudgetRupees, setEditBudgetRupees] = useState('');
+
+  const openEditModal = (p: Project, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setProjectToEdit(p);
+    setEditName(p.name);
+    setEditCode(p.code);
+    setEditClient(p.clientName);
+    setEditLocation(p.location);
+    setEditBudgetRupees(Math.round(p.budgetPaise / 100).toString());
+  };
+
+  const handleSaveProjectEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!projectToEdit) return;
+
+    const budgetRupees = parseFloat(editBudgetRupees) || 0;
+    const budgetPaise = Math.round(budgetRupees * 100);
+
+    const updated = updateProject(projectToEdit.id, {
+      name: editName.trim() || projectToEdit.name,
+      code: editCode.trim().toUpperCase() || projectToEdit.code,
+      clientName: editClient.trim() || projectToEdit.clientName,
+      location: editLocation.trim() || projectToEdit.location,
+      budgetPaise: budgetPaise > 0 ? budgetPaise : projectToEdit.budgetPaise,
+    });
+
+    if (updated) {
+      addToast({
+        type: 'success',
+        title: 'Project Updated',
+        message: `Saved changes to project ${updated.name}`,
+      });
+      setProjectToEdit(null);
+    }
+  };
+
+  const handleDeleteProject = () => {
+    if (!projectToDelete) return;
+    if (projects.length <= 1) {
+      addToast({
+        type: 'error',
+        title: 'Action Blocked',
+        message: 'Cannot delete the only project. At least one site must remain active.',
+      });
+      setProjectToDelete(null);
+      return;
+    }
+
+    const targetName = projectToDelete.name;
+    const success = deleteProject(projectToDelete.id);
+    if (success) {
+      addToast({
+        type: 'success',
+        title: 'Project Deleted',
+        message: `Project ${targetName} was deleted. Switched active site.`,
+      });
+    } else {
+      addToast({
+        type: 'error',
+        title: 'Delete Failed',
+        message: 'Could not delete project.',
+      });
+    }
+    setProjectToDelete(null);
+  };
 
   const handleAddPackage = (e: React.FormEvent) => {
     e.preventDefault();
@@ -198,6 +278,36 @@ export const ProjectsView: React.FC = () => {
                     Start Date
                   </span>
                   <span className="font-mono text-neutral-muted">{formatDateIN(p.startDate)}</span>
+                </div>
+              </div>
+
+              {/* Project Card Action Toolbar */}
+              <div className="mt-3 pt-2.5 border-t border-neutral-border/60 flex items-center justify-between text-2xs">
+                <span className="text-neutral-muted font-medium">
+                  {isSelected ? 'Active Operational Site' : 'Click card to activate'}
+                </span>
+                <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                  <button
+                    type="button"
+                    onClick={(e) => openEditModal(p, e)}
+                    className="p-1.5 rounded-lg bg-neutral-sunk hover:bg-neutral-surface border border-neutral-border text-neutral-muted hover:text-ink flex items-center gap-1 font-semibold transition-colors"
+                    title="Edit Site Details"
+                  >
+                    <Edit className="w-3 h-3" />
+                    <span>Edit</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setProjectToDelete(p);
+                    }}
+                    className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 flex items-center gap-1 font-semibold transition-colors"
+                    title="Delete Site"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>Delete</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -427,6 +537,120 @@ export const ProjectsView: React.FC = () => {
         isOpen={showAddProjectModal}
         onClose={() => setShowAddProjectModal(false)}
       />
+
+      {/* Edit Project Modal */}
+      {projectToEdit && (
+        <Modal
+          isOpen={!!projectToEdit}
+          onClose={() => setProjectToEdit(null)}
+          title={`Edit Project: ${projectToEdit.name}`}
+          subtitle="Update site details, code, and sanctioned budget"
+          maxWidth="md"
+        >
+          <form onSubmit={handleSaveProjectEdit} className="space-y-4 text-xs">
+            <div>
+              <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                Project / Site Name
+              </label>
+              <input
+                type="text"
+                required
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-bold text-sm focus:outline-none focus:border-blue-500"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                  Site Code
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editCode}
+                  onChange={(e) => setEditCode(e.target.value.toUpperCase())}
+                  className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-xs uppercase focus:outline-none focus:border-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                  Sanctioned Budget (₹)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value={editBudgetRupees}
+                  onChange={(e) => setEditBudgetRupees(e.target.value)}
+                  className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-mono font-bold text-xs focus:outline-none focus:border-blue-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                Client / Owner Name
+              </label>
+              <input
+                type="text"
+                required
+                value={editClient}
+                onChange={(e) => setEditClient(e.target.value)}
+                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-medium text-xs focus:outline-none focus:border-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
+                Site Location / Address
+              </label>
+              <input
+                type="text"
+                required
+                value={editLocation}
+                onChange={(e) => setEditLocation(e.target.value)}
+                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-medium text-xs focus:outline-none focus:border-blue-500"
+              />
+            </div>
+
+            <div className="pt-3 border-t border-neutral-border flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setProjectToEdit(null)}
+                className="px-4 py-2 border border-neutral-border rounded-xl font-semibold text-neutral-muted hover:bg-neutral-sunk min-h-[40px]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 bg-neutral-dark hover:bg-neutral-800 text-white rounded-xl font-bold shadow-raise min-h-[40px]"
+              >
+                Save Project Changes
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {projectToDelete && (
+        <ConfirmationModal
+          isOpen={!!projectToDelete}
+          onClose={() => setProjectToDelete(null)}
+          onConfirm={handleDeleteProject}
+          title={`Delete Project: ${projectToDelete.name}?`}
+          message={
+            projects.length <= 1
+              ? 'This is the only project in the system. You cannot delete all projects.'
+              : `Are you sure you want to delete "${projectToDelete.name}" (${projectToDelete.code})? If this is currently the active site, the system will automatically switch to another available project. This will also delete its cloud backup.`
+          }
+          confirmLabel={projects.length <= 1 ? 'Understood' : 'Delete Project Permanently'}
+          severity="danger"
+        />
+      )}
     </div>
   );
 };

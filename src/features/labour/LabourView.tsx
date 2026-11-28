@@ -30,6 +30,7 @@ import { formatDateIN } from '../../lib/dateFormat';
 import { Worker, AttendanceSession } from '../../types';
 import { StatCard } from '../../components/ui/StatCard';
 import { WorkerTimeModal } from '../../components/shared/WorkerTimeModal';
+import { TactileTimeField } from '../../components/ui/TactileTimePicker';
 
 const TRADE_THEMES: Record<string, { bg: string; activeBg: string }> = {
   'Mason': {
@@ -500,39 +501,27 @@ export const LabourView: React.FC = () => {
       <div className="card spot p-4 sm:p-5 space-y-4">
         {/* Row 1: Spacious Shift Parameters & Balanced Operations Strip */}
         <div className="space-y-3">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white/70 backdrop-blur-md p-3 sm:p-4 rounded-2xl border border-cream-200/90 shadow-xs">
-            {/* Check-In and Check-Out Time Inputs */}
-            <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center sm:gap-4">
-              <div className="flex items-center gap-2.5 bg-cream-50/90 px-3 py-2 rounded-xl border border-cream-200/80 flex-1 sm:flex-none">
-                <Clock className="w-4 h-4 text-brand-600 flex-shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <span className="eyebrow block text-3xs text-ink-muted">Check-In</span>
-                  <input
-                    type="time"
-                    value={checkinTimeInput}
-                    onChange={(e) => setCheckinTimeInput(e.target.value)}
-                    className="bg-transparent text-xs sm:text-sm font-bold text-ink tabular-nums focus:outline-none w-full"
-                  />
-                </div>
-              </div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/70 backdrop-blur-md p-3 sm:p-4 rounded-2xl border border-cream-200/90 shadow-xs">
+            {/* Tactile Check-In and Check-Out Time Selectors (No native OS wheel) */}
+            <div className="flex flex-wrap items-center gap-3">
+              <TactileTimeField
+                label="Check-In"
+                value={checkinTimeInput}
+                onChange={setCheckinTimeInput}
+                mode="start"
+              />
 
-              <div className="flex items-center gap-2.5 bg-cream-50/90 px-3 py-2 rounded-xl border border-cream-200/80 flex-1 sm:flex-none">
-                <Clock className="w-4 h-4 text-ink-muted flex-shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <span className="eyebrow block text-3xs text-ink-muted">Check-Out</span>
-                  <input
-                    type="time"
-                    value={checkoutTimeInput}
-                    onChange={(e) => setCheckoutTimeInput(e.target.value)}
-                    className="bg-transparent text-xs sm:text-sm font-bold text-ink tabular-nums focus:outline-none w-full"
-                  />
-                </div>
-              </div>
+              <TactileTimeField
+                label="Check-Out"
+                value={checkoutTimeInput}
+                onChange={setCheckoutTimeInput}
+                mode="end"
+              />
             </div>
 
             {/* Break Duration Segmented Options */}
-            <div className="flex items-center justify-between sm:justify-start gap-2.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-cream-200/60">
-              <span className="eyebrow text-3xs text-ink-muted whitespace-nowrap">Break:</span>
+            <div className="flex items-center justify-between sm:justify-end gap-2.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-cream-200/60">
+              <span className="eyebrow text-3xs text-ink-muted whitespace-nowrap">Deduct Break:</span>
               <div className="flex items-center gap-1 bg-cream-100/90 p-1 rounded-xl border border-cream-200/80">
                 {[
                   { label: '0m', val: '0' },
@@ -1644,12 +1633,11 @@ export const LabourView: React.FC = () => {
               <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
                 Check-In Time
               </label>
-              <input
-                type="time"
-                required
+              <TactileTimeField
+                label="Check-In"
                 value={correctCheckInTime}
-                onChange={(e) => setCorrectCheckInTime(e.target.value)}
-                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-bold font-mono text-sm focus:outline-none focus:border-blue-500"
+                onChange={setCorrectCheckInTime}
+                mode="start"
               />
             </div>
 
@@ -1657,11 +1645,11 @@ export const LabourView: React.FC = () => {
               <label className="block font-bold text-neutral-muted uppercase tracking-wider text-2xs mb-1">
                 Check-Out Time
               </label>
-              <input
-                type="time"
+              <TactileTimeField
+                label="Check-Out"
                 value={correctCheckOutTime}
-                onChange={(e) => setCorrectCheckOutTime(e.target.value)}
-                className="w-full bg-neutral-surface border border-neutral-border rounded-xl p-2.5 font-bold font-mono text-sm focus:outline-none focus:border-blue-500"
+                onChange={setCorrectCheckOutTime}
+                mode="end"
               />
             </div>
           </div>

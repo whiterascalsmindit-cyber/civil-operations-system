@@ -305,6 +305,7 @@ export interface OutboxMutation {
     | 'UPDATE_WORKER'
     | 'CREATE_PROJECT'
     | 'UPDATE_PROJECT'
+    | 'DELETE_PROJECT'
     | 'CREATE_WORK_PACKAGE';
   payload: any;
   createdAt: string;

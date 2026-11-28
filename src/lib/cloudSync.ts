@@ -386,6 +386,15 @@ export async function cloudPushProject(project: Project): Promise<void> {
   }
 }
 
+export async function cloudDeleteProject(projectId: string): Promise<void> {
+  if (!isSupabaseConfigured || !supabase) return;
+  try {
+    await supabase.from('projects').delete().eq('id', projectId);
+  } catch (err) {
+    console.warn('Cloud sync error (delete project):', err);
+  }
+}
+
 export async function cloudPushWorker(worker: Worker): Promise<void> {
   if (!isSupabaseConfigured || !supabase) return;
   try {
@@ -615,6 +624,12 @@ export async function drainOutbox(): Promise<{ processed: number; failed: number
         case 'UPDATE_PROJECT': {
           if (payload) {
             await supabase.from('projects').upsert(mapProjectToRow(payload));
+          }
+          break;
+        }
+        case 'DELETE_PROJECT': {
+          if (payload && payload.id) {
+            await supabase.from('projects').delete().eq('id', payload.id);
           }
           break;
         }
