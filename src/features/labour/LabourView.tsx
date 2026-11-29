@@ -645,9 +645,9 @@ export const LabourView: React.FC = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2 justify-between md:justify-end overflow-x-auto no-scrollbar pb-1 md:pb-0">
-            {/* Category Filter Pills with Semantic Trade Color Coding & Invisible Scrollbar */}
-            <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 justify-between flex-1 min-w-0">
+            {/* Category Filter Pills with Semantic Trade Color Coding */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
               {categories.map((cat) => {
                 const isSelected = categoryFilter === cat;
                 const theme = getTradeTheme(cat);
@@ -657,7 +657,7 @@ export const LabourView: React.FC = () => {
                     key={cat}
                     type="button"
                     onClick={() => setCategoryFilter(cat)}
-                    className={`px-3 py-1.5 rounded-lg text-2xs font-bold whitespace-nowrap transition-all border min-h-[32px] ${
+                    className={`px-3 py-1.5 rounded-full text-2xs font-semibold whitespace-nowrap transition-all border min-h-[30px] flex-shrink-0 ${
                       isSelected
                         ? theme.activeBg
                         : `${theme.bg} hover:opacity-90`
@@ -670,14 +670,14 @@ export const LabourView: React.FC = () => {
             </div>
 
             {/* View Mode Switcher (Cards vs Table) */}
-            <div className="flex items-center bg-neutral-sunk p-1 rounded-xl border border-neutral-border flex-shrink-0">
+            <div className="flex items-center bg-neutral-100 p-1 rounded-full border border-black/[0.06] flex-shrink-0 self-end sm:self-auto">
               <button
                 type="button"
                 onClick={() => setViewMode('cards')}
-                className={`p-1.5 rounded-lg transition-all ${
+                className={`p-1.5 rounded-full transition-all ${
                   viewMode === 'cards'
-                    ? 'bg-white text-neutral-text shadow-rest font-bold'
-                    : 'text-neutral-muted hover:text-neutral-text'
+                    ? 'bg-white text-neutral-900 shadow-xs font-bold'
+                    : 'text-neutral-500 hover:text-neutral-900'
                 }`}
                 title="Card View"
               >
@@ -686,10 +686,10 @@ export const LabourView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`p-1.5 rounded-lg transition-all ${
+                className={`p-1.5 rounded-full transition-all ${
                   viewMode === 'table'
-                    ? 'bg-white text-neutral-text shadow-rest font-bold'
-                    : 'text-neutral-muted hover:text-neutral-text'
+                    ? 'bg-white text-neutral-900 shadow-xs font-bold'
+                    : 'text-neutral-500 hover:text-neutral-900'
                 }`}
                 title="Muster Table View"
               >
