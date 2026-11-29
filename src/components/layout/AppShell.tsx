@@ -29,7 +29,6 @@ import { ConfirmationModal } from '../ui/ConfirmationModal';
 import { CreateProjectModal } from '../shared/CreateProjectModal';
 import { Modal } from '../ui/Modal';
 import { Atmosphere } from '../ui/Atmosphere';
-import { StatusBadge } from '../ui/StatusBadge';
 
 interface AppShellProps {
   currentTab: string;
@@ -101,16 +100,16 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Offline Status Top Alert */}
       <OfflineBanner isOnline={isOnline} />
 
-      {/* Glass Top Header - Enhanced Mobile & Desktop Command Presence */}
-      <header className="sticky top-0 z-30 glass-header border-b border-cream-200/80 shadow-xs pt-safe">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-[82px] sm:h-20 py-2.5 sm:py-0 flex items-center justify-between gap-3">
+      {/* Glass Top Header - Planex & Apple Design Floating Command Architecture */}
+      <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-2xl border-b border-black/[0.06] shadow-xs pt-safe">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-[72px] sm:h-20 py-2 sm:py-0 flex items-center justify-between gap-3">
           {/* Mobile Header: Prominent SBB Emblem + Commanding Project Title */}
           <div className="flex md:hidden items-center gap-3 min-w-0 flex-1 mr-1">
-            <div className="w-12 h-12 rounded-2xl bg-white border border-black/[0.08] shadow-xs flex items-center justify-center p-1.5 flex-shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-white border border-black/[0.08] shadow-xs flex items-center justify-center p-1.5 flex-shrink-0">
               <img
                 src="/sbb-icon-mark.png"
                 alt="SBB"
-                className="h-8 w-8 object-contain select-none"
+                className="h-7 w-7 object-contain select-none"
               />
             </div>
             <button
@@ -120,17 +119,17 @@ export const AppShell: React.FC<AppShellProps> = ({
               title="Tap to switch or manage project site"
             >
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="font-sans font-bold text-base sm:text-lg text-neutral-900 truncate leading-tight tracking-tight group-hover:text-neutral-700 transition-colors">
+                <span className="font-sans font-bold text-sm sm:text-base text-neutral-900 truncate leading-tight tracking-tight group-hover:text-neutral-700 transition-colors">
                   {currentProject?.name || 'SBB Balaji Residency'}
                 </span>
-                <ChevronDown className="w-4 h-4 text-neutral-400 flex-shrink-0" />
+                <ChevronDown className="w-3.5 h-3.5 text-neutral-400 flex-shrink-0" />
               </div>
-              <div className="flex items-center gap-1.5 mt-1">
+              <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="relative flex h-2 w-2 flex-shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
-                <span className="text-3xs px-1.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200/60 rounded font-semibold uppercase tracking-wider flex-shrink-0">
+                <span className="text-3xs px-1.5 py-0.2 bg-emerald-50 text-emerald-800 border border-emerald-200/60 rounded-full font-semibold uppercase tracking-wider flex-shrink-0">
                   Live Site
                 </span>
                 <span className="text-2xs text-neutral-500 font-medium truncate">
@@ -140,20 +139,43 @@ export const AppShell: React.FC<AppShellProps> = ({
             </button>
           </div>
 
-          {/* Desktop Left: SBB Brand Logo & Editorial Typography */}
-          <div className="hidden md:flex items-center gap-3.5 flex-shrink-0">
-            <img
-              src="/sbb-logo-tight.png"
-              alt="SBB Constructions"
-              className="h-10 w-auto object-contain select-none transition-transform hover:scale-102 flex-shrink-0"
-            />
-            <span className="text-3xs uppercase tracking-widest text-brand-800 font-extrabold px-2.5 py-1 bg-brand-50 border border-brand-200/60 rounded-full">
-              Operations Platform
-            </span>
+          {/* Desktop Left: SBB Brand Logo & Integrated Pill Search Bar */}
+          <div className="hidden md:flex items-center gap-4 flex-shrink-0">
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-2xl bg-white border border-black/[0.08] shadow-xs flex items-center justify-center p-1.5">
+                <img
+                  src="/sbb-icon-mark.png"
+                  alt="SBB"
+                  className="h-6 w-6 object-contain select-none"
+                />
+              </div>
+              <div>
+                <span className="font-bold text-base text-neutral-900 tracking-tight block leading-none">
+                  SBB CivilOS
+                </span>
+                <span className="text-3xs font-medium text-neutral-400 tracking-wider uppercase mt-0.5 block">
+                  Enterprise Ops
+                </span>
+              </div>
+            </div>
+
+            {/* Planex Pill Search Input */}
+            <button
+              type="button"
+              onClick={() => setCommandBarOpen(true)}
+              className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-neutral-100/80 hover:bg-white text-xs font-medium text-neutral-500 border border-black/[0.05] shadow-xs hover:border-black/[0.12] transition-all duration-150 active:scale-[0.98] w-64 lg:w-72"
+              title="Global search (Cmd+K)"
+            >
+              <Search className="w-3.5 h-3.5 text-neutral-400" />
+              <span className="truncate">Search projects, tasks, muster...</span>
+              <kbd className="font-mono text-3xs px-1.5 py-0.5 bg-white border border-black/[0.08] rounded-md text-neutral-400 shadow-2xs ml-auto">
+                ⌘K
+              </kbd>
+            </button>
           </div>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
             {/* Mobile Language Quick Switcher */}
             <button
               type="button"
@@ -166,57 +188,15 @@ export const AppShell: React.FC<AppShellProps> = ({
                   message: nextLocale === 'en' ? 'Switched to English' : nextLocale === 'te' ? 'తెలుగు లోకి మార్చబడింది' : 'हिन्दी में बदला गया',
                 });
               }}
-              className="md:hidden px-2.5 py-1 rounded-xl bg-white/90 border border-cream-200 text-3xs font-extrabold text-ink shadow-xs flex items-center gap-1 min-h-[34px] active:scale-95"
+              className="md:hidden px-2.5 py-1 rounded-full bg-white border border-black/[0.08] text-3xs font-bold text-neutral-900 shadow-xs flex items-center gap-1 min-h-[34px] active:scale-95"
               title="Toggle Language (EN / తెలుగు / हिन्दी)"
             >
               <Languages className="w-3.5 h-3.5 text-brand-700" />
               <span>{locale === 'en' ? 'EN' : locale === 'te' ? 'తెలుగు' : 'हिन्दी'}</span>
             </button>
 
-            {/* Desktop Command Bar Quick Search */}
-            <button
-              type="button"
-              onClick={() => setCommandBarOpen(true)}
-              className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white text-xs font-medium text-ink-body border border-cream-200 shadow-xs transition duration-150 active:scale-[0.98] min-h-[38px]"
-              title="Global search (Cmd+K)"
-            >
-              <Search className="w-3.5 h-3.5 text-ink-muted" />
-              <span>Search</span>
-              <kbd className="font-mono text-3xs px-1.5 py-0.5 bg-cream-50 border border-cream-200 rounded text-ink-muted">
-                ⌘K
-              </kbd>
-            </button>
-
-            {/* Desktop Cloud Status Badge */}
-            <div className="hidden lg:block">
-              {isSyncing ? (
-                <StatusBadge tone="active" pulse>
-                  Syncing Cloud
-                </StatusBadge>
-              ) : isOnline ? (
-                <StatusBadge tone="done">
-                  Cloud Live
-                </StatusBadge>
-              ) : (
-                <StatusBadge tone="attention">
-                  Offline Mode
-                </StatusBadge>
-              )}
-            </div>
-
-            {/* Desktop Create Project Button */}
-            <button
-              type="button"
-              onClick={() => setShowCreateProjectModal(true)}
-              className="btn-primary !min-h-[38px] !px-3.5 !py-1.5 !text-xs hidden md:inline-flex"
-              title="Create New Project Site"
-            >
-              <Plus className="w-4 h-4" />
-              <span>New Site</span>
-            </button>
-
             {/* Desktop Project Selector Dropdown */}
-            <div className="hidden md:block w-56 flex-shrink-0">
+            <div className="hidden md:block w-52 flex-shrink-0">
               <Select
                 value={currentProjectId}
                 onChange={setCurrentProject}
@@ -240,16 +220,16 @@ export const AppShell: React.FC<AppShellProps> = ({
             </div>
 
             {/* Multi-Language Segmented Switcher */}
-            <div className="hidden sm:flex items-center rounded-xl bg-white/90 p-0.5 border border-cream-200 shadow-xs">
+            <div className="hidden lg:flex items-center rounded-full bg-neutral-100/90 p-0.5 border border-black/[0.06] shadow-2xs">
               {(['en', 'te', 'hi'] as SupportedLocale[]).map((loc) => (
                 <button
                   key={loc}
                   type="button"
                   onClick={() => setLocale(loc)}
-                  className={`px-2.5 py-1 text-3xs font-bold rounded-lg transition-all ${
+                  className={`px-2.5 py-1 text-3xs font-bold rounded-full transition-all ${
                     locale === loc
-                      ? 'bg-ink text-white shadow-xs'
-                      : 'text-ink-muted hover:text-ink hover:bg-cream-100'
+                      ? 'bg-neutral-900 text-white shadow-xs'
+                      : 'text-neutral-500 hover:text-neutral-900'
                   }`}
                   title={`Switch interface to ${loc === 'en' ? 'English' : loc === 'te' ? 'తెలుగు (Telugu)' : 'हिन्दी (Hindi)'}`}
                 >
@@ -280,22 +260,44 @@ export const AppShell: React.FC<AppShellProps> = ({
                   });
                 }
               }}
-              className="p-1.5 text-ink-muted hover:text-brand-700 rounded-xl hover:bg-white/90 border border-cream-200 transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center relative shadow-xs"
+              className="p-2 text-neutral-500 hover:text-neutral-900 rounded-full hover:bg-white bg-neutral-100/80 border border-black/[0.06] transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center relative shadow-xs active:scale-95"
               title="Daily 5:00 PM Shift Close Reminder"
             >
-              <Bell className="w-4 h-4" />
+              <Bell className="w-3.5 h-3.5" />
               <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-1 ring-white" />
             </button>
 
+            {/* Desktop User Profile Capsule (Planex Style) */}
+            <div className="hidden xl:flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-white border border-black/[0.08] shadow-xs">
+              <div className="w-7 h-7 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-2xs">
+                SR
+              </div>
+              <div className="flex flex-col text-left">
+                <span className="text-xs font-bold text-neutral-900 leading-none">Srikanth Reddy</span>
+                <span className="text-3xs text-neutral-400 font-medium mt-0.5">Project Director</span>
+              </div>
+            </div>
+
+            {/* Desktop Create Project Black Pill Button (Planex Primary Action) */}
+            <button
+              type="button"
+              onClick={() => setShowCreateProjectModal(true)}
+              className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-900 hover:bg-black text-white text-xs font-semibold shadow-xs transition-all duration-150 active:scale-95"
+              title="Create New Project Site"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Create Project</span>
+            </button>
+
             {/* Desktop Reset Data Button */}
-            <div className="hidden lg:flex items-center gap-1.5 border-l border-cream-200 pl-3">
+            <div className="hidden lg:flex items-center gap-1 border-l border-black/[0.08] pl-2">
               <button
                 type="button"
                 onClick={() => setShowResetConfirm(true)}
-                className="p-1.5 text-ink-muted hover:text-ink rounded-xl hover:bg-white/80 transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center"
+                className="p-1.5 text-neutral-400 hover:text-neutral-900 rounded-full hover:bg-white transition-colors min-h-[34px] min-w-[34px] flex items-center justify-center"
                 title="Reset local demonstration data"
               >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
@@ -304,33 +306,54 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Main Container */}
       <div className="max-w-7xl mx-auto w-full flex-1 flex flex-col md:flex-row">
-        {/* Desktop Sidebar Navigation */}
-        <aside className="hidden md:block w-64 py-6 pr-6 flex-shrink-0">
-          <nav className="space-y-1.5 sticky top-20">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = currentTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => onTabChange(item.id)}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-left transition-all duration-150 min-h-[48px] active:scale-[0.98] cursor-pointer ${
-                    isActive
-                      ? 'bg-neutral-900 text-white shadow-xs'
-                      : 'text-neutral-600 hover:text-neutral-900 hover:bg-black/[0.04]'
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-neutral-400'}`} />
-                  <div>
-                    <div className="text-xs font-semibold leading-tight tracking-tight">{item.label}</div>
-                    <div className={`text-3xs font-medium ${isActive ? 'text-neutral-300' : 'text-neutral-400'}`}>
-                      {item.sub}
+        {/* Desktop Floating Sidebar Navigation (Planex Floating Container Architecture) */}
+        <aside className="hidden md:block w-64 py-6 pr-5 flex-shrink-0">
+          <div className="sticky top-24 space-y-4">
+            <div className="bg-white/90 backdrop-blur-2xl border border-black/[0.06] rounded-3xl p-2.5 shadow-xs space-y-1">
+              <div className="px-3 py-2">
+                <span className="text-3xs font-bold uppercase tracking-wider text-neutral-400">
+                  Workspace
+                </span>
+              </div>
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = currentTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => onTabChange(item.id)}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left transition-all duration-150 active:scale-[0.98] cursor-pointer ${
+                      isActive
+                        ? 'bg-neutral-900 text-white shadow-xs font-semibold'
+                        : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100/70 font-medium'
+                    }`}
+                  >
+                    <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-neutral-400'}`} />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs leading-tight tracking-tight truncate">{item.label}</div>
+                      <div className={`text-3xs truncate mt-0.5 ${isActive ? 'text-neutral-300' : 'text-neutral-400'}`}>
+                        {item.sub}
+                      </div>
                     </div>
-                  </div>
-                </button>
-              );
-            })}
-          </nav>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Planex Supporting Site Status Pill Box */}
+            <div className="bg-white/80 backdrop-blur-xl border border-black/[0.06] rounded-3xl p-3.5 shadow-2xs space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-3xs font-bold uppercase tracking-wider text-neutral-400">System Link</span>
+                <span className="flex items-center gap-1.5 text-3xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  {isSyncing ? 'Syncing...' : isOnline ? 'Cloud Synced' : 'Offline Buffer'}
+                </span>
+              </div>
+              <div className="text-2xs text-neutral-500 leading-relaxed">
+                Site database verified with Dexie offline storage & auto-sync.
+              </div>
+            </div>
+          </div>
         </aside>
 
         {/* Dynamic Content Pane */}

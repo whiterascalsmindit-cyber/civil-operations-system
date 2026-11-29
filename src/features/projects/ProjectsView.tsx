@@ -9,7 +9,6 @@ import {
   Edit,
 } from 'lucide-react';
 import { useOperations } from '../../hooks/useOperations';
-import { StatusPill } from '../../components/shared/StatusPill';
 import { CurrencyDisplay } from '../../components/shared/CurrencyDisplay';
 import { Modal } from '../../components/ui/Modal';
 import { ConfirmationModal } from '../../components/ui/ConfirmationModal';
@@ -201,7 +200,7 @@ export const ProjectsView: React.FC = () => {
           <h1 className="font-sans font-bold text-2xl sm:text-3xl text-neutral-900 tracking-tight mt-0.5">
             Projects & Work Packages
           </h1>
-          <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
+          <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">
             Operational project hierarchy: Organization → Project → Work Package → Site Activity.
           </p>
         </div>
@@ -210,12 +209,13 @@ export const ProjectsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowAddProjectModal(true)}
-            className="btn-primary min-h-[44px] flex items-center gap-1.5"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-900 hover:bg-black text-white text-xs font-semibold shadow-xs transition-all active:scale-95"
           >
             <Plus className="w-4 h-4" />
             <span>Create New Project</span>
           </button>
-          <span className="text-xs font-semibold text-brand-800 bg-brand-50 px-3 py-2 rounded-btn border border-brand-200/80 shadow-xs min-h-[44px] flex items-center">
+          <span className="text-xs font-semibold text-neutral-800 bg-white px-3 py-1.5 rounded-full border border-black/[0.08] shadow-xs flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
             Active: {currentProject.name}
           </span>
         </div>
@@ -229,68 +229,72 @@ export const ProjectsView: React.FC = () => {
             <div
               key={p.id}
               onClick={() => setCurrentProject(p.id)}
-              className={`p-5 rounded-card border transition-all cursor-pointer ${
+              className={`p-5 sm:p-6 rounded-3xl border transition-all cursor-pointer ${
                 isSelected
-                  ? 'bg-neutral-surface border-blue-500 shadow-raise ring-2 ring-blue-500/20'
-                  : 'bg-neutral-surface border-neutral-border hover:border-neutral-muted shadow-rest'
+                  ? 'bg-white border-neutral-900 shadow-sm ring-1 ring-neutral-900/10'
+                  : 'bg-white border-black/[0.06] hover:border-black/[0.12] shadow-xs'
               }`}
             >
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-neutral-sunk border border-neutral-border">
+                    <span className="font-mono text-3xs font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700 border border-black/[0.04]">
                       {p.code}
                     </span>
-                    <StatusPill
-                      tone={isSelected ? 'active' : 'idle'}
-                      label={isSelected ? 'ACTIVE SITE' : 'SELECT SITE'}
-                      size="sm"
-                    />
+                    <span
+                      className={`inline-flex px-2.5 py-0.5 rounded-full text-3xs font-semibold ${
+                        isSelected
+                          ? 'bg-neutral-900 text-white'
+                          : 'bg-neutral-100 text-neutral-600'
+                      }`}
+                    >
+                      {isSelected ? 'ACTIVE SITE' : 'SELECT SITE'}
+                    </span>
                   </div>
-                  <h3 className="font-extrabold text-base text-neutral-text mt-2">{p.name}</h3>
-                  <p className="text-xs text-neutral-muted mt-0.5">{p.clientName}</p>
+                  <h3 className="font-bold text-base sm:text-lg text-neutral-900 mt-2">{p.name}</h3>
+                  <p className="text-xs text-neutral-500 mt-0.5">{p.clientName}</p>
                 </div>
 
-                <div className="w-10 h-10 rounded-xl bg-neutral-sunk border border-neutral-border flex items-center justify-center text-neutral-muted">
+                <div className="w-10 h-10 rounded-2xl bg-neutral-100 border border-black/[0.04] flex items-center justify-center text-neutral-600">
                   <Building2 className="w-5 h-5" />
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-neutral-border grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              <div className="mt-4 pt-3 border-t border-black/[0.04] grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                 <div>
-                  <span className="text-neutral-muted block text-2xs uppercase tracking-wider font-bold">
+                  <span className="text-neutral-400 block text-3xs uppercase tracking-wider font-bold">
                     Location
                   </span>
-                  <span className="font-medium text-neutral-text truncate block">{p.location}</span>
+                  <span className="font-medium text-neutral-800 truncate block mt-0.5">{p.location}</span>
                 </div>
 
                 <div>
-                  <span className="text-neutral-muted block text-2xs uppercase tracking-wider font-bold">
+                  <span className="text-neutral-400 block text-3xs uppercase tracking-wider font-bold">
                     Budget
                   </span>
-                  <span className="font-bold text-neutral-text">
+                  <span className="font-bold text-neutral-900 mt-0.5 block">
                     <CurrencyDisplay paise={p.budgetPaise} compact />
                   </span>
                 </div>
 
                 <div className="col-span-2 sm:col-span-1">
-                  <span className="text-neutral-muted block text-2xs uppercase tracking-wider font-bold">
+                  <span className="text-neutral-400 block text-3xs uppercase tracking-wider font-bold">
                     Start Date
                   </span>
-                  <span className="font-mono text-neutral-muted">{formatDateIN(p.startDate)}</span>
+                  <span className="font-mono text-neutral-600 mt-0.5 block">{formatDateIN(p.startDate)}</span>
                 </div>
               </div>
 
               {/* Project Card Action Toolbar */}
-              <div className="mt-3 pt-2.5 border-t border-neutral-border/60 flex items-center justify-between text-2xs">
-                <span className="text-neutral-muted font-medium">
+              <div className="mt-3.5 pt-3 border-t border-black/[0.04] flex items-center justify-between text-2xs">
+                <span className="text-neutral-400 font-medium">
                   {isSelected ? 'Active Operational Site' : 'Click card to activate'}
                 </span>
                 <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                   <button
                     type="button"
                     onClick={(e) => openEditModal(p, e)}
-                    className="p-1.5 rounded-lg bg-neutral-sunk hover:bg-neutral-surface border border-neutral-border text-neutral-muted hover:text-ink flex items-center gap-1 font-semibold transition-colors"
+                    className="px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-black/[0.06] text-neutral-700 flex items-center gap-1 font-semibold transition-colors"
                     title="Edit Site Details"
                   >
                     <Edit className="w-3 h-3" />
@@ -302,7 +306,7 @@ export const ProjectsView: React.FC = () => {
                       e.stopPropagation();
                       setProjectToDelete(p);
                     }}
-                    className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 flex items-center gap-1 font-semibold transition-colors"
+                    className="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200/60 text-rose-700 flex items-center gap-1 font-semibold transition-colors"
                     title="Delete Site"
                   >
                     <Trash2 className="w-3 h-3" />
@@ -315,75 +319,74 @@ export const ProjectsView: React.FC = () => {
         })}
       </div>
 
-      {/* Project Financial & Physical Health Overview */}
+      {/* Project Financial & Physical Health Overview (Fieldwork Signature Numerals) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-neutral-muted flex items-center justify-between">
+        <div className="bg-white p-5 rounded-3xl border border-black/[0.06] shadow-xs">
+          <div className="text-3xs font-bold uppercase tracking-wider text-neutral-400 flex items-center justify-between">
             <span>Overall Site Physical Progress</span>
             <Layers className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold tabular-nums font-mono text-blue-700">
+          <div className="mt-2">
+            <span className="text-3xl font-bold tabular-nums text-neutral-900">
               {overallCompletionPct}%
             </span>
-            <span className="text-2xs text-neutral-muted font-medium">Weighted Average</span>
+            <div className="w-10 h-0.75 bg-blue-600 rounded-full mt-2" />
           </div>
-          <div className="w-full bg-neutral-border rounded-full h-1.5 mt-2 overflow-hidden">
+          <div className="text-2xs text-neutral-500 font-medium mt-2">Weighted Milestone Average</div>
+          <div className="w-full bg-neutral-100 rounded-full h-1.5 mt-2.5 overflow-hidden">
             <div className="h-full bg-blue-600 rounded-full" style={{ width: `${overallCompletionPct}%` }} />
           </div>
         </div>
 
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-neutral-muted flex items-center justify-between">
+        <div className="bg-white p-5 rounded-3xl border border-black/[0.06] shadow-xs">
+          <div className="text-3xs font-bold uppercase tracking-wider text-neutral-400 flex items-center justify-between">
             <span>Budget Incurred / Committed</span>
             <TrendingUp className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold tabular-nums text-neutral-text">
+          <div className="mt-2">
+            <span className="text-3xl font-bold tabular-nums text-neutral-900">
               <CurrencyDisplay paise={totalIncurredPaise} compact />
             </span>
-            <span className="text-2xs text-neutral-muted font-medium">
-              of <CurrencyDisplay paise={currentProject.budgetPaise} compact />
-            </span>
+            <div className="w-10 h-0.75 bg-emerald-600 rounded-full mt-2" />
           </div>
-          <div className="w-full bg-neutral-border rounded-full h-1.5 mt-2 overflow-hidden">
+          <div className="text-2xs text-neutral-500 font-medium mt-2">
+            of <CurrencyDisplay paise={currentProject.budgetPaise} compact /> Project Budget
+          </div>
+          <div className="w-full bg-neutral-100 rounded-full h-1.5 mt-2.5 overflow-hidden">
             <div
               className={`h-full rounded-full ${
-                budgetUtilizationPct > 90 ? 'bg-red-600' : 'bg-emerald-600'
+                budgetUtilizationPct > 90 ? 'bg-rose-500' : 'bg-emerald-500'
               }`}
               style={{ width: `${budgetUtilizationPct}%` }}
             />
           </div>
         </div>
 
-        <div className="bg-neutral-surface p-4 rounded-tile border border-neutral-border shadow-rest">
-          <div className="text-2xs font-bold uppercase tracking-wider text-neutral-muted flex items-center justify-between">
+        <div className="bg-white p-5 rounded-3xl border border-black/[0.06] shadow-xs">
+          <div className="text-3xs font-bold uppercase tracking-wider text-neutral-400 flex items-center justify-between">
             <span>Allocated Active Resources</span>
             <Clock className="w-4 h-4 text-amber-600" />
           </div>
-          <div className="mt-2 flex items-baseline gap-3">
-            <div>
-              <span className="text-xl font-extrabold tabular-nums text-neutral-text">{workers.length}</span>
-              <span className="text-2xs text-neutral-muted ml-1">workers</span>
-            </div>
-            <span>•</span>
-            <div>
-              <span className="text-xl font-extrabold tabular-nums text-neutral-text">{materials.length}</span>
-              <span className="text-2xs text-neutral-muted ml-1">materials</span>
-            </div>
+          <div className="mt-2">
+            <span className="text-3xl font-bold tabular-nums text-neutral-900">
+              {workers.length} <span className="text-lg font-normal text-neutral-400">workers</span>
+            </span>
+            <div className="w-10 h-0.75 bg-amber-600 rounded-full mt-2" />
           </div>
-          <div className="text-2xs text-neutral-muted mt-2">Active on {currentProject.code}</div>
+          <div className="text-2xs text-neutral-500 font-medium mt-2">
+            {materials.length} material lines tracked on {currentProject.code}
+          </div>
         </div>
       </div>
 
       {/* Active Work Packages Progress Breakdown */}
-      <div className="bg-neutral-surface p-5 rounded-card border border-neutral-border shadow-rest space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-neutral-border pb-3 gap-2">
+      <div className="bg-white p-5 sm:p-6 rounded-3xl border border-black/[0.06] shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-black/[0.05] pb-4 gap-2">
           <div>
-            <h3 className="font-extrabold text-sm text-neutral-text">
+            <h3 className="font-bold text-base text-neutral-900">
               Work Packages & Physical Milestones
             </h3>
-            <p className="text-2xs text-neutral-muted mt-0.5">
+            <p className="text-2xs text-neutral-400 mt-0.5">
               Supervisors can update progress milestones directly from the site.
             </p>
           </div>
@@ -391,7 +394,7 @@ export const ProjectsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowAddPackageModal(true)}
-              className="px-3 py-1.5 bg-neutral-dark text-white hover:bg-neutral-800 rounded-xl text-xs font-bold shadow-raise flex items-center gap-1.5 min-h-[36px]"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-900 hover:bg-black text-white text-xs font-semibold shadow-xs transition-all active:scale-95"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Package</span>
@@ -399,27 +402,27 @@ export const ProjectsView: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {packages.map((wp, idx) => (
             <div
               key={wp.name}
-              className="p-4 bg-neutral-ground border border-neutral-border rounded-xl space-y-2.5 transition-all hover:border-neutral-muted"
+              className="p-4 sm:p-5 bg-neutral-50/80 border border-black/[0.04] rounded-2xl space-y-3 transition-all hover:bg-neutral-100/60"
             >
               <div className="flex items-start justify-between text-xs gap-2">
                 <div>
-                  <span className="font-bold text-neutral-text block">{wp.name}</span>
-                  <span className="text-2xs text-neutral-muted">Sub-contractor: {wp.assignedContractor}</span>
+                  <span className="font-bold text-neutral-900 block text-sm">{wp.name}</span>
+                  <span className="text-3xs text-neutral-400 mt-0.5 block">Sub-contractor: {wp.assignedContractor}</span>
                 </div>
-                <span className="font-mono font-extrabold text-sm tabular-nums text-neutral-text">
+                <span className="font-mono font-bold text-base tabular-nums text-neutral-900">
                   {wp.pct}%
                 </span>
               </div>
 
-              <div className="w-full bg-neutral-border rounded-full h-2.5 overflow-hidden">
+              <div className="w-full bg-neutral-200/80 rounded-full h-2 overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
                     wp.pct === 100
-                      ? 'bg-emerald-600'
+                      ? 'bg-emerald-500'
                       : wp.pct > 0
                       ? 'bg-blue-600'
                       : 'bg-transparent'
@@ -429,17 +432,17 @@ export const ProjectsView: React.FC = () => {
               </div>
 
               <div className="flex items-center justify-between text-2xs pt-1">
-                <StatusPill
-                  tone={
+                <span
+                  className={`inline-flex px-2.5 py-0.5 rounded-full text-3xs font-semibold ${
                     wp.status === 'completed'
-                      ? 'done'
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/60'
                       : wp.status === 'in_progress'
-                      ? 'active'
-                      : 'idle'
-                  }
-                  label={wp.status.replace('_', ' ').toUpperCase()}
-                  size="sm"
-                />
+                      ? 'bg-blue-50 text-blue-700 border border-blue-200/60'
+                      : 'bg-neutral-200 text-neutral-700'
+                  }`}
+                >
+                  {wp.status.replace('_', ' ').toUpperCase()}
+                </span>
 
                 {/* Supervisor quick increment buttons */}
                 <div className="flex items-center gap-1.5">
@@ -447,8 +450,7 @@ export const ProjectsView: React.FC = () => {
                     type="button"
                     onClick={() => handleUpdateProgress(idx, wp.pct - 10)}
                     disabled={wp.pct <= 0}
-                    className="px-2 h-7 rounded-lg bg-neutral-surface border border-neutral-border hover:bg-neutral-sunk font-bold text-xs disabled:opacity-40 flex items-center justify-center transition-all active:scale-95"
-                    title="Decrease 10%"
+                    className="px-2.5 h-7 rounded-full bg-white border border-black/[0.08] hover:bg-neutral-100 font-bold text-3xs disabled:opacity-40 flex items-center justify-center transition-all active:scale-95 shadow-2xs"
                   >
                     -10%
                   </button>
@@ -456,8 +458,7 @@ export const ProjectsView: React.FC = () => {
                     type="button"
                     onClick={() => handleUpdateProgress(idx, wp.pct + 10)}
                     disabled={wp.pct >= 100}
-                    className="px-2 h-7 rounded-lg bg-neutral-surface border border-neutral-border hover:bg-neutral-sunk font-bold text-xs disabled:opacity-40 flex items-center justify-center text-blue-600 transition-all active:scale-95"
-                    title="Advance 10%"
+                    className="px-2.5 h-7 rounded-full bg-white border border-black/[0.08] hover:bg-neutral-100 font-bold text-3xs disabled:opacity-40 flex items-center justify-center transition-all active:scale-95 shadow-2xs"
                   >
                     +10%
                   </button>
@@ -465,7 +466,7 @@ export const ProjectsView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleUpdateProgress(idx, 100)}
-                      className="px-2.5 h-7 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 font-bold text-2xs transition-all active:scale-95"
+                      className="px-2.5 h-7 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 hover:bg-emerald-100 font-bold text-3xs flex items-center justify-center transition-all active:scale-95"
                     >
                       Mark 100%
                     </button>
