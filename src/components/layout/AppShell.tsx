@@ -106,11 +106,11 @@ export const AppShell: React.FC<AppShellProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-[82px] sm:h-20 py-2.5 sm:py-0 flex items-center justify-between gap-3">
           {/* Mobile Header: Prominent SBB Emblem + Commanding Project Title */}
           <div className="flex md:hidden items-center gap-3 min-w-0 flex-1 mr-1">
-            <div className="w-13 h-13 rounded-2xl bg-white/95 border border-cream-200 shadow-soft flex items-center justify-center p-1.5 flex-shrink-0 ring-1 ring-black/[0.03]">
+            <div className="w-12 h-12 rounded-2xl bg-white border border-black/[0.08] shadow-xs flex items-center justify-center p-1.5 flex-shrink-0">
               <img
                 src="/sbb-icon-mark.png"
                 alt="SBB"
-                className="h-10 w-10 object-contain select-none"
+                className="h-8 w-8 object-contain select-none"
               />
             </div>
             <button
@@ -120,21 +120,21 @@ export const AppShell: React.FC<AppShellProps> = ({
               title="Tap to switch or manage project site"
             >
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="font-serif font-bold text-lg sm:text-xl text-ink truncate leading-tight tracking-tight group-hover:text-brand-700 transition-colors">
+                <span className="font-sans font-bold text-base sm:text-lg text-neutral-900 truncate leading-tight tracking-tight group-hover:text-neutral-700 transition-colors">
                   {currentProject?.name || 'SBB Balaji Residency'}
                 </span>
-                <ChevronDown className="w-4 h-4 text-ink-muted flex-shrink-0 group-hover:text-brand-700 transition-colors" />
+                <ChevronDown className="w-4 h-4 text-neutral-400 flex-shrink-0" />
               </div>
               <div className="flex items-center gap-1.5 mt-1">
                 <span className="relative flex h-2 w-2 flex-shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
-                <span className="text-3xs px-1.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200/60 rounded font-bold uppercase tracking-wider flex-shrink-0">
+                <span className="text-3xs px-1.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200/60 rounded font-semibold uppercase tracking-wider flex-shrink-0">
                   Live Site
                 </span>
-                <span className="text-2xs text-ink-muted font-medium truncate hidden sm:inline">
-                  {currentProject?.location || 'Tirupati, AP'}
+                <span className="text-2xs text-neutral-500 font-medium truncate">
+                  {currentProject?.code || 'SBB-01'}
                 </span>
               </div>
             </button>
@@ -314,16 +314,16 @@ export const AppShell: React.FC<AppShellProps> = ({
                 <button
                   key={item.id}
                   onClick={() => onTabChange(item.id)}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-left transition-all duration-150 min-h-[48px] active:scale-[0.98] ${
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-left transition-all duration-150 min-h-[48px] active:scale-[0.98] cursor-pointer ${
                     isActive
-                      ? 'bg-ink text-white shadow-lift'
-                      : 'text-ink-body hover:text-ink hover:bg-white/80 border border-transparent hover:border-cream-200'
+                      ? 'bg-neutral-900 text-white shadow-xs'
+                      : 'text-neutral-600 hover:text-neutral-900 hover:bg-black/[0.04]'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-brand-400' : 'text-ink-muted'}`} />
+                  <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-neutral-400'}`} />
                   <div>
-                    <div className="text-xs font-bold leading-tight tracking-tight">{item.label}</div>
-                    <div className={`text-3xs font-medium ${isActive ? 'text-white/70' : 'text-ink-muted'}`}>
+                    <div className="text-xs font-semibold leading-tight tracking-tight">{item.label}</div>
+                    <div className={`text-3xs font-medium ${isActive ? 'text-neutral-300' : 'text-neutral-400'}`}>
                       {item.sub}
                     </div>
                   </div>
@@ -339,10 +339,10 @@ export const AppShell: React.FC<AppShellProps> = ({
         </main>
       </div>
 
-      {/* Floating Mobile Navigation Dock (design-system_2.md Section 5.6) */}
-      <nav className="md:hidden fixed bottom-2.5 left-0 right-0 z-40 pb-[env(safe-area-inset-bottom)] pointer-events-none">
-        <div className="mx-auto flex max-w-md justify-center px-2">
-          <div className="pointer-events-auto flex items-center gap-0.5 sm:gap-1 rounded-2xl border border-cream-200/90 bg-white/95 p-1 shadow-lift backdrop-blur-md">
+      {/* Floating Mobile Navigation Dock (Apple Translucent Layer) */}
+      <nav className="md:hidden fixed bottom-3 left-0 right-0 z-40 pb-[env(safe-area-inset-bottom)] pointer-events-none px-3">
+        <div className="mx-auto flex max-w-sm justify-center">
+          <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-black/[0.08] bg-white/85 p-1.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-2xl">
             {navItems.map((item) => {
               const active = currentTab === item.id;
               const Icon = item.icon;
@@ -351,13 +351,13 @@ export const AppShell: React.FC<AppShellProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onTabChange(item.id)}
-                  className={`flex min-w-[50px] sm:min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 px-1 text-[9px] sm:text-[10px] font-semibold transition-all duration-150 active:scale-95 ${
+                  className={`flex min-w-[50px] flex-col items-center justify-center gap-0.5 rounded-full py-1.5 px-2 text-[9px] font-semibold transition-all duration-150 active:scale-95 ${
                     active
-                      ? 'bg-ink text-white shadow-sm font-bold'
-                      : 'text-ink-muted hover:text-ink hover:bg-cream-50/70'
+                      ? 'bg-neutral-900 text-white shadow-xs font-bold'
+                      : 'text-neutral-500 hover:text-neutral-900 hover:bg-black/[0.04]'
                   }`}
                 >
-                  <Icon className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${active ? 'stroke-[2.5] text-brand-400' : 'stroke-2'}`} />
+                  <Icon className={`h-4 w-4 ${active ? 'stroke-[2.5] text-white' : 'stroke-2 text-neutral-500'}`} />
                   <span>{item.label}</span>
                 </button>
               );
@@ -398,7 +398,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <Building2 className={`w-4 h-4 ${isActive ? 'text-brand-700' : 'text-ink-muted'}`} />
-                        <span className="font-serif font-bold text-base text-ink truncate">{p.name}</span>
+                        <span className="font-sans font-bold text-base text-neutral-900 truncate">{p.name}</span>
                       </div>
                       <div className="text-xs text-ink-muted mt-0.5 truncate">
                         {p.code} • {p.location}

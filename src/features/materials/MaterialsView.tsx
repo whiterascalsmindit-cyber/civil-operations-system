@@ -241,7 +241,7 @@ export const MaterialsView: React.FC = () => {
               {currentProject?.code}
             </span>
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl text-ink tracking-tight mt-0.5">
+          <h1 className="font-sans font-bold text-2xl sm:text-3xl text-neutral-900 tracking-tight mt-0.5">
             Materials & Stock Ledger
           </h1>
           <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
@@ -462,7 +462,7 @@ export const MaterialsView: React.FC = () => {
                       <div className="p-4 bg-white/80 backdrop-blur-md rounded-2xl border border-cream-200/90 space-y-2.5 shadow-xs">
                         <div className="flex items-baseline justify-between">
                           <span className="eyebrow text-3xs text-ink-muted">Available Stock</span>
-                          <div className="font-serif text-3xl font-bold text-ink tabular-nums leading-none">
+                          <div className="font-sans text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight tabular-nums leading-none">
                             {mat.currentStock}{' '}
                             <span className="text-sm font-sans font-semibold text-ink-muted">
                               {mat.uom}

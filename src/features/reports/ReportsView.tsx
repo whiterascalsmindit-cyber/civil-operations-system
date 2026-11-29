@@ -149,7 +149,7 @@ Official Daily Operational Record • SBB Constructions`
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
         <div>
           <div className="eyebrow">Executive Intelligence</div>
-          <h1 className="font-serif text-2xl sm:text-3xl text-ink tracking-tight mt-0.5">
+          <h1 className="font-sans font-bold text-2xl sm:text-3xl text-neutral-900 tracking-tight mt-0.5">
             Site Reports & Daily Site Diary (DPR)
           </h1>
           <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
@@ -241,7 +241,7 @@ Official Daily Operational Record • SBB Constructions`
           {/* Site Diary Input Controls - Clear Frosted Glass */}
           <div className="card spot p-4 sm:p-6 space-y-4 print:hidden">
             <div className="flex items-center justify-between border-b border-cream-200/80 pb-3">
-              <span className="font-serif font-bold text-base sm:text-lg text-ink flex items-center gap-2">
+              <span className="font-sans font-bold text-base sm:text-lg text-neutral-900 flex items-center gap-2">
                 <Building className="w-4 h-4 text-brand-600" />
                 <span>Site Diary Parameters & Environmental Conditions</span>
               </span>

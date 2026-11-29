@@ -83,7 +83,7 @@ export const Modal: React.FC<ModalProps> = ({
             {/* Header */}
             <div className="px-5 sm:px-6 py-4 border-b border-cream-200/80 bg-cream-50/50 flex items-start justify-between gap-4 flex-shrink-0">
               <div>
-                <h3 id="modal-title" className="font-serif text-xl sm:text-2xl text-ink leading-tight">
+                <h3 id="modal-title" className="font-sans font-bold text-xl sm:text-2xl text-neutral-900 leading-tight tracking-tight">
                   {title}
                 </h3>
                 {subtitle && <p className="eyebrow mt-1">{subtitle}</p>}

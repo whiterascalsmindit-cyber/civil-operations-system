@@ -90,8 +90,8 @@ export const WorkerTimeModal: React.FC<WorkerTimeModalProps> = ({
         <div className="flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-cream-100/80 border border-cream-200 gap-2">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="font-serif font-bold text-sm sm:text-base text-ink truncate">{worker.fullName}</span>
-              <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-white border border-cream-200 text-ink-muted whitespace-nowrap">
+              <span className="font-sans font-bold text-sm sm:text-base text-neutral-900 truncate">{worker.fullName}</span>
+              <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-white border border-black/[0.06] text-neutral-500 whitespace-nowrap">
                 {worker.workerCode}
               </span>
             </div>
@@ -136,20 +136,20 @@ export const WorkerTimeModal: React.FC<WorkerTimeModalProps> = ({
         )}
 
         {/* Calculated Shift Outcome Preview */}
-        <div className="p-3 rounded-xl bg-white/90 border border-cream-200 shadow-xs flex items-center justify-between">
+        <div className="p-3.5 rounded-2xl bg-neutral-50/80 border border-black/[0.04] flex items-center justify-between">
           <div>
-            <span className="text-3xs uppercase font-extrabold tracking-wider text-ink-muted block">
+            <span className="text-3xs uppercase font-bold tracking-wider text-neutral-400 block">
               {isCheckIn ? 'Projected Shift Hours' : 'Final Shift Duration'}
             </span>
-            <span className="font-serif font-bold text-base text-ink">
+            <span className="font-sans font-bold text-base text-neutral-900">
               {estimatedHours.toFixed(1)} hrs {estimatedHours > 8 ? '(Includes Overtime)' : ''}
             </span>
           </div>
           <div className="text-right">
-            <span className="text-3xs uppercase font-extrabold tracking-wider text-ink-muted block">
+            <span className="text-3xs uppercase font-bold tracking-wider text-neutral-400 block">
               Calculated Wage
             </span>
-            <span className="font-serif font-bold text-base text-emerald-700">
+            <span className="font-sans font-bold text-base text-emerald-700">
               <CurrencyDisplay paise={estimatedWagePaise} size="inherit" />
             </span>
           </div>

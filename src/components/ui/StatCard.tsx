@@ -55,11 +55,11 @@ export function StatCard({
         )}
       </div>
 
-      <div className="mt-2.5 sm:mt-3 font-serif text-2xl sm:text-3xl leading-tight text-ink tracking-tight break-words">
+      <div className="mt-2.5 sm:mt-3 font-sans font-bold text-2xl sm:text-3xl lg:text-4xl leading-tight text-neutral-900 tracking-tight tabular-nums break-words">
         {value}
       </div>
 
-      {note && <p className="mt-2 text-2xs sm:text-xs text-ink-muted">{note}</p>}
+      {note && <p className="mt-2 text-2xs sm:text-xs text-neutral-500 font-medium">{note}</p>}
     </div>
   );
 }

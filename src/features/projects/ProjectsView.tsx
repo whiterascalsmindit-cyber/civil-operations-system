@@ -198,7 +198,7 @@ export const ProjectsView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="eyebrow">Portfolio Hierarchy</div>
-          <h1 className="font-serif text-2xl sm:text-3xl text-ink tracking-tight mt-0.5">
+          <h1 className="font-sans font-bold text-2xl sm:text-3xl text-neutral-900 tracking-tight mt-0.5">
             Projects & Work Packages
           </h1>
           <p className="text-xs sm:text-sm text-ink-muted mt-0.5">

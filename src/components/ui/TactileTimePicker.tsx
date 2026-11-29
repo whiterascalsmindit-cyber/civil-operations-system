@@ -109,49 +109,49 @@ export const TactileTimePicker: React.FC<TactileTimePickerProps> = ({
             <button
               type="button"
               onClick={() => stepHour(1)}
-              className="w-12 h-9 rounded-xl bg-cream-100 hover:bg-cream-200 active:scale-95 text-ink flex items-center justify-center transition-all shadow-3xs border border-cream-200/70"
+              className="w-12 h-9 rounded-xl bg-neutral-100 hover:bg-neutral-200 active:scale-95 text-neutral-800 flex items-center justify-center transition-all shadow-3xs border border-black/[0.06]"
               aria-label="Increase Hour"
             >
               <ChevronUp className="w-5 h-5" />
             </button>
-            <div className="my-1.5 w-16 h-14 rounded-2xl bg-cream-50 border border-cream-200 flex items-center justify-center shadow-inner">
-              <span className="font-serif text-3xl font-bold text-ink tabular-nums tracking-tight">
+            <div className="my-1.5 w-16 h-14 rounded-2xl bg-neutral-50 border border-black/[0.06] flex items-center justify-center shadow-inner">
+              <span className="font-sans text-3xl font-bold text-neutral-900 tabular-nums tracking-tight">
                 {hour.toString().padStart(2, '0')}
               </span>
             </div>
             <button
               type="button"
               onClick={() => stepHour(-1)}
-              className="w-12 h-9 rounded-xl bg-cream-100 hover:bg-cream-200 active:scale-95 text-ink flex items-center justify-center transition-all shadow-3xs border border-cream-200/70"
+              className="w-12 h-9 rounded-xl bg-neutral-100 hover:bg-neutral-200 active:scale-95 text-neutral-800 flex items-center justify-center transition-all shadow-3xs border border-black/[0.06]"
               aria-label="Decrease Hour"
             >
               <ChevronDown className="w-5 h-5" />
             </button>
-            <span className="text-3xs uppercase font-extrabold tracking-wider text-ink-muted mt-1">Hours</span>
+            <span className="text-3xs uppercase font-bold tracking-wider text-neutral-400 mt-1">Hours</span>
           </div>
 
           {/* Colon Divider */}
-          <div className="font-serif text-3xl font-bold text-ink-muted pb-6">:</div>
+          <div className="font-sans text-3xl font-bold text-neutral-400 pb-6">:</div>
 
           {/* Minute Segment */}
           <div className="flex flex-col items-center">
             <button
               type="button"
               onClick={() => stepMinute(5)}
-              className="w-12 h-9 rounded-xl bg-cream-100 hover:bg-cream-200 active:scale-95 text-ink flex items-center justify-center transition-all shadow-3xs border border-cream-200/70"
+              className="w-12 h-9 rounded-xl bg-neutral-100 hover:bg-neutral-200 active:scale-95 text-neutral-800 flex items-center justify-center transition-all shadow-3xs border border-black/[0.06]"
               aria-label="Increase Minute"
             >
               <ChevronUp className="w-5 h-5" />
             </button>
-            <div className="my-1.5 w-16 h-14 rounded-2xl bg-cream-50 border border-cream-200 flex items-center justify-center shadow-inner">
-              <span className="font-serif text-3xl font-bold text-ink tabular-nums tracking-tight">
+            <div className="my-1.5 w-16 h-14 rounded-2xl bg-neutral-50 border border-black/[0.06] flex items-center justify-center shadow-inner">
+              <span className="font-sans text-3xl font-bold text-neutral-900 tabular-nums tracking-tight">
                 {minute.toString().padStart(2, '0')}
               </span>
             </div>
             <button
               type="button"
               onClick={() => stepMinute(-5)}
-              className="w-12 h-9 rounded-xl bg-cream-100 hover:bg-cream-200 active:scale-95 text-ink flex items-center justify-center transition-all shadow-3xs border border-cream-200/70"
+              className="w-12 h-9 rounded-xl bg-neutral-100 hover:bg-neutral-200 active:scale-95 text-neutral-800 flex items-center justify-center transition-all shadow-3xs border border-black/[0.06]"
               aria-label="Decrease Minute"
             >
               <ChevronDown className="w-5 h-5" />

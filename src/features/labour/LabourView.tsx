@@ -446,7 +446,7 @@ export const LabourView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="eyebrow">Workforce Management</div>
-          <h1 className="font-serif text-2xl sm:text-3xl text-ink tracking-tight mt-0.5">
+          <h1 className="font-sans font-bold text-2xl sm:text-3xl text-neutral-900 tracking-tight mt-0.5">
             Worker Attendance & Shifts
           </h1>
           <p className="text-xs sm:text-sm text-ink-muted mt-0.5">

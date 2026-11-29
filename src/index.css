@@ -53,8 +53,8 @@
 
 @layer components {
   /* =========================================================================
-     1. THE ATMOSPHERE (Canvas Ambient Wash)
-     Fixed full-bleed backdrop: soft cream gradient with 2 diffuse teal ribbons.
+     1. THE ATMOSPHERE (Apple Neutral System Canvas)
+     Clean, crisp, neutral system canvas with soft, refined optical illumination.
      ========================================================================= */
   .atmosphere {
     position: fixed;
@@ -62,80 +62,63 @@
     z-index: -10;
     pointer-events: none;
     background:
-      radial-gradient(60% 40% at 50% 0%, rgba(255,255,255,0.92), transparent 70%),
-      linear-gradient(140deg, #fcfaf8 0%, #f8f3f0 45%, #f1e9e3 100%);
+      radial-gradient(80% 60% at 50% 0%, rgba(255, 255, 255, 0.85), transparent 85%),
+      linear-gradient(180deg, #F9F9FB 0%, #F4F4F6 50%, #ECECEE 100%);
   }
 
   .atmosphere::before,
   .atmosphere::after {
-    content: '';
-    position: absolute;
-    width: 90vmax;
-    height: 28vmax;
-    border-radius: 9999px;
-    transform: rotate(-24deg);
-    filter: blur(45px);
-    background: linear-gradient(90deg, rgba(32, 177, 170, 0.14), rgba(32, 177, 170, 0));
-  }
-
-  .atmosphere::before {
-    right: -30vmax;
-    top: 6vmax;
-  }
-
-  .atmosphere::after {
-    left: -40vmax;
-    bottom: -4vmax;
-    opacity: 0.7;
+    display: none;
   }
 
   /* =========================================================================
-     2. GLASS MATERIALS (Clear Glass & Deep Frosted Depth)
+     2. GLASS MATERIALS (Apple Materials & Depth)
      ========================================================================= */
   .glass {
-    background: rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.88);
-    box-shadow: 0 20px 40px -15px rgba(0, 0, 77, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    -webkit-backdrop-filter: blur(28px) saturate(1.7);
-    backdrop-filter: blur(28px) saturate(1.7);
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
   }
 
   .glass-strong {
-    background: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 77, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 1);
-    -webkit-backdrop-filter: blur(36px) saturate(1.8);
-    backdrop-filter: blur(36px) saturate(1.8);
+    box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.07), inset 0 1px 0 rgba(255, 255, 255, 1);
+    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    backdrop-filter: blur(32px) saturate(190%);
   }
 
   .glass-header {
-    background: rgba(248, 243, 240, 0.88);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.85);
-    box-shadow: 0 4px 20px -4px rgba(0, 0, 77, 0.05);
-    -webkit-backdrop-filter: blur(20px) saturate(1.6);
-    backdrop-filter: blur(20px) saturate(1.6);
+    background: rgba(255, 255, 255, 0.78);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.03);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
   }
 
   .glass-scrim {
-    background: rgba(0, 0, 77, 0.35);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background: rgba(0, 0, 0, 0.28);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
   }
 
   /* =========================================================================
-     3. CARDS & SURFACES
+     3. CARDS & SURFACES (Apple Rounded Hierarchy & Depth)
      ========================================================================= */
   .card {
     @apply rounded-card;
-    background: rgba(255, 255, 255, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.90);
-    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 1), 0 20px 40px -15px rgba(0, 0, 77, 0.09), 0 1px 3px rgba(0, 0, 77, 0.04);
-    -webkit-backdrop-filter: blur(28px) saturate(1.7);
-    backdrop-filter: blur(28px) saturate(1.7);
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .surface {
-    @apply rounded-[1.25rem] bg-white/95 shadow-rest border border-ink/5;
+    @apply rounded-[1.25rem] bg-white border border-black/[0.06] shadow-xs;
   }
 
   .spot {
@@ -143,42 +126,42 @@
   }
 
   .eyebrow {
-    @apply text-[11px] font-bold uppercase tracking-wider text-ink-muted;
+    @apply text-[11px] font-semibold uppercase tracking-wider text-neutral-500;
   }
 
   /* =========================================================================
-     4. BUTTONS & INPUTS
+     4. BUTTONS & INPUTS (Immediate Response on Press: §1)
      ========================================================================= */
   .btn {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition duration-150 ease-out active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition duration-150 ease-out active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none;
   }
 
   .btn-primary {
-    @apply btn bg-brand-700 text-white shadow-[0_8px_18px_-6px_rgba(14,123,117,0.55),inset_0_1px_0_rgba(255,255,255,0.25)] hover:bg-brand-800;
+    @apply btn bg-neutral-900 text-white shadow-[0_2px_8px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.2)] hover:bg-black;
   }
 
   .btn-secondary {
-    @apply btn bg-white text-ink shadow-rest hover:bg-cream-50 hover:shadow-raise;
+    @apply btn bg-white/90 text-neutral-800 border border-black/[0.08] shadow-xs hover:bg-white;
   }
 
   .btn-ghost {
-    @apply btn text-ink-body hover:bg-ink/5;
+    @apply btn text-neutral-700 hover:bg-black/[0.04];
   }
 
   .btn-danger {
-    @apply btn bg-white text-bad-text shadow-rest hover:bg-bad-soft;
+    @apply btn bg-white text-bad-text border border-red-200/80 shadow-xs hover:bg-red-50;
   }
 
   .field {
-    @apply min-h-11 w-full rounded-xl border border-ink/10 bg-white px-3.5 text-base text-ink placeholder:text-ink-subtle transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm;
+    @apply min-h-11 w-full rounded-xl border border-black/[0.1] bg-white px-3.5 text-base text-neutral-900 placeholder:text-neutral-400 transition focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 sm:text-sm;
   }
 
   .th {
-    @apply px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-ink-muted;
+    @apply px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-neutral-500;
   }
   
   .td {
-    @apply px-5 py-4 text-sm text-ink-body;
+    @apply px-5 py-4 text-sm text-neutral-800;
   }
 }
 

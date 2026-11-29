@@ -136,10 +136,10 @@ export const FinanceView: React.FC = () => {
               {currentProject?.code}
             </span>
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl text-ink tracking-tight mt-0.5">
+          <h1 className="font-sans font-bold text-2xl sm:text-3xl text-neutral-900 tracking-tight mt-0.5">
             Expenses & Vendor Payments
           </h1>
-          <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
+          <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">
             Track site petty cash, fuel, equipment rent, and vendor payments.
           </p>
         </div>
@@ -159,7 +159,7 @@ export const FinanceView: React.FC = () => {
             onClick={() => handleOpenPayment()}
             className="btn-secondary min-h-[44px] flex items-center gap-2 whitespace-nowrap"
           >
-            <CreditCard className="w-4 h-4 text-brand-600" />
+            <CreditCard className="w-4 h-4 text-neutral-700" />
             <span>Record Payment</span>
           </button>
         </div>
@@ -168,90 +168,90 @@ export const FinanceView: React.FC = () => {
       {/* High-Impact Enterprise Financial KPI Showcase (Clear Glass Materials) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Incurred Expenses */}
-        <div className="glass card spot relative overflow-hidden p-5 sm:p-6 rounded-2xl border border-white/80 shadow-card flex flex-col justify-between">
-          <span className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-ink/30 to-ink/10" />
+        <div className="card spot relative overflow-hidden p-5 sm:p-6 rounded-3xl border border-black/[0.06] flex flex-col justify-between">
+          <span className="absolute top-0 left-0 right-0 h-1 bg-neutral-900" />
           <div>
-            <div className="flex items-center justify-between text-ink-muted">
-              <span className="text-3xs uppercase font-extrabold tracking-widest">Total Incurred Expenses</span>
-              <Receipt className="w-4 h-4 text-ink-muted" />
+            <div className="flex items-center justify-between text-neutral-500">
+              <span className="text-3xs uppercase font-bold tracking-wider">Total Incurred Expenses</span>
+              <Receipt className="w-4 h-4 text-neutral-400" />
             </div>
-            <div className="mt-3 font-serif text-3xl sm:text-4xl text-ink font-bold tracking-tight">
-              <CurrencyDisplay paise={totalIncurredPaise} compact className="font-serif text-ink" />
+            <div className="mt-3 font-sans text-3xl sm:text-4xl text-neutral-900 font-bold tracking-tight">
+              <CurrencyDisplay paise={totalIncurredPaise} compact />
             </div>
-            <div className="mt-1 text-2xs font-mono text-ink-muted">
-              Exact: <CurrencyDisplay paise={totalIncurredPaise} showDecimals={false} className="text-ink-body font-mono font-medium" />
+            <div className="mt-1 text-2xs font-mono text-neutral-400">
+              Exact: <CurrencyDisplay paise={totalIncurredPaise} showDecimals={false} className="text-neutral-600 font-mono font-medium" />
             </div>
           </div>
-          <div className="mt-4 pt-3 border-t border-cream-200/80 flex items-center justify-between text-2xs text-ink-muted">
+          <div className="mt-4 pt-3 border-t border-black/[0.05] flex items-center justify-between text-2xs text-neutral-500">
             <span>{expenses.length} site expense records</span>
-            <span className="font-semibold text-brand-700">All Categories</span>
+            <span className="font-semibold text-neutral-800">All Categories</span>
           </div>
         </div>
 
         {/* Card 2: Disbursed Payments */}
-        <div className="glass card spot relative overflow-hidden p-5 sm:p-6 rounded-2xl border border-white/80 shadow-card flex flex-col justify-between">
-          <span className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-good to-emerald-400" />
+        <div className="card spot relative overflow-hidden p-5 sm:p-6 rounded-3xl border border-black/[0.06] flex flex-col justify-between">
+          <span className="absolute top-0 left-0 right-0 h-1 bg-emerald-500" />
           <div>
-            <div className="flex items-center justify-between text-good-text">
-              <span className="text-3xs uppercase font-extrabold tracking-widest">Disbursed Payments</span>
-              <CreditCard className="w-4 h-4 text-good-text" />
+            <div className="flex items-center justify-between text-emerald-800">
+              <span className="text-3xs uppercase font-bold tracking-wider">Disbursed Payments</span>
+              <CreditCard className="w-4 h-4 text-emerald-600" />
             </div>
-            <div className="mt-3 font-serif text-3xl sm:text-4xl text-good-text font-bold tracking-tight">
-              <CurrencyDisplay paise={totalPaidPaise} compact className="font-serif text-good-text" />
+            <div className="mt-3 font-sans text-3xl sm:text-4xl text-emerald-700 font-bold tracking-tight">
+              <CurrencyDisplay paise={totalPaidPaise} compact />
             </div>
-            <div className="mt-1 text-2xs font-mono text-ink-muted">
-              Exact: <CurrencyDisplay paise={totalPaidPaise} showDecimals={false} className="text-good-text font-mono font-medium" />
+            <div className="mt-1 text-2xs font-mono text-neutral-400">
+              Exact: <CurrencyDisplay paise={totalPaidPaise} showDecimals={false} className="text-emerald-700 font-mono font-medium" />
             </div>
           </div>
-          <div className="mt-4 pt-3 border-t border-cream-200/80 flex items-center justify-between text-2xs">
-            <span className="text-ink-muted">{payments.length} settled vouchers</span>
-            <span className="px-2 py-0.5 rounded-full bg-good-soft text-good-text font-bold text-3xs">
+          <div className="mt-4 pt-3 border-t border-black/[0.05] flex items-center justify-between text-2xs">
+            <span className="text-neutral-500">{payments.length} settled vouchers</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-semibold text-3xs border border-emerald-200/60">
               {totalIncurredPaise > 0 ? Math.round((totalPaidPaise / totalIncurredPaise) * 100) : 100}% Settled
             </span>
           </div>
         </div>
 
         {/* Card 3: Pending Liabilities */}
-        <div className="glass card spot relative overflow-hidden p-5 sm:p-6 rounded-2xl border border-white/80 shadow-card flex flex-col justify-between">
-          <span className={`absolute top-0 left-0 right-0 h-1 ${totalOutstandingPaise > 0 ? 'bg-gradient-to-r from-bad to-amber-500' : 'bg-good'}`} />
+        <div className="card spot relative overflow-hidden p-5 sm:p-6 rounded-3xl border border-black/[0.06] flex flex-col justify-between">
+          <span className={`absolute top-0 left-0 right-0 h-1 ${totalOutstandingPaise > 0 ? 'bg-red-500' : 'bg-emerald-500'}`} />
           <div>
-            <div className="flex items-center justify-between text-bad-text">
-              <span className="text-3xs uppercase font-extrabold tracking-widest">Pending Liabilities</span>
-              <AlertTriangle className={`w-4 h-4 ${totalOutstandingPaise > 0 ? 'text-bad-text' : 'text-good-text'}`} />
+            <div className="flex items-center justify-between text-red-600">
+              <span className="text-3xs uppercase font-bold tracking-wider">Pending Liabilities</span>
+              <AlertTriangle className={`w-4 h-4 ${totalOutstandingPaise > 0 ? 'text-red-500' : 'text-emerald-600'}`} />
             </div>
-            <div className={`mt-3 font-serif text-3xl sm:text-4xl font-bold tracking-tight ${totalOutstandingPaise > 0 ? 'text-bad-text' : 'text-ink-muted'}`}>
-              <CurrencyDisplay paise={totalOutstandingPaise} compact className={`font-serif ${totalOutstandingPaise > 0 ? 'text-bad-text' : 'text-ink-muted'}`} />
+            <div className={`mt-3 font-sans text-3xl sm:text-4xl font-bold tracking-tight ${totalOutstandingPaise > 0 ? 'text-red-600' : 'text-neutral-400'}`}>
+              <CurrencyDisplay paise={totalOutstandingPaise} compact />
             </div>
-            <div className="mt-1 text-2xs font-mono text-ink-muted">
-              Exact: <CurrencyDisplay paise={totalOutstandingPaise} showDecimals={false} className="font-mono font-medium text-ink-body" />
+            <div className="mt-1 text-2xs font-mono text-neutral-400">
+              Exact: <CurrencyDisplay paise={totalOutstandingPaise} showDecimals={false} className="font-mono font-medium text-neutral-700" />
             </div>
           </div>
-          <div className="mt-4 pt-3 border-t border-cream-200/80 flex items-center justify-between text-2xs">
-            <span className="text-ink-muted">Vendor & subcontractor bills</span>
-            <span className={`px-2 py-0.5 rounded-full font-bold text-3xs ${totalOutstandingPaise > 0 ? 'bg-bad-soft text-bad-text' : 'bg-good-soft text-good-text'}`}>
+          <div className="mt-4 pt-3 border-t border-black/[0.05] flex items-center justify-between text-2xs">
+            <span className="text-neutral-500">Vendor & subcontractor bills</span>
+            <span className={`px-2.5 py-0.5 rounded-full font-semibold text-3xs ${totalOutstandingPaise > 0 ? 'bg-red-50 text-red-700 border border-red-200/60' : 'bg-emerald-50 text-emerald-800 border border-emerald-200/60'}`}>
               {totalOutstandingPaise > 0 ? 'Action Required' : 'All Clear'}
             </span>
           </div>
         </div>
 
         {/* Card 4: Site Cash-in-Hand */}
-        <div className="glass card spot relative overflow-hidden p-5 sm:p-6 rounded-2xl border border-white/80 shadow-card flex flex-col justify-between">
-          <span className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-600 to-teal-400" />
+        <div className="card spot relative overflow-hidden p-5 sm:p-6 rounded-3xl border border-black/[0.06] flex flex-col justify-between">
+          <span className="absolute top-0 left-0 right-0 h-1 bg-blue-500" />
           <div>
-            <div className="flex items-center justify-between text-brand-800">
-              <span className="text-3xs uppercase font-extrabold tracking-widest">Site Cash-in-Hand</span>
-              <Wallet className="w-4 h-4 text-brand-700" />
+            <div className="flex items-center justify-between text-blue-700">
+              <span className="text-3xs uppercase font-bold tracking-wider">Site Cash-in-Hand</span>
+              <Wallet className="w-4 h-4 text-blue-600" />
             </div>
-            <div className="mt-3 font-serif text-3xl sm:text-4xl text-brand-800 font-bold tracking-tight">
-              <CurrencyDisplay paise={currentCashInHandPaise} compact className="font-serif text-brand-800" />
+            <div className="mt-3 font-sans text-3xl sm:text-4xl text-neutral-900 font-bold tracking-tight">
+              <CurrencyDisplay paise={currentCashInHandPaise} compact />
             </div>
-            <div className="mt-1 text-2xs font-mono text-ink-muted">
-              Exact: <CurrencyDisplay paise={currentCashInHandPaise} showDecimals={false} className="font-mono font-medium text-brand-800" />
+            <div className="mt-1 text-2xs font-mono text-neutral-400">
+              Exact: <CurrencyDisplay paise={currentCashInHandPaise} showDecimals={false} className="font-mono font-medium text-neutral-800" />
             </div>
           </div>
-          <div className="mt-4 pt-3 border-t border-cream-200/80 flex items-center justify-between text-2xs">
-            <span className="text-ink-muted">Imprest petty wallet</span>
-            <span className="px-2 py-0.5 rounded-full bg-brand-50 text-brand-800 border border-brand-200/60 font-bold text-3xs">
+          <div className="mt-4 pt-3 border-t border-black/[0.05] flex items-center justify-between text-2xs">
+            <span className="text-neutral-500">Imprest petty wallet</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/60 font-semibold text-3xs">
               Site Active
             </span>
           </div>
@@ -259,26 +259,26 @@ export const FinanceView: React.FC = () => {
       </div>
 
       {/* Category Expenditure Proportional Spectrum & Visual Breakdown */}
-      <div className="glass card spot p-5 sm:p-6 rounded-2xl border border-white/80 shadow-card space-y-4">
+      <div className="card spot p-5 sm:p-6 rounded-3xl border border-black/[0.06] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <span className="text-3xs uppercase font-extrabold tracking-widest text-brand-800 block">
+            <span className="text-3xs uppercase font-bold tracking-wider text-neutral-400 block">
               Cost Allocation Spectrum
             </span>
-            <h3 className="font-serif text-lg font-bold text-ink mt-0.5">
+            <h3 className="font-bold text-base sm:text-lg text-neutral-900 tracking-tight mt-0.5">
               Expenditure Breakdown by Site Trade & Consumables
             </h3>
           </div>
-          <span className="text-xs font-mono text-ink-muted bg-white/80 px-2.5 py-1 rounded-lg border border-cream-200 shadow-3xs self-start sm:self-auto">
+          <span className="text-xs font-mono font-semibold text-neutral-600 bg-neutral-100 px-3 py-1 rounded-full border border-black/[0.05] self-start sm:self-auto">
             100% Reconciled
           </span>
         </div>
 
         {/* Visual Proportional Spend Bar */}
         <div className="space-y-1.5">
-          <div className="w-full h-3.5 rounded-full overflow-hidden bg-cream-200/80 flex shadow-inner p-0.5">
+          <div className="w-full h-3 rounded-full overflow-hidden bg-neutral-100 flex p-0.5">
             {[
-              { cat: 'Materials', color: 'bg-brand-600' },
+              { cat: 'Materials', color: 'bg-blue-600' },
               { cat: 'Equipment Rental', color: 'bg-indigo-600' },
               { cat: 'Labour', color: 'bg-emerald-600' },
               { cat: 'Fuel/Diesel', color: 'bg-amber-500' },
@@ -301,7 +301,7 @@ export const FinanceView: React.FC = () => {
         {/* Category Detail Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { cat: 'Materials', colorDot: 'bg-brand-600', desc: 'Cement, steel, sand, aggregates' },
+            { cat: 'Materials', colorDot: 'bg-blue-600', desc: 'Cement, steel, sand, aggregates' },
             { cat: 'Equipment Rental', colorDot: 'bg-indigo-600', desc: 'JCB, concrete pumps, cranes' },
             { cat: 'Labour', colorDot: 'bg-emerald-600', desc: 'Mason, barbender, helper wages' },
             { cat: 'Fuel/Diesel', colorDot: 'bg-amber-500', desc: 'Generator & machinery fuel' },
@@ -310,24 +310,24 @@ export const FinanceView: React.FC = () => {
             const catPaise = catExpenses.reduce((sum, e) => sum + e.amountPaise, 0);
             const pct = totalIncurredPaise > 0 ? Math.round((catPaise / totalIncurredPaise) * 100) : 0;
             return (
-              <div key={cat} className="p-3.5 bg-white/80 rounded-xl border border-cream-200 shadow-xs flex flex-col justify-between">
+              <div key={cat} className="p-3.5 bg-neutral-50/80 rounded-2xl border border-black/[0.04] flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="flex items-center gap-1.5 text-2xs font-bold text-ink truncate">
+                    <span className="flex items-center gap-1.5 text-2xs font-bold text-neutral-900 truncate">
                       <span className={`w-2 h-2 rounded-full ${colorDot} flex-shrink-0`} />
                       <span className="truncate">{cat}</span>
                     </span>
-                    <span className="text-3xs font-mono font-bold text-ink-muted bg-cream-100 px-1.5 py-0.5 rounded flex-shrink-0">
+                    <span className="text-3xs font-mono font-bold text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-full flex-shrink-0">
                       {pct}%
                     </span>
                   </div>
-                  <span className="text-3xs text-ink-subtle line-clamp-1 block mb-2">{desc}</span>
+                  <span className="text-3xs text-neutral-400 line-clamp-1 block mb-2">{desc}</span>
                 </div>
                 <div>
-                  <span className="font-serif font-bold text-ink text-xl sm:text-2xl leading-none block">
-                    <CurrencyDisplay paise={catPaise} compact className="font-serif text-ink" />
+                  <span className="font-bold text-neutral-900 text-xl sm:text-2xl leading-none block tracking-tight">
+                    <CurrencyDisplay paise={catPaise} compact />
                   </span>
-                  <span className="text-3xs font-mono text-ink-muted block mt-1">
+                  <span className="text-3xs font-mono text-neutral-400 block mt-1">
                     {catExpenses.length} entries
                   </span>
                 </div>
@@ -432,31 +432,31 @@ export const FinanceView: React.FC = () => {
                             {settledPct}% Settled
                           </span>
                         </div>
-                        <div className="font-serif text-4xl sm:text-5xl font-bold text-ink tracking-tight mt-1 leading-none">
-                          <CurrencyDisplay paise={exp.amountPaise} className="font-serif text-ink" />
+                        <div className="font-sans text-4xl sm:text-5xl font-bold text-neutral-900 tracking-tight mt-1 leading-none">
+                          <CurrencyDisplay paise={exp.amountPaise} />
                         </div>
                       </div>
 
                       {/* Tactile Settlement Meter */}
-                      <div className="w-full h-3 rounded-full bg-cream-100 border border-cream-200/90 shadow-inner overflow-hidden flex">
+                      <div className="w-full h-3 rounded-full bg-neutral-100 border border-black/[0.04] overflow-hidden flex">
                         <div
                           style={{ width: `${settledPct}%` }}
-                          className="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full transition-all duration-300"
+                          className="h-full bg-emerald-500 rounded-full transition-all duration-300"
                         />
                       </div>
 
                       {/* Visual Disbursed vs Balance Split */}
-                      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-cream-100">
-                        <div className="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
-                          <span className="eyebrow block text-3xs text-emerald-800 mb-0.5 font-extrabold">DISBURSED</span>
-                          <div className="font-serif text-2xl sm:text-3xl font-bold text-emerald-700 leading-tight">
-                            <CurrencyDisplay paise={exp.paidAmountPaise} className="font-serif text-emerald-700" />
+                      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-black/[0.04]">
+                        <div className="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+                          <span className="text-3xs uppercase font-bold text-emerald-800 tracking-wider block mb-0.5">DISBURSED</span>
+                          <div className="font-sans text-2xl sm:text-3xl font-bold text-emerald-700 leading-tight tracking-tight">
+                            <CurrencyDisplay paise={exp.paidAmountPaise} />
                           </div>
                         </div>
-                        <div className={`p-2.5 rounded-xl ${balancePaise > 0 ? 'bg-amber-50/70 border border-amber-200/80' : 'bg-cream-50 border border-cream-200'}`}>
-                          <span className="eyebrow block text-3xs text-amber-800 mb-0.5 font-extrabold">BALANCE DUE</span>
-                          <div className={`font-serif text-2xl sm:text-3xl font-bold leading-tight ${balancePaise > 0 ? 'text-amber-800' : 'text-ink-muted'}`}>
-                            <CurrencyDisplay paise={balancePaise} className={`font-serif ${balancePaise > 0 ? 'text-amber-800' : 'text-ink-muted'}`} />
+                        <div className={`p-3 rounded-2xl ${balancePaise > 0 ? 'bg-amber-50/70 border border-amber-200/80' : 'bg-neutral-50 border border-black/[0.04]'}`}>
+                          <span className="text-3xs uppercase font-bold text-amber-800 tracking-wider block mb-0.5">BALANCE DUE</span>
+                          <div className={`font-sans text-2xl sm:text-3xl font-bold leading-tight tracking-tight ${balancePaise > 0 ? 'text-amber-800' : 'text-neutral-400'}`}>
+                            <CurrencyDisplay paise={balancePaise} />
                           </div>
                         </div>
                       </div>
@@ -637,10 +637,10 @@ export const FinanceView: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="p-4 bg-white/95 rounded-2xl border border-cream-200 shadow-soft space-y-1">
-                    <span className="eyebrow text-3xs text-emerald-800 font-extrabold">AMOUNT DISBURSED</span>
-                    <div className="font-serif text-3xl sm:text-4xl font-bold text-emerald-700 leading-tight">
-                      <CurrencyDisplay paise={pay.amountPaise} className="font-serif text-emerald-700" />
+                  <div className="p-4 bg-white rounded-2xl border border-black/[0.06] shadow-xs space-y-1">
+                    <span className="text-3xs uppercase font-bold text-emerald-800 tracking-wider">AMOUNT DISBURSED</span>
+                    <div className="font-sans text-3xl sm:text-4xl font-bold text-emerald-700 leading-tight tracking-tight">
+                      <CurrencyDisplay paise={pay.amountPaise} />
                     </div>
                   </div>
 
@@ -759,10 +759,10 @@ export const FinanceView: React.FC = () => {
                       />
                     </div>
 
-                    <div className="p-4 bg-white/95 rounded-2xl border border-cream-200 shadow-soft space-y-1">
-                      <span className="eyebrow text-3xs text-amber-800 font-extrabold">ADVANCE AMOUNT</span>
-                      <div className="font-serif text-3xl sm:text-4xl font-bold text-amber-800 leading-tight">
-                        <CurrencyDisplay paise={adv.amountPaise} className="font-serif text-amber-800" />
+                    <div className="p-4 bg-white rounded-2xl border border-black/[0.06] shadow-xs space-y-1">
+                      <span className="text-3xs uppercase font-bold text-amber-800 tracking-wider">ADVANCE AMOUNT</span>
+                      <div className="font-sans text-3xl sm:text-4xl font-bold text-amber-800 leading-tight tracking-tight">
+                        <CurrencyDisplay paise={adv.amountPaise} />
                       </div>
                     </div>
 

@@ -36,11 +36,11 @@ export const CurrencyDisplay: React.FC<CurrencyDisplayProps> = ({
     '5xl': 'text-5xl sm:text-6xl font-bold tracking-tight',
   };
 
-  const fontClass = className.includes('font-serif')
+  const fontClass = className.includes('font-mono')
     ? ''
-    : className.includes('font-sans')
+    : className.includes('font-serif')
     ? ''
-    : 'font-mono';
+    : 'font-sans';
 
   const colorClass = className.includes('text-') ? '' : 'text-neutral-text';
 

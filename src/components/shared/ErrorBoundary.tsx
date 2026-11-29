@@ -53,7 +53,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
             <div className="space-y-2">
               <div className="eyebrow text-amber-800">Operational Safeguard Activated</div>
-              <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+              <h1 className="font-sans text-2xl sm:text-3xl font-bold text-neutral-900 tracking-tight">
                 {this.props.fallbackTitle || 'Session Interrupted Safely'}
               </h1>
               <p className="text-xs sm:text-sm text-ink-muted leading-relaxed max-w-md mx-auto">
