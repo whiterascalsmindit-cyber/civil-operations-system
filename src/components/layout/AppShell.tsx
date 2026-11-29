@@ -118,11 +118,11 @@ export const AppShell: React.FC<AppShellProps> = ({
               className="flex flex-col text-left min-w-0 group py-0.5"
               title="Tap to switch or manage project site"
             >
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="font-sans font-bold text-sm sm:text-base text-neutral-900 truncate leading-tight tracking-tight group-hover:text-neutral-700 transition-colors">
+              <div className="flex items-center gap-1 min-w-0">
+                <span className="font-sans font-bold text-xs sm:text-base text-neutral-900 truncate leading-tight tracking-tight group-hover:text-neutral-700 transition-colors">
                   {currentProject?.name || 'SBB Balaji Residency'}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 text-neutral-400 flex-shrink-0" />
+                <ChevronDown className="w-3 h-3 text-neutral-400 flex-shrink-0" />
               </div>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="relative flex h-2 w-2 flex-shrink-0">

@@ -330,7 +330,7 @@ export const ProjectsView: React.FC = () => {
             <span className="text-3xl font-bold tabular-nums text-neutral-900">
               {overallCompletionPct}%
             </span>
-            <div className="w-10 h-0.75 bg-blue-600 rounded-full mt-2" />
+            <div className="w-12 h-[3px] bg-blue-600 rounded-full mt-2" />
           </div>
           <div className="text-2xs text-neutral-500 font-medium mt-2">Weighted Milestone Average</div>
           <div className="w-full bg-neutral-100 rounded-full h-1.5 mt-2.5 overflow-hidden">
@@ -347,7 +347,7 @@ export const ProjectsView: React.FC = () => {
             <span className="text-3xl font-bold tabular-nums text-neutral-900">
               <CurrencyDisplay paise={totalIncurredPaise} compact />
             </span>
-            <div className="w-10 h-0.75 bg-emerald-600 rounded-full mt-2" />
+            <div className="w-12 h-[3px] bg-emerald-600 rounded-full mt-2" />
           </div>
           <div className="text-2xs text-neutral-500 font-medium mt-2">
             of <CurrencyDisplay paise={currentProject.budgetPaise} compact /> Project Budget
@@ -371,7 +371,7 @@ export const ProjectsView: React.FC = () => {
             <span className="text-3xl font-bold tabular-nums text-neutral-900">
               {workers.length} <span className="text-lg font-normal text-neutral-400">workers</span>
             </span>
-            <div className="w-10 h-0.75 bg-amber-600 rounded-full mt-2" />
+            <div className="w-12 h-[3px] bg-amber-600 rounded-full mt-2" />
           </div>
           <div className="text-2xs text-neutral-500 font-medium mt-2">
             {materials.length} material lines tracked on {currentProject.code}

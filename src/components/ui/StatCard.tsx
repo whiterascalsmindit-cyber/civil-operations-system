@@ -56,7 +56,7 @@ export function StatCard({
           {value}
         </div>
         {/* Fieldwork Signature Colored Underline Accent */}
-        <div className={`w-10 h-0.75 rounded-full mt-2 ${accentBar[tone]}`} />
+        <div className={`w-12 h-[3px] rounded-full mt-2 ${accentBar[tone]}`} />
       </div>
 
       {note && <p className="mt-3 text-2xs text-neutral-500 font-medium pt-2 border-t border-black/[0.04]">{note}</p>}

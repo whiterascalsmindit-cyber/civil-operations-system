@@ -226,7 +226,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
                 43%
               </span>
               {/* Fieldwork Colored Accent Underline */}
-              <div className="w-10 h-0.75 bg-blue-600 rounded-full mt-2" />
+              <div className="w-12 h-[3px] bg-blue-600 rounded-full mt-2" />
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between text-2xs text-neutral-500 font-medium pt-2 border-t border-black/[0.04]">
@@ -250,7 +250,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
                 {totalPresentToday} <span className="text-base sm:text-lg font-normal text-neutral-400">/ {totalRosterCount}</span>
               </span>
               {/* Fieldwork Colored Accent Underline */}
-              <div className="w-10 h-0.75 bg-emerald-600 rounded-full mt-2" />
+              <div className="w-12 h-[3px] bg-emerald-600 rounded-full mt-2" />
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between text-2xs text-neutral-500 font-medium pt-2 border-t border-black/[0.04]">
@@ -274,7 +274,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
                 3 <span className="text-base sm:text-lg font-normal text-neutral-400">Items</span>
               </span>
               {/* Fieldwork Colored Accent Underline */}
-              <div className="w-10 h-0.75 bg-amber-600 rounded-full mt-2" />
+              <div className="w-12 h-[3px] bg-amber-600 rounded-full mt-2" />
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between text-2xs text-neutral-500 font-medium pt-2 border-t border-black/[0.04]">
@@ -298,7 +298,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
                 <CurrencyDisplay paise={totalIncurredPaise} compact />
               </span>
               {/* Fieldwork Colored Accent Underline */}
-              <div className="w-10 h-0.75 bg-purple-600 rounded-full mt-2" />
+              <div className="w-12 h-[3px] bg-purple-600 rounded-full mt-2" />
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between text-2xs text-neutral-500 font-medium pt-2 border-t border-black/[0.04]">
